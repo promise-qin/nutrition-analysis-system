@@ -1,0 +1,12 @@
+# 本机个人配置（不提交）
+CODEBUDDY.local.md
+
+# 一次性临时产物（收尾即删）
+temp/
+
+# 研究报告暂留（待 docs/research/ 归档确认后移除豁免）
+# ——
+
+# 通用
+.DS_Store
+Thumbs.db

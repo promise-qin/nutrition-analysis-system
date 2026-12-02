@@ -1,0 +1,30 @@
+{
+  "_comment": "CodeBuddy Hooks 占位配置（项目级，兼容 Claude Code Hooks 规范）。事件语义：PreToolUse 退出码 2=物理阻断工具调用；Stop 退出码 2=强制继续（完成契约实现位）。实装待技术栈拍板——脚本放 .codebuddy/hooks/，本文件只注册。",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CODEBUDDY_PROJECT_DIR/.codebuddy/hooks/guard_dangerous.py\"",
+            "timeout": 10,
+            "_comment": "TODO 技术栈定后实装：拦危险命令、锁文件/migration 写入、密钥模式检测"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CODEBUDDY_PROJECT_DIR/.codebuddy/hooks/done_contract.py\"",
+            "timeout": 120,
+            "_comment": "TODO 技术栈定后实装：lint+typecheck+test 全绿才放行（完成契约）"
+          }
+        ]
+      }
+    ]
+  }
+}
