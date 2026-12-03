@@ -34,7 +34,9 @@
          渐进式规范：发现新要求→memory/pending-rules.md 暂存→判据三问分流→批量定稿（头部有流程说明）
      4.5 文档维护触发：同一错误第二次出现→提议加规则一行；约定/结构变更→当次更新受影响文档；
          季度审查删除过时内容（宪法 §文档即活工件为锚点）；
-         规则/宪法变更→当次核对 .codebuddy/hooks/ 注入内容一致性（双 hook 为正文的摘录）
+         规则/宪法变更→当次核对 .codebuddy/hooks/ 注入内容一致性（双 hook 为正文的摘录）；
+         结构性变化同步对象（枚举，不靠记忆）：①README ②本文件目录地图
+         ③docs/项目结构与上下文注入说明.md ④memory/README
      4.6 指令优先级（冲突时从高到低）：constitution §Must Never > 用户当次指令 > 特性 spec >
          agent-requested 规则/SKILL > always 规则与本文件其余 > 既有代码模式 > 框架默认 -->
 
