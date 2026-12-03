@@ -24,6 +24,7 @@
 - SYNC-DUTY/治理待办行/Stop 收尾自检三处信号补齐待办落点；C3 加 skill 存在断言
 
 ### Fixed
+- 删除已完成使命的 IDE 项目记忆（内容已全部仓库化）；记忆使用判据一行入 decisions 流水
 - 文档同步失效堵漏：注入说明文档大修至实态（此前陈旧 5 轮，ADR 001 增补四）
 - memory/README 文件清单补 pending-rules.md（同步义务第 3 次漏的存量修复）
 - .gitignore 修正：temp/* + !temp/.gitkeep（原 temp/ 连 .gitkeep 一并忽略，fresh clone 缺目录）
