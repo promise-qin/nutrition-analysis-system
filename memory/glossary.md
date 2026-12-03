@@ -17,3 +17,5 @@
 | ADR | 架构决策记录（docs/decisions/NNN-*.md），记录"为什么" | memory/decisions.md 是轻量流水，非正式 ADR |
 | 漂移（drift） | 空间错位：文档/spec 说 A、实态做 B，可被引用检查机械检出 | 腐化（rot）是时间失效（文字没错但假设已过时），需人工复审（C4 新鲜度是弱代理） |
 | 软送达 / 硬门禁 | 软送达=hook 注入文本（程序保证必达、内容靠模型遵循）；硬门禁=exit 2/deny 物理阻断 | 软送达非"强制"；prompt 提醒非"送达"（会被稀释） |
+| AAIF | Agentic AI Foundation（Linux Foundation 下），托管 AGENTS.md、MCP、Agent Skills 三大开放标准 | 非单一厂商标准；Agent Plugins 不在 AAIF（独立 TSC） |
+| SKILL.md 渐进披露 | 三层加载：元数据~100 token 常驻→正文按需（<5k 词）→references 无限制 | 非"全文常驻"；与 always 规则的全文注入相反 |

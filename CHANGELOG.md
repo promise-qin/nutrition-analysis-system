@@ -47,5 +47,10 @@
 - memory/glossary.md 填充 7 术语（VibeCoding 三口径/SDD/ADR/漂移 vs 腐化/软送达 vs 硬门禁）
 - memory/pending-rules.md 需讨论区：AI 贡献标注政策（暂缓，单人本地无 PR 流程）
 
+### Added — 生态对照落地（SDD 模板层 + 资源清单）
+- specs/_templates/contract.md：三端互通契约最小模板（契约先行 MUST 的配套）；specs/README 加 spec-kit 上游指针与溢出模板按需生成约定
+- docs/ecosystem-index.md：生态资源完整索引——六分类、每条带评估结论+star 口径日期+何时可取用（研究报告 §七入口化）；C4 新鲜度监控兜底（防 awesome 式 rot）
+- glossary 补 2 术语（AAIF / SKILL.md 渐进披露）
+
 ### Fixed
 - memory/decisions.md 删除示例注释块（已正式使用）

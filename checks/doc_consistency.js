@@ -209,6 +209,15 @@ function checkFreshness() {
       }
     }
   }
+  // 5) 生态资源索引（防 awesome 式 rot 的针对性守卫——外部 URL 多，不加 C1 只做新鲜度）
+  const eco = readLines('docs/ecosystem-index.md');
+  if (eco) {
+    const line = eco.find((t) => t.includes('last_reviewed'));
+    const d = parseDate(line);
+    if (d && daysSince(d) > 90) {
+      warn('docs/ecosystem-index.md', 1, 'C4', `last_reviewed 距今 ${daysSince(d)} 天（>90），需复审（生态工具迭代快）`);
+    }
+  }
   // 4) CHANGELOG 最新日期
   const ch = readLines('CHANGELOG.md');
   if (ch) {

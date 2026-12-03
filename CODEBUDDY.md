@@ -18,6 +18,7 @@
 | memory/ | 仓库级知识流水（决策/踩坑/术语） | 否，按需查档 |
 | docs/decisions/ | ADR 架构决策（团队共享） | 否 |
 | docs/research/ | 研究报告归档 | 否 |
+| docs/ecosystem-index.md | 生态资源索引（带评估结论，选型/取用外部资源时读） | 否 |
 | docs/archive/specs/ | 已完成功能 spec 归档 | 否 |
 | temp/ | 一次性产物，收尾即删 | 否 | -->
 

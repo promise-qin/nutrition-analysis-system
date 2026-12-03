@@ -5,3 +5,5 @@
 > 格式：`- YYYY-MM-DD 决策 —— 理由（→ ADR-NNN / spec-NNN / commit）`
 
 - 2026-12-03 中文文件名改 ASCII + 命名规范成文 —— quotepath 乱码/NFD-NFC/agent glob 跨平台风险，业界共识"中文进内容不进路径"（→ 结构评审 commit 132e38b）
+- 2026-12-03 引入 .gitattributes/.editorconfig —— commit 实测每文件 10 行 LF/CRLF warning，行尾治理需仓库级配置（→ 132e38b；本行曾因示例注释清理误删，核查补回）
+- 2026-12-03 建生态资源索引（ecosystem-index，每条带结论+口径日期）+ SDD contracts 模板 —— 纯链接堆是 awesome 品类死因，带结论清单+ C4 兜底；contracts 为"契约先行"MUST 配套（→ 生态对照 commit）
