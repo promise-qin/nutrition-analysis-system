@@ -39,6 +39,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CODEBUDDY_PROJECT_DIR/checks/doc_consistency.js --hook\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

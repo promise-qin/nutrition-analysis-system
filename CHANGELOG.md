@@ -21,3 +21,7 @@
 - 文档同步失效堵漏：注入说明文档大修至实态（此前陈旧 5 轮，ADR 001 增补四）
 - memory/README 文件清单补 pending-rules.md（同步义务第 3 次漏的存量修复）
 - .gitignore 修正：temp/* + !temp/.gitkeep（原 temp/ 连 .gitkeep 一并忽略，fresh clone 缺目录）
+
+### Added — 漂移根治（ADR 001 增补五）
+- checks/doc_consistency.js：文档一致性检查（C1 死路径/C2 清单一致性/C3 关键声明/C4 新鲜度），零依赖
+- Stop hook 完成契约（文档维度）：会话收尾自动检查治理文档漂移，观察期 warn-only，零误报后 HARD_BLOCK 阻断

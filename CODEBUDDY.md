@@ -13,7 +13,7 @@
 | .codebuddy/rules/ | 行为规则（3 always + agent-requested） | always 全文 / 其余仅元数据 |
 | specs/ | SDD 活工件（每功能 NNN-目录：spec/plan/tasks） | 否，相位时读 |
 | plans/ | 轻量计划（小任务） | 否 |
-| checks/ | 可机械验证检查脚本 | 否，verify 步骤引用 |
+| checks/ | 可机械验证检查脚本（doc_consistency.js 治理漂移守卫，Stop hook 挂钩） | 否，verify 步骤引用 |
 | memory/ | 仓库级知识流水（决策/踩坑/术语） | 否，按需查档 |
 | docs/decisions/ | ADR 架构决策（团队共享） | 否 |
 | docs/research/ | 研究报告归档 | 否 |
@@ -22,6 +22,8 @@
 
 ## 3. 构建与测试命令
 <!-- 待技术栈拍板后填：build / dev / lint / typecheck / test / 三端各自的命令 -->
+<!-- 已实装（治理层，零依赖）：node checks/doc_consistency.js —— 文档一致性检查（C1-C4，详见 checks/README.md） -->
+<!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；观察期 warn-only，零误报后 HARD_BLOCK 阻断 -->
 
 ## 4. 工作纪律索引
 <!-- 4.1 上下文分工：团队约定→本文件+rules；团队决策→ADR(docs/decisions/)；
