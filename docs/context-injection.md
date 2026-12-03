@@ -92,12 +92,12 @@
 
 - **职责规划**：流程型能力包（SKILL.md + scripts/references/assets）。与规则的分工判据：**约束→规则；带脚本/模板/完整流程的能力→skill**（官方 Skills 页：三级渐进披露——元数据 ~100 词常驻、正文 <5k 词触发时载、references 无限制按需）。端级长文档将来优先入 skill 的 references/ 而非规则正文。
 - **注入机制**：只注入元数据；`allowed-tools`/`disable` 为可选字段。
-- **当前状态**：空占位，技术栈拍板后按需建。
+- **当前状态**：已引入 **session-close**（收尾交接 skill——HANDOFF 五节格式+悬空待办核对，ADR 001 增补八）；其余按需增建（遵循 agentskills.io 规范）。
 
 ### hooks/（双注入 hook 已实装）与 settings.json（hooks + permissions 两段）
 
 - **实态（2026-12-03，信号层补齐后）**：
-  - **双注入 hook（软送达）**：`SessionStart → inject_context.js`（会话级规范索引+**治理待办行**：pending-rules 暂存计数+HARD_BLOCK 状态，动态读、读失败兜底）；`UserPromptSubmit → remind_core.js`（每条消息注入 [CORE-REMINDER] <300 字符）。边界标签 [SESSION-CONTEXT]/[CORE-REMINDER]；崩溃安全。
+  - **双注入 hook（软送达）**：`SessionStart → inject_context.js`（会话级规范索引+**治理待办行**：pending-rules 规范暂存/任务待办计数+HARD_BLOCK 状态，动态读、读失败兜底）；`UserPromptSubmit → remind_core.js`（每条消息注入 [CORE-REMINDER] <300 字符）。边界标签 [SESSION-CONTEXT]/[CORE-REMINDER]；崩溃安全。
   - **信号层（2026-12-03 新增，ADR 001 增补六）**：`PostToolUse → post_tool_duty.js`（matcher Write|Edit）——治理文件被改的瞬间注入 [SYNC-DUTY] 同步义务提醒（<200 字符，未命中静默零噪音）。解决"条件触发型义务无机械对应物"：改治理文件→核对 §4.5 同步四项+记录义务，不再靠模型记得。
   - **门禁层（观察期）**：`PreToolUse → commit_gate.js`（matcher Bash）——git commit 前跑 doc_consistency；HARD_BLOCK=false 时 exit 1 非阻塞警告，置 true 后 permissionDecision:"deny" 阻断（deny 消息含下一步动作）。**HARD_BLOCK 开关与 Stop hook 共用（单一事实源在 doc_consistency.js 头部，单开关同步升级）**。
   - **Stop 完成契约**：`checks/doc_consistency.js --hook`，观察期同上。

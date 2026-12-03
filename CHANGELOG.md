@@ -17,6 +17,12 @@
 - specs/_templates/ 三件套（spec/plan/tasks）+ sdd-workflow 规则定稿
 - coding-discipline 补充准则第 8 条：不确定时先检索后提问
 
+### Added — 悬空待办根治（ADR 001 增补八）
+- .codebuddy/skills/session-close/：引入 handoff 五节格式（本地化：Next Steps 须登记任务待办区）；HANDOFF.md 入 gitignore
+- pending-rules.md 双区化：新增任务待办区（行动类待办归属地），补登 4 条悬空待办
+- coding-discipline 第 9 条：收尾两清单（Left undone / Decisions for you）
+- SYNC-DUTY/治理待办行/Stop 收尾自检三处信号补齐待办落点；C3 加 skill 存在断言
+
 ### Fixed
 - 文档同步失效堵漏：注入说明文档大修至实态（此前陈旧 5 轮，ADR 001 增补四）
 - memory/README 文件清单补 pending-rules.md（同步义务第 3 次漏的存量修复）

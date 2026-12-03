@@ -74,3 +74,13 @@
 - **验证记录**：C5 红绿（改 settings 事实不更新镜像→两处红→还原绿）；幂等（二次 --write 零变更）；双引擎链 exit 0（评分 B75>60，豁免项如实展示）；commit_gate 改挂 run_all 冒烟放行；agentsmd-lint 检出 CODEBUDDY §3 缺 install/test 命令=真实已知空位（技术栈拍板后补齐）。
 - **待办**：pending-rules 暂存——doc-map 代码级触发映射（触发：ADR 002 manifest 落地）；agentsmd/ctxtruth 深度引入重评估（触发：package.json/pyproject 落地，走依赖人审，届时 npx 升级为锁定 devDependency）。
 - **已知局限**：npx 首次拉包需网络（沙箱实测可用）；本会话 hook 变更不生效（PreToolUse/Stop 需新会话——pitfalls 已记事件差异实证）。
+## 增补八（2026-12-03）：悬空待办根治——'将来做'义务第④级落位与 session-close 引入
+
+- **触发（用户发现）**：讨论中的待办未进待办记录。实证规律：规范类待办全部登记成功、行动类待办全部悬空——选择性失败沿登记处分类边界分布。
+- **根因三层**：①登记处职能缺口（pending-rules 分类学只认领规范类，行动类无归属地）；②信号层漏落点（SYNC-DUTY 枚举的记录落点不含待办）；③对话传达错觉（对话回复'你需要做的'一节=会话内 todo 变体）。
+- **决策一（用户拍板）：以引入成熟方案为主，同时本地化完善**——引入 pfangueiro/claude-code-agents 的 handoff skill（五节格式 canonical：Goal/Current Progress/What Worked/What Didn't Work/Next Steps，<100 行，已有则更新不覆盖）为 .codebuddy/skills/session-close/。本地化点：Next Steps 条目须同步登记 pending-rules 任务待办区；HANDOFF.md 入 gitignore（个人交接不入库）。
+- **决策二：'将来做'义务第④级落位**——增补六三级落位法（枚举/信号/门禁）针对'当次做'；本增补补第④级：**将来做（等新会话/等用户操作/等触发条件）→ 登记处（pending-rules 任务待办区，带责任方+触发条件+完成标准）**。四级合计：枚举解决'改哪个'，信号解决'记得做'，门禁解决'必须做完'，登记处解决'将来别忘了'。
+- **决策三：三处信号补齐**——SYNC-DUTY 落点清单加'该进待办的进待办'；SessionStart 治理待办行统计任务待办数（收尾/开工先看）；coding-discipline 补充准则第 9 条（收尾两清单：Left undone/Decisions for you——对话内承诺必须落文件）。
+- **决策四：Stop 收尾自检**——doc_consistency --hook 模式输出收尾自检提示（悬空待办登记核对+两清单核对，软送达）；C3 加 session-close SKILL.md 存在断言。
+- **生态依据**：Oxagen 收尾两清单；Cole Medin 两文件法（任务层）；lean-and-mean /endsession（会话边界绑定）；laurigates Stop hook（悬空待办检查，其 transcript 路线在 CodeBuddy 不可用故改为收尾自报+文件核对）；MSR 2026 requirement debt 占 agent 走捷径注释 27%。
+- **已知局限**：两清单靠模型遵循（概率性）；Stop 门禁观察期且需新会话生效；HANDOFF.md 为个人文件不入库，团队协作时需另定交接物归属。

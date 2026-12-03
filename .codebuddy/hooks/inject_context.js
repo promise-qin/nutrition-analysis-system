@@ -56,7 +56,9 @@ function governanceTodo() {
     const pr = fs.readFileSync(path.join(PROJECT_DIR, 'memory', 'pending-rules.md'), 'utf8');
     const stash = pr.split(/## 暂存区\n([\s\S]*?)(?=\n## )/)[1] || '';
     const n = (stash.match(/^- \d{4}-/gm) || []).length;
-    if (n > 0) lines.push(`pending-rules 暂存 ${n} 条（≥5 触发批量定稿）`);
+    if (n > 0) lines.push(`pending-rules 规范暂存 ${n} 条（≥5 触发批量定稿）`);
+    const todo = (pr.match(/^- \[[ x]\] \d{4}-/gm) || []).length;
+    if (todo > 0) lines.push(`任务待办 ${todo} 条（收尾/开工先看）`);
   } catch (_) { /* 静默 */ }
   try {
     const head = fs.readFileSync(path.join(PROJECT_DIR, 'checks', 'doc_consistency.js'), 'utf8')

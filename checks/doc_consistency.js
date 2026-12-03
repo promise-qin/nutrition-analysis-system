@@ -130,6 +130,10 @@ function checkAssertions() {
       err('checks/', 0, 'C3', `检查脚本缺失: ${c}`);
     }
   }
+  // session-close skill 存在（收尾交接与悬空待办核对）
+  if (!fs.existsSync(path.join(D, 'skills', 'session-close', 'SKILL.md'))) {
+    err('.codebuddy/skills/session-close', 0, 'C3', 'session-close SKILL.md 缺失（收尾两清单与交接的承载件）');
+  }
   // 注入/门禁 hook 文件存在（双注入 + 信号 + 门禁）
   for (const h of ['inject_context.js', 'remind_core.js', 'post_tool_duty.js', 'commit_gate.js']) {
     if (!fs.existsSync(path.join(D, 'hooks', h))) {
@@ -293,7 +297,8 @@ function main() {
     process.stderr.write('[doc_consistency] 发现治理文档漂移：\n');
     for (const e of errors) process.stderr.write(`  ERROR ${e.file}:${e.line} [${e.code}] ${e.msg}\n`);
     for (const w of warnings) process.stderr.write(`  WARN  ${w.file}:${w.line} [${w.code}] ${w.msg}\n`);
-    process.stderr.write('[doc_consistency] 处理：修复漂移后收工；HARD_BLOCK=false（观察期，不阻断）。\n');
+    process.stderr.write('[doc_consistency] 处理：修复漂移后收工；HARD_BLOCK=' + HARD_BLOCK + '（' + (HARD_BLOCK ? '阻断' : '观察期，不阻断') + '）。\n');
+    process.stderr.write('[doc_consistency] 收尾自检（悬空待办）：对话中承诺的待办是否已登记 pending-rules 任务待办区？最终回复是否含 Left undone / Decisions for you 两清单（coding-discipline 第 9 条）？\n');
   } else {
     process.stderr.write('[doc_consistency] 通过（0 error, 0 warning）\n');
   }

@@ -1,5 +1,6 @@
-# 本机个人配置（不提交）
+# 本机个人配置与个人交接文件（不提交）
 CODEBUDDY.local.md
+HANDOFF.md
 
 # 一次性临时产物（收尾即删；.gitkeep 占位保留目录）
 temp/*

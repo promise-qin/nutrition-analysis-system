@@ -35,7 +35,7 @@ function isGovernanceFile(filePath) {
 const DUTY = [
   '[SYNC-DUTY]',
   '刚修改了治理文件——收尾前核对：CODEBUDDY §4.5 同步四项（README/目录地图/注入说明/memory README）',
-  '与记录义务（该进 decisions/pitfalls 的进档，CHANGELOG 增补）。[/SYNC-DUTY]',
+  '与记录义务（该进 decisions/pitfalls 的进档，CHANGELOG 增补；该进待办的进 pending-rules 任务待办区）。[/SYNC-DUTY]',
 ].join('\n');
 
 function emit(context) {

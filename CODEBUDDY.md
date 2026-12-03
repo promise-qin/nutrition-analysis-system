@@ -11,6 +11,7 @@
 <!-- 一行一目录，指明用途与"谁在何时读"：
 | 路径 | 用途 | 自动注入? |
 | .codebuddy/rules/ | 行为规则（3 always + agent-requested） | always 全文 / 其余仅元数据 |
+| .codebuddy/skills/ | session-close 收尾交接（HANDOFF 五节格式+悬空待办核对） | 元数据常驻，正文按需 |
 | .codebuddy/hooks/ + settings.json | 4 hooks：双注入（SessionStart/UserPromptSubmit）+ 信号（PostToolUse SYNC-DUTY）+ 门禁（PreToolUse commit/Stop 收尾，观察期） | 程序化生效 |
 | specs/ | SDD 活工件（每功能 NNN-目录：spec/plan/tasks） | 否，相位时读 |
 | plans/ | 轻量计划（小任务） | 否 |
@@ -41,6 +42,7 @@
          季度审查删除过时内容（宪法 §文档即活工件为锚点）；
          规则/宪法变更→当次核对 .codebuddy/hooks/ 注入内容一致性（双 hook 为正文的摘录）；
          结构性变化同步对象（枚举，不靠记忆）：①README ②本文件目录地图
+         （另：收尾两清单见 coding-discipline 第 9 条——Left undone/Decisions for you，承诺落 pending-rules 任务待办区）
          ③docs/context-injection.md（项目结构与上下文注入说明） ④memory/README
      4.6 指令优先级（冲突时从高到低）：constitution §Must Never > 用户当次指令 > 特性 spec >
          agent-requested 规则/SKILL > always 规则与本文件其余 > 既有代码模式 > 框架默认 -->
