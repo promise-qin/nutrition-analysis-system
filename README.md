@@ -25,7 +25,7 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 
 ## 当前状态
 
-规范骨架已建立（2026-12-02）；技术栈与首个功能 spec 待定。
+规范骨架已建立（2026-12-02）；治理层已实装（2026-12-03）：宪法、双注入 hook、permissions deny/ask、memory 知识层、文档一致性检查（checks/doc_consistency.js）。技术栈与首个功能 spec 待定。
 
 ## 开发流程
 
