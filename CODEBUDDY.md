@@ -11,9 +11,10 @@
 <!-- 一行一目录，指明用途与"谁在何时读"：
 | 路径 | 用途 | 自动注入? |
 | .codebuddy/rules/ | 行为规则（3 always + agent-requested） | always 全文 / 其余仅元数据 |
+| .codebuddy/hooks/ + settings.json | 4 hooks：双注入（SessionStart/UserPromptSubmit）+ 信号（PostToolUse SYNC-DUTY）+ 门禁（PreToolUse commit/Stop 收尾，观察期） | 程序化生效 |
 | specs/ | SDD 活工件（每功能 NNN-目录：spec/plan/tasks） | 否，相位时读 |
 | plans/ | 轻量计划（小任务） | 否 |
-| checks/ | 可机械验证检查脚本（doc_consistency.js 治理漂移守卫，Stop hook 挂钩） | 否，verify 步骤引用 |
+| checks/ | 可机械验证检查脚本（doc_consistency.js 治理漂移守卫；HARD_BLOCK 单开关控制 Stop+门禁阻断） | 否，verify 步骤引用 |
 | memory/ | 仓库级知识流水（决策/踩坑/术语） | 否，按需查档 |
 | docs/decisions/ | ADR 架构决策（团队共享） | 否 |
 | docs/research/ | 研究报告归档 | 否 |
@@ -49,7 +50,9 @@
      文件/目录：kebab-case；路径一律 ASCII（中文进内容不进路径——quotepath 乱码/NFD-NFC/agent glob 跨平台风险）
      specs 功能目录：NNN-kebab-case 三位递增（000 留脚手架）；ADR：NNN-kebab，编号永不复用
      工具约定名保持既有大写：CODEBUDDY.md / README.md / CHANGELOG.md / SKILL.md
-     例外：checks/ 脚本小写下划线（doc_consistency.js 已定型，含 .py 传统） -->
+     例外：checks/ 脚本小写下划线（doc_consistency.js 已定型，含 .py 传统）
+     commit 信息：中文"主题：要点"格式；单 commit 单主题（收尾类可聚合）；结构/规范变更注明动机或指向 ADR/计划 -->
+<!-- 行为机制：PostToolUse 改治理文件自动注入 [SYNC-DUTY]；PreToolUse 拦 git commit 跑文档一致性检查（观察期警告，HARD_BLOCK=true 后阻断）——义务三级落位法见 ADR 001 增补六 -->
 
 ## 6. 边界与安全
 <!-- 指向 .codebuddy/rules/safety.md（always）；此处只写项目特定红线 -->

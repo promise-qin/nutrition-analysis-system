@@ -86,9 +86,12 @@
 
 ### hooks/（双注入 hook 已实装）与 settings.json（hooks + permissions 两段）
 
-- **实态（2026-12-03，e27ae6d/80abb11）**：
-  - **双注入 hook（软送达）**：`SessionStart → inject_context.js`（会话级规范索引：动态读 constitution §Must Never 四条+优先级首行+自检指令，摘录式 <1500 字符，读失败兜底硬编码）；`UserPromptSubmit → remind_core.js`（**每条消息**注入 [CORE-REMINDER] 核心提醒 <300 字符——长对话规则稀释遗忘的对症位，已实测生效）。设计要点：摘录式而非指针（always 全文在场时冗余无害，被稀释后是每轮锚点）；边界标签 [SESSION-CONTEXT]/[CORE-REMINDER]（防误当用户指令）；崩溃安全（畸形 stdin 输出兜底不阻塞）；调试走 stderr。
-  - **permissions 段（硬生效，配置级）**：`deny` 7 条（.env 族/secrets 读取、`git push --force`、`rm -rf`、`Edit(.git/**)`、**`Edit(.codebuddy/**)` agent 自保护**——执行底必须是 agent 改不到的地方）；`ask` 3 条（npm/pnpm/pip install 新依赖人审）。优先级 deny > ask > allow，deny 全作用域合并（官方 CLI 权限规则文档）。
+- **实态（2026-12-03，信号层补齐后）**：
+  - **双注入 hook（软送达）**：`SessionStart → inject_context.js`（会话级规范索引+**治理待办行**：pending-rules 暂存计数+HARD_BLOCK 状态，动态读、读失败兜底）；`UserPromptSubmit → remind_core.js`（每条消息注入 [CORE-REMINDER] <300 字符）。边界标签 [SESSION-CONTEXT]/[CORE-REMINDER]；崩溃安全。
+  - **信号层（2026-12-03 新增，ADR 001 增补六）**：`PostToolUse → post_tool_duty.js`（matcher Write|Edit）——治理文件被改的瞬间注入 [SYNC-DUTY] 同步义务提醒（<200 字符，未命中静默零噪音）。解决"条件触发型义务无机械对应物"：改治理文件→核对 §4.5 同步四项+记录义务，不再靠模型记得。
+  - **门禁层（观察期）**：`PreToolUse → commit_gate.js`（matcher Bash）——git commit 前跑 doc_consistency；HARD_BLOCK=false 时 exit 1 非阻塞警告，置 true 后 permissionDecision:"deny" 阻断（deny 消息含下一步动作）。**HARD_BLOCK 开关与 Stop hook 共用（单一事实源在 doc_consistency.js 头部，单开关同步升级）**。
+  - **Stop 完成契约**：`checks/doc_consistency.js --hook`，观察期同上。
+  - **permissions 段（硬生效）**：deny 7 条/ask 3 条不变。
 - **待技术栈实装（D1 升级版，ADR 001 待办）**：PreToolUse 危险命令拦截（位置匹配不整串 grep）+ Stop 完成契约扩展至代码维度（lint/test；文档维度已由 doc_consistency.js 落地，见 §四 checks/）。
 - **相互影响**：项目级 settings.json **覆盖**用户级；PreToolUse 结构化决策可短路常规权限规则；hooks 与 permissions 独立共存。
 
@@ -162,10 +165,11 @@
 | 7 | 项目记忆 | MEMORY.md 索引+条目标题（~4 万字符预算，正文按需） | 记忆页 |
 | 8 | 全局记忆启用条目 | 正文（~2 万字符预算，优先较新） | 记忆页 |
 | 9 | skills 元数据 | name+description（当前 skills/ 为空，实为零） | Skills 页 |
-| 10 | **SessionStart 注入** | [SESSION-CONTEXT] 规范索引（宪法 Must Never 摘录+优先级首行+自检指令） | hooks：inject_context.js（每会话一次） |
+| 10 | **SessionStart 注入** | [SESSION-CONTEXT] 规范索引（宪法 Must Never 摘录+优先级首行+自检指令+**治理待办行**） | hooks：inject_context.js（每会话一次） |
 | 11 | **UserPromptSubmit 注入** | [CORE-REMINDER] 核心提醒（四原则+红线一行版） | hooks：remind_core.js（**每条消息**，已实测生效） |
+| 12 | **PostToolUse 注入** | [SYNC-DUTY] 同步义务提醒（治理文件被修改时，条件触发） | hooks：post_tool_duty.js（matcher Write\|Edit） |
 
-**另有三层非注入但程序化生效**：permissions deny/ask（工具调用边界硬拦截/强制人审，先于模型判断）；**Stop hook 完成契约（文档维度已实装，warn-only 观察期）**——会话收尾自动跑 `checks/doc_consistency.js --hook`，治理文档漂移未处理不许收工（HARD_BLOCK 置 true 后 exit 2 阻断）；PreToolUse 危险命令拦截待技术栈。
+**另有四层非注入但程序化生效**：permissions deny/ask（工具调用边界硬拦截/强制人审，先于模型判断）；**PreToolUse commit 门禁**（git commit 前跑 doc_consistency，HARD_BLOCK 联动）；**Stop hook 完成契约（文档维度已实装）**——会话收尾自动跑 `checks/doc_consistency.js --hook`；PostToolUse SYNC-DUTY 信号（上表第 12 行）；PreToolUse 危险命令拦截待技术栈扩展。
 
 **条件性自动（满足条件时注入，无需用户操作）：**
 

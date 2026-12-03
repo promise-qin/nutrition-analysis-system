@@ -55,3 +55,11 @@
 - **不引入外部工具**（agentslint/ctxtruth/docrot 等）：safety 红线新依赖人审 + 本仓库无 package.json（命令/脚本类检查项不适用）+ 零依赖与 hooks 同构。外部工具检查项清单作为设计输入（即增补四既定"参考 agents-doctor 规则子集"）。
 - **清单校验优先于清单生成**：否决 BEGIN/END 标记自动生成 memory/README 清单——README 保持人写职责描述，C2 校验已让漂移可发现，避免半机械产物的生成器维护成本。
 - **升级路径**：Stop hook 初版 warn-only（HARD_BLOCK=false，脚本头开关）→ 验证一个会话零误报（重点：中文路径解析）→ 置 true 阻断（error → exit 2，漂移未处理不许收工）。顺序遵循"先 warn 建基线再升 required，反了会门禁形同虚设"的业界共识。无远端不做 CI；有远端后同一脚本直接复用为 CI 步骤。
+## 增补六（2026-12-03）：义务三级落位法——信号层补齐（为什么规范定了却没执行）
+
+- **触发（用户诊断）**：'行为机制没有自动处理规范要求，需要给出具体指令才会发现。'四层根因：①生效时间差（hook 变更需新会话加载，Stop 契约注册于本会话中途、三次收尾未跑）；②'当次做'义务在触发瞬间无信号，纯靠模型记得（实证：进计划枚举的同步全做了，未枚举的 memory/README 内容漏）；③条件触发型义务（改治理文件→核对同步）无机械对应物；④人侧节奏（批量定稿/开关升级）无触发器。
+- **决策（义务三级落位法，缺一视为未规范化）**：凡'当次做'义务——①**当次计划枚举具体落点**（解决改哪个文件）；②**挂事件信号**（解决记得要做：PostToolUse 治理文件命中注入 SYNC-DUTY；SessionStart 注入治理待办行）；③**门禁**（解决必须做完：PreToolUse commit 门禁 + Stop 收尾契约）。信号已装、门禁观察期。
+- **新增件**：post_tool_duty.js（PostToolUse+matcher Write|Edit，治理文件集命中注入 <200 字符提醒，未命中静默）；commit_gate.js（PreToolUse+matcher Bash，词法剥引号防 -m 消息误杀；HARD_BLOCK 从 doc_consistency.js 头部读取——单一事实源，Stop 与门禁单开关同步升级）；inject_context.js 尾部治理待办行（pending-rules 暂存计数+HARD_BLOCK 状态）。
+- **设计依据（外部检索）**：exit 1 是非阻塞警告、仅 exit 2/permissionDecision:'deny' 真拦截（exit 1 静默失效是社区最常见坑）；deny 消息必须写下一步动作（agent 会照做，社区实测）；agent-gates 升级判据——同一天同一纪律被踩四次才 deny；环境缺失降级放行不误拦；用 Node 而非 jq（Windows Git Bash 无 jq，与既有 hooks 同构）。
+- **已知局限**：指令遵循仍是概率性——信号层提高命中率非 100%，HARD_BLOCK 翻转后门禁层才确定；本会话实证 PostToolUse 对 Edit 动态生效（优于官方 FAQ 口径的'需新会话'），但 Stop/PreToolUse 真实触发仍需新会话验证；子 agent 逃逸路径存在（社区实证）；hook 自身可被改——settings.json 已有 Edit(.codebuddy/**) deny 保护，checks/ 暂无（观察）。
+- **验证记录**：post_tool_duty 四场景（根级/子目录/业务/同名 README）全 PASS；commit_gate 三档（全绿放行/观察期 exit 1 警告/HARD_BLOCK 下 deny JSON）红绿复现；C3 扩展五事件四 hook 断言全绿；inject_context 治理待办行注入成功（总长 367 < 1500）。

@@ -47,6 +47,24 @@ function extractFromConstitution(text) {
   ].join('\n');
 }
 
+function governanceTodo() {
+  // 治理待办行（ADR 001 增补六：人侧节奏的信号化——读失败返回 null，不阻塞主注入）
+  const lines = [];
+  try {
+    const pr = fs.readFileSync(path.join(PROJECT_DIR, 'memory', 'pending-rules.md'), 'utf8');
+    const stash = pr.split(/## 暂存区\n([\s\S]*?)(?=\n## )/)[1] || '';
+    const n = (stash.match(/^- \d{4}-/gm) || []).length;
+    if (n > 0) lines.push(`pending-rules 暂存 ${n} 条（≥5 触发批量定稿）`);
+  } catch (_) { /* 静默 */ }
+  try {
+    const head = fs.readFileSync(path.join(PROJECT_DIR, 'checks', 'doc_consistency.js'), 'utf8')
+      .split(/\r?\n/).slice(0, 30).join('\n');
+    const m = head.match(/const\s+HARD_BLOCK\s*=\s*(true|false)/);
+    if (m) lines.push(`Stop/门禁 ${m[1] === 'true' ? '已阻断' : '观察期(不阻断)'}`);
+  } catch (_) { /* 静默 */ }
+  return lines.length ? `治理待办：${lines.join('；')}。` : null;
+}
+
 function emit(context) {
   // stdout 纯 JSON（官方 hook 输出规范）；additionalContext 注入上下文
   process.stdout.write(JSON.stringify({
@@ -71,7 +89,9 @@ try {
   try { text = fs.readFileSync(cPath, 'utf8'); } catch (_) { /* 文件缺失 → 兜底 */ }
 
   const extracted = text ? extractFromConstitution(text) : null;
-  const context = extracted && extracted.length < 1500 ? extracted : FALLBACK;
+  let context = extracted && extracted.length < 1500 ? extracted : FALLBACK;
+  const todo = governanceTodo();
+  if (todo && context.length + todo.length < 1500) context += `\n${todo}`;
   process.stderr.write(`[inject_context] mode=${extracted ? 'dynamic' : 'fallback'} len=${context.length}\n`);
   emit(context);
 } catch (e) {

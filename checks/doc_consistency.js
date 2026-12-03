@@ -124,16 +124,16 @@ function checkAssertions() {
       err(`.codebuddy/rules/${name}.md`, 0, 'C3', 'frontmatter 缺 alwaysApply: true');
     }
   }
-  // 双 hook 文件存在
-  for (const h of ['inject_context.js', 'remind_core.js']) {
+  // 注入/门禁 hook 文件存在（双注入 + 信号 + 门禁）
+  for (const h of ['inject_context.js', 'remind_core.js', 'post_tool_duty.js', 'commit_gate.js']) {
     if (!fs.existsSync(path.join(D, 'hooks', h))) {
-      err('.codebuddy/hooks', 0, 'C3', `注入 hook 文件缺失: ${h}`);
+      err('.codebuddy/hooks', 0, 'C3', `hook 文件缺失: ${h}`);
     }
   }
-  // settings.json 可解析且含三个 hook 事件
+  // settings.json 可解析且含五个 hook 事件
   try {
     const settings = JSON.parse(fs.readFileSync(path.join(D, 'settings.json'), 'utf8'));
-    for (const ev of ['SessionStart', 'UserPromptSubmit', 'Stop']) {
+    for (const ev of ['SessionStart', 'UserPromptSubmit', 'Stop', 'PostToolUse', 'PreToolUse']) {
       if (!(ev in (settings.hooks || {}))) {
         err('.codebuddy/settings.json', 0, 'C3', `hooks 段缺事件: ${ev}`);
       }

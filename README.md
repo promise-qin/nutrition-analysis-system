@@ -10,10 +10,10 @@ constitution.md           # 项目宪法（SDD 相位前读）
 .codebuddy/
   rules/                  # 3 条 always 纪律 + agent-requested 端级/流程规范
   skills/                 # 流程型能力包（预留）
-  hooks/ + settings.json  # 双注入 hook + permissions + Stop 完成契约（文档维度已实装）
+  hooks/ + settings.json  # 双注入 hook + 信号层（SYNC-DUTY/治理待办）+ Stop 完成契约 + PreToolUse commit 门禁
 specs/                    # SDD 活工件（每功能 NNN-目录，完成后归档 docs/archive/specs/）
 plans/                    # 轻量计划（小任务双轨）
-checks/                   # 可机械验证检查脚本（doc_consistency.js 已实装，Stop hook 挂钩）
+checks/                   # 可机械验证检查脚本（doc_consistency.js + commit 门禁联动）
 docs/
   decisions/              # ADR 架构决策记录
   research/               # 调研报告（VibeCoding 规范研究等）

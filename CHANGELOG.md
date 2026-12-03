@@ -35,3 +35,17 @@
 
 ### Fixed — 结构评审落地（P3）
 - checks/README.md"桳面端"错别字；memory/pending-rules.md 定稿条目占位回填（3bd0b30）
+
+### Added — 信号层补齐（ADR 001 增补六：义务三级落位法）
+- post_tool_duty.js：PostToolUse 信号 hook——治理文件被改瞬间注入 [SYNC-DUTY] 同步义务提醒（条件触发，未命中静默）
+- commit_gate.js：PreToolUse commit 门禁——git commit 前跑文档一致性检查（HARD_BLOCK 联动，观察期 exit 1 警告/置 true 后 deny 阻断）
+- inject_context.js：SessionStart 注入治理待办行（pending-rules 暂存计数 + HARD_BLOCK 状态）
+- 原则成文：凡"当次做"义务三级落位（计划枚举/事件信号/门禁），缺一视为未规范化
+
+### Added — 规范收尾
+- 命名规范与 commit 约定成文（CODEBUDDY.md §5）
+- memory/glossary.md 填充 7 术语（VibeCoding 三口径/SDD/ADR/漂移 vs 腐化/软送达 vs 硬门禁）
+- memory/pending-rules.md 需讨论区：AI 贡献标注政策（暂缓，单人本地无 PR 流程）
+
+### Fixed
+- memory/decisions.md 删除示例注释块（已正式使用）
