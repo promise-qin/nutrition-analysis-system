@@ -1,27 +1,52 @@
 ---
-description: SDD 工作流：功能级开发的相位流程（specify→plan→tasks→implement）。启动新功能开发或收到功能需求时使用。
+description: SDD 工作流：功能级开发的相位流程（specify→plan→tasks→implement），每相位有产出物与评审门。启动新功能开发或收到功能需求时使用。
 alwaysApply: false
 enabled: true
 ---
 
 # SDD 工作流（agent-requested）
 
-> 理由：SDD 适合中大型/功能级任务（Uvik 基准 +10pp 质量）；小任务走 plans/ 轻量双轨，不强制全链。
+> 参照 Spec Kit 官方最小流程本地化（无 CLI，agent 依本规则直接执行相位）。**一次只跑一个相位，产出物经用户评审确认后才进下一相位。**
+> 双轨：小任务/单行修复不强制全链，走 plans/ 轻量计划（判定见下）。
 
 ## 0. 相位前置
-<!-- 要点：先读根目录 constitution.md（直接读文件，不用 @ 导入）；检查 specs/ 已有编号避免冲突 -->
+
+1. 读根目录 constitution.md（直接读文件，不用 @ 导入）。
+2. 检查 specs/ 已有编号：**三位递增（000、001…），000 留给项目脚手架**。
+3. 判定任务级别：功能级（新能力/跨模块/有验收面）→ SDD 全链；小任务（局部改动/口径明确）→ plans/ 双轨，**不装样子走全链**。
+**防**：跳过宪法直接拍方案；小任务被流程拖慢（Uvik 基准：小任务重流程是纯负担）。
 
 ## 1. specify 相位
-<!-- 要点：specs/NNN-kebab/spec.md；写要建什么/为什么；模糊处标 [NEEDS CLARIFICATION]；可并行项标 [P] -->
+
+产出 `specs/NNN-kebab/spec.md`：要建什么、为什么。用户故事 + 功能需求（FR）；模糊处标 `[NEEDS CLARIFICATION]`（不静默假设）；可并行项标 `[P]`。
+**评审门**：产出后停下，用户确认 spec 才进 plan。**防**：方向错误上全速前进。
 
 ## 2. plan 相位
-<!-- 要点：spec.md 技术方案化；技术栈约束/架构/数据模型；可选 research.md、data-model.md、contracts/ -->
+
+产出 `specs/NNN-kebab/plan.md`：技术约束（栈/架构/数据/合规）→ 技术方案。契约变更同步 `contracts/`；需要时可加 research.md、data-model.md。
+**评审门**：方案经用户确认才拆任务。**防**：实现中途才发现技术路线分歧。
 
 ## 3. tasks 相位
-<!-- 要点：tasks.md 拆小步；每任务带 → verify: [checks/xxx 或具体命令]；依赖排序 -->
+
+产出 `specs/NNN-kebab/tasks.md`：每任务一条，小到**单个会话内可实现并验证**；每条带 `→ verify: [checks/xxx 或具体命令]`；依赖排序，被阻塞项显式标注。
+**防**：巨型任务无法验证、顺序错乱返工。
 
 ## 4. implement 相位
-<!-- 要点：逐任务实现+勾选；每任务新会话防上下文污染；diff 回溯到 spec -->
+
+逐任务执行：**每任务新开会话**（防上下文污染）；完成即在 tasks.md 勾选；每步 diff 可回溯到 spec 条目（手术式修改验收）。
+**收尾收敛检查（converge）**：实现完成后逐条对照 spec.md 的 FR——遗漏、偏差、降级如实列出，**不允许静默缺漏**（大声失败原则）；未收敛项修复或经用户确认豁免。
+**防**：实现与规格漂移、"完成"掩盖缺口。
 
 ## 5. 归档
-<!-- 要点：功能完成并合并后，spec 目录移入 docs/archive/specs/ -->
+
+功能完成并合并后，spec 目录整体移入 `docs/archive/specs/`；CODEBUDDY.md 目录地图与 README 当次同步（文档纪律）。
+
+## 6. 独立入口（非 SDD 相位）
+
+- **bug 修复**：复现先行（见 testing.md 规则）；影响面大的 bug 评估是否反向补 spec（沉淀为规格而非仅修代码）。
+- **想法评估**：值不值得做的不确定 idea——评估结论入 docs/decisions/（ADR），`go` 才转 specify，`kill` 也算有效产出。
+**防**：把所有工作塞进同一条重流程。
+
+## 已知陷阱
+
+<!-- 维护规则：agent 同一错误第二次犯 → 此处记一行（日期+现象+规避法）。不预填。 -->
