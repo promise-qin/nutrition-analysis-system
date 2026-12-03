@@ -63,3 +63,14 @@
 - **设计依据（外部检索）**：exit 1 是非阻塞警告、仅 exit 2/permissionDecision:'deny' 真拦截（exit 1 静默失效是社区最常见坑）；deny 消息必须写下一步动作（agent 会照做，社区实测）；agent-gates 升级判据——同一天同一纪律被踩四次才 deny；环境缺失降级放行不误拦；用 Node 而非 jq（Windows Git Bash 无 jq，与既有 hooks 同构）。
 - **已知局限**：指令遵循仍是概率性——信号层提高命中率非 100%，HARD_BLOCK 翻转后门禁层才确定；本会话实证 PostToolUse 对 Edit 动态生效（优于官方 FAQ 口径的'需新会话'），但 Stop/PreToolUse 真实触发仍需新会话验证；子 agent 逃逸路径存在（社区实证）；hook 自身可被改——settings.json 已有 Edit(.codebuddy/**) deny 保护，checks/ 暂无（观察）。
 - **验证记录**：post_tool_duty 四场景（根级/子目录/业务/同名 README）全 PASS；commit_gate 三档（全绿放行/观察期 exit 1 警告/HARD_BLOCK 下 deny JSON）红绿复现；C3 扩展五事件四 hook 断言全绿；inject_context 治理待办行注入成功（总长 367 < 1500）。
+## 增补七（2026-12-03）：双引擎检查链 + 事实镜像生成化——过时文本的结构性根治
+
+- **触发（用户严肃指正）**：'如果我不询问你，又会产生过时性文本'——四次过时（README 状态段×2/testing 待实装/退出码文档）在 C1-C4 全绿灯下发生，结构性根因=事实镜像（状态/清单/能力描述）写成了人工散文，无任何事实锚点。
+- **决策一（用户拍板）：完整引入成熟工具，在成熟工具上自研完善**——通用引擎+定制层架构。基座选型 @agentwares/agentsmd-lint（npm）：依赖审查（safety 红线）——registry 存在✓/发布者 @agentwares/维护者 umerbukhari✓/v0.1.2（2026-10-07 更新，年轻包如实标注）/仓库链接 github.com/agentwares/agentsmd-lint✓/MIT✓/507KB 零运行时依赖。调用方式 npx -y（不落 package.json，无锁定风险）；检查面：dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分。已知豁免（技术栈未拍板的预期空位，不计失败）：missing-dev-env-instructions/missing-test-instructions。降级策略：工具不可用（网络/平台）→警告不失败（工具缺失≠漂移），不静默缺漏。
+- **决策二：run_all.js 双引擎链**——①成熟引擎（agentsmd-lint，--file CODEBUDDY.md 入列，--min-score 60）②自研 doc_consistency（C1-C5 项目特有事实）。Stop hook 与 commit_gate 检查调用改挂 run_all（--hook 模式下跑自研层保持收尾轻量，HARD_BLOCK 联动语义透传）。checks/README 预留的总入口就此落地。
+- **决策三：事实镜像生成化（render_facts.js + C5 货币性检查）**——两个高频过时点标记块化：README 当前状态段（GOV-FACTS：资产计数/能力实态）与注入说明 hook 事件表（HOOK-FACTS：从 settings.json 渲染）。四分支安全 upsert（spec-kit 同款，但**无标记报错不追加**——与 spec-kit 默认相反，追加是危险失败模式）；幂等（--write 连跑两次零 diff）；C5=干跑比对现文件，不一致即 error——**忘更新事实镜像=红=被 commit 门禁拦**（llms.txt 落后 311 commit 的直接对策：生成必须配货币性检查）。
+- **决策四：四分法分类判据成文**（注入说明 §一）——治理文档段落写入前先分类：事实镜像（→标记块+C5）/时点快照（→CHANGELOG 免校验）/语义叙事（→人写+SYNC-DUTY）/外部引用（→C1）。对应 Q00/ouroboros 四分法：verify=C1/C3+成熟引擎；generate=render_facts+C5；trigger=SYNC-DUTY（文件级）+doc-map（代码级，待技术栈）；quarantine=specs 归档。
+- **与增补五'否决清单生成'的边界澄清**：当时针对 memory/README 职责描述（语义叙事，人写收益高）；本次针对状态/计数/事件表（事实镜像，生成收益高）——判据即四分法，两决策不冲突。
+- **验证记录**：C5 红绿（改 settings 事实不更新镜像→两处红→还原绿）；幂等（二次 --write 零变更）；双引擎链 exit 0（评分 B75>60，豁免项如实展示）；commit_gate 改挂 run_all 冒烟放行；agentsmd-lint 检出 CODEBUDDY §3 缺 install/test 命令=真实已知空位（技术栈拍板后补齐）。
+- **待办**：pending-rules 暂存——doc-map 代码级触发映射（触发：ADR 002 manifest 落地）；agentsmd/ctxtruth 深度引入重评估（触发：package.json/pyproject 落地，走依赖人审，届时 npx 升级为锁定 devDependency）。
+- **已知局限**：npx 首次拉包需网络（沙箱实测可用）；本会话 hook 变更不生效（PreToolUse/Stop 需新会话——pitfalls 已记事件差异实证）。

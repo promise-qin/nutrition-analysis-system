@@ -1,8 +1,20 @@
 # checks/ —— 可机械验证的检查脚本
 
 > 用途：tasks.md 的 verify 步骤引用这里；Stop hook 完成契约调用这里。
-> 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1。
-> 状态：**文档一致性检查已实装**（`doc_consistency.js`，Stop hook 挂钩）；lint/test 类入口待技术栈拍板。
+> 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
+> 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口待技术栈拍板。
+
+## 总入口：run_all.js（ADR 001 增补七，双引擎）
+
+- 引擎 1（通用面）：@agentwares/agentsmd-lint（npx 零安装）——dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分；--min-score 60 门槛；豁免项（待技术栈的预期空位）：dev-env/test 指令。不可用时降级警告不失败。
+- 引擎 2（项目事实面）：doc_consistency.js（C1-C5，零依赖 Node）。
+- 调用：`node checks/run_all.js`（日常）/ Stop hook 与 PreToolUse commit_gate 已改挂此入口（--hook 模式跑自研层）。
+
+## 事实镜像生成：render_facts.js
+
+- `node checks/render_facts.js --write`：再生成 README 状态段（GOV-FACTS）与注入说明 hook 表（HOOK-FACTS）标记块内容（四分支安全 upsert，无标记报错不追加，幂等）。
+- 事实源：settings.json/rules frontmatter/checks 清单/HARD_BLOCK/memory 清单——结构化可读，非散文。
+- C5 货币性检查：干跑比对现文件，事实变了忘更新即 error（被 commit 门禁拦）。
 
 ## 已实装：doc_consistency.js（治理层漂移守卫）
 

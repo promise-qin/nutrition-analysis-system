@@ -14,7 +14,7 @@
 | .codebuddy/hooks/ + settings.json | 4 hooks：双注入（SessionStart/UserPromptSubmit）+ 信号（PostToolUse SYNC-DUTY）+ 门禁（PreToolUse commit/Stop 收尾，观察期） | 程序化生效 |
 | specs/ | SDD 活工件（每功能 NNN-目录：spec/plan/tasks） | 否，相位时读 |
 | plans/ | 轻量计划（小任务） | 否 |
-| checks/ | 可机械验证检查脚本（doc_consistency.js 治理漂移守卫；HARD_BLOCK 单开关控制 Stop+门禁阻断） | 否，verify 步骤引用 |
+| checks/ | 可机械验证检查脚本（run_all 双引擎总入口：成熟 agentsmd-lint+自研 C1-C5；render_facts 事实镜像生成） | 否，verify 步骤引用 |
 | memory/ | 仓库级知识流水（决策/踩坑/术语） | 否，按需查档 |
 | docs/decisions/ | ADR 架构决策（团队共享） | 否 |
 | docs/research/ | 研究报告归档 | 否 |
@@ -24,7 +24,8 @@
 
 ## 3. 构建与测试命令
 <!-- 待技术栈拍板后填：build / dev / lint / typecheck / test / 三端各自的命令 -->
-<!-- 已实装（治理层，零依赖）：node checks/doc_consistency.js —— 文档一致性检查（C1-C4，详见 checks/README.md） -->
+<!-- 已实装（治理层，零依赖）：node checks/run_all.js —— 双引擎检查链（成熟 agentsmd-lint+自研 doc_consistency C1-C5，详见 checks/README.md） -->
+<!-- 事实镜像维护：node checks/render_facts.js --write —— README 状态段/注入说明 hook 表标记块再生成（C5 货币性检查守护） -->
 <!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；观察期 warn-only，零误报后 HARD_BLOCK 阻断 -->
 
 ## 4. 工作纪律索引

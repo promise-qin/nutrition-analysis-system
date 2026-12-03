@@ -124,6 +124,12 @@ function checkAssertions() {
       err(`.codebuddy/rules/${name}.md`, 0, 'C3', 'frontmatter 缺 alwaysApply: true');
     }
   }
+  // 检查脚本与生成器存在（C5 依赖 render_facts；门禁依赖 run_all）
+  for (const c of ['doc_consistency.js', 'run_all.js', 'render_facts.js']) {
+    if (!fs.existsSync(path.join(PROJECT_DIR, 'checks', c))) {
+      err('checks/', 0, 'C3', `检查脚本缺失: ${c}`);
+    }
+  }
   // 注入/门禁 hook 文件存在（双注入 + 信号 + 门禁）
   for (const h of ['inject_context.js', 'remind_core.js', 'post_tool_duty.js', 'commit_gate.js']) {
     if (!fs.existsSync(path.join(D, 'hooks', h))) {
@@ -232,12 +238,37 @@ function checkFreshness() {
   }
 }
 
+// ---------- C5 事实镜像货币性（调用 render_facts 干跑逻辑——忘更新事实镜像即红） ----------
+function checkFactMirrors() {
+  const rf = path.join(PROJECT_DIR, 'checks', 'render_facts.js');
+  if (!fs.existsSync(rf)) {
+    err('checks/render_facts.js', 0, 'C5', '事实镜像生成器缺失');
+    return;
+  }
+  try {
+    // render_facts 无参数模式：漂移时 exit 1 且 stderr 列出文件
+      require('child_process').execSync(`node "${rf}"`, {
+      cwd: PROJECT_DIR, encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (e) {
+    const out = `${e.stdout || ''}\n${e.stderr || ''}`;
+    for (const line of out.split(/\r?\n/)) {
+      const m = line.match(/事实镜像过时: (\S+)（/);
+      if (m) err(m[1], 0, 'C5', '事实镜像过时——结构化事实已变，跑 `node checks/render_facts.js --write` 或手改');
+    }
+    if (!errors.some((x) => x.code === 'C5')) {
+      err('checks/render_facts.js', 0, 'C5', `生成器异常：${out.split('\n')[0] || 'unknown'}`);
+    }
+  }
+}
+
 // ---------- 汇总输出 ----------
 function main() {
   checkDeadPaths();
   checkMemoryList();
   checkAssertions();
   checkFreshness();
+  checkFactMirrors();
 
   const nErr = errors.length;
   const nWarn = warnings.length;

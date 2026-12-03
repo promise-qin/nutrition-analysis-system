@@ -6,7 +6,7 @@ enabled: true
 
 # 安全红线（always）
 
-> 理由：AI 辅助 commit 泄密率约为基线 2 倍（GitGuardian 2026）；slopsquatting（LLM 幻觉包名抢注）已被实证；详见 docs/research/。
+> 理由：AI 辅助 commit 泄密率约为基线 2 倍（GitGuardian 2026）；slopsquatting（LLM 幻觉包名抢注）已被实证；详见 docs/research/vibecoding-research.md。
 
 ## 1. Secrets
 

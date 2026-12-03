@@ -52,5 +52,15 @@
 - docs/ecosystem-index.md：生态资源完整索引——六分类、每条带评估结论+star 口径日期+何时可取用（研究报告 §七入口化）；C4 新鲜度监控兜底（防 awesome 式 rot）
 - glossary 补 2 术语（AAIF / SKILL.md 渐进披露）
 
-### Fixed
+### Added — 防过时根治（ADR 001 增补七：双引擎 + 事实镜像生成化）
+- checks/run_all.js：双引擎检查链总入口（成熟基座 @agentwares/agentsmd-lint + 自研 doc_consistency，降级策略+豁免项）；Stop/commit_gate 改挂 run_all
+- checks/render_facts.js：事实镜像生成器——README 状态段（GOV-FACTS）与注入说明 hook 表（HOOK-FACTS）标记块化，四分支安全 upsert+幂等
+- C5 货币性检查：结构化事实变了忘更新文档即 error（被 commit 门禁拦）——四次过时文本的结构性根治
+- 四分法分类判据成文（注入说明 §一：事实镜像/时点快照/语义叙事/外部引用）
+- LICENSE（MIT）+ .env.example（safety 环境变量示范位）
+- SESSION-CONTEXT 注入尾行：always 规则自检提示
+
+### Fixed — 规范审查过时项
+- testing.md"技术栈定后实装"→已实装实态；checks/README 退出码 0/1/2；safety.md 研究报告新路径
+- 注入说明 §八.1 补 hook 事件生效差异实证（PostToolUse 即时生效/PreToolUse+Stop 需新会话）；pitfalls +2 条（事件差异/四次过时根因）
 - memory/decisions.md 删除示例注释块（已正式使用）

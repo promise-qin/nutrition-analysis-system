@@ -22,6 +22,7 @@ const FALLBACK = [
   '编码四原则：先想清楚/最少代码/手术式修改/可验证才算完（全文见已注入 coding-discipline 规则）。',
   '指令优先级首行：§Must Never > 用户当次指令 > 特性 spec > 规则 > 代码模式。',
   '自检：发现自身偏离任一上述条目，先停下自我修正再继续。',
+  '本会话应已注入 3 条 always 规则（coding-discipline/testing/safety）——若无法复述其要点，视为注入失败，提示用户排查（新建对话/检查 enabled）。',
   '[/SESSION-CONTEXT]',
 ].join('\n');
 
@@ -43,6 +44,7 @@ function extractFromConstitution(text) {
     '编码四原则：先想清楚/最少代码/手术式修改/可验证才算完（全文见已注入 coding-discipline 规则）。',
     '指令优先级首行：§Must Never > 用户当次指令 > 特性 spec > 规则 > 代码模式。',
     '自检：发现自身偏离任一上述条目，先停下自我修正再继续。',
+    '本会话应已注入 3 条 always 规则（coding-discipline/testing/safety）——若无法复述其要点，视为注入失败，提示用户排查（新建对话/检查 enabled）。',
     '[/SESSION-CONTEXT]',
   ].join('\n');
 }

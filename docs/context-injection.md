@@ -21,6 +21,16 @@
 
 **设计取向**：每任务都需要的纪律 → L2 常驻（且严控配额）；低频高量知识 → 引用式（AI 需要时自己读）；可机械验证的规则 → 升 L3 或 checks/；一次性 → temp/ 即焚。
 
+**治理文档段落四分法（写入前先分类——防过时文本的结构性纪律，ADR 001 增补七）**：
+| 段落类型 | 判据 | 守卫 |
+|---|---|---|
+| **事实镜像** | 状态/清单/计数/能力描述——随结构自动变化 | 标记块生成（render_facts）+ C5 货币性检查（忘更新即红即被 commit 门禁拦） |
+| **时点快照** | CHANGELOG 式记录、"当时如何" | 天然免校验（append-only，不追改） |
+| **语义叙事** | 设计理由/职责说明/"为什么" | 人写 + SYNC-DUTY 信号提醒 |
+| **外部引用** | 指向仓库内文件/路径 | C1 存在性检查 |
+
+> 4 次过时文本的共同根因 = 事实镜像写成了人工散文。四分法对应 Q00/ouroboros 的 verify（C1/C3/成熟引擎）/generate（render_facts+C5）/trigger（SYNC-DUTY；代码级 doc-map 待技术栈）/quarantine（specs 归档+CHANGELOG）。
+
 ---
 
 ## 二、根目录文件
@@ -94,6 +104,17 @@
   - **permissions 段（硬生效）**：deny 7 条/ask 3 条不变。
 - **待技术栈实装（D1 升级版，ADR 001 待办）**：PreToolUse 危险命令拦截（位置匹配不整串 grep）+ Stop 完成契约扩展至代码维度（lint/test；文档维度已由 doc_consistency.js 落地，见 §四 checks/）。
 - **相互影响**：项目级 settings.json **覆盖**用户级；PreToolUse 结构化决策可短路常规权限规则；hooks 与 permissions 独立共存。
+- **hook 事件事实表**（render_facts.js 从 settings.json 生成，C5 货币性检查守护）：
+
+<!-- BEGIN:HOOK-FACTS -->
+| 事件 | matcher | 脚本 | timeout |
+|---|---|---|---|
+| SessionStart | startup | inject_context.js | 5 |
+| UserPromptSubmit | （全部） | remind_core.js | 5 |
+| Stop | （全部） | doc_consistency.js | 10 |
+| PostToolUse | Write|Edit | post_tool_duty.js | 5 |
+| PreToolUse | Bash | commit_gate.js | 20 |
+<!-- END:HOOK-FACTS -->
 
 ---
 
@@ -189,7 +210,7 @@
 
 ## 八、相互影响与运行规则速查
 
-1. **修改规则/CODEBUDDY.md 后必须新建对话**才生效（官方 FAQ）；settings.json 变更（hooks/permissions）同样需新会话加载——包括新增的 Stop hook。
+1. **修改规则/CODEBUDDY.md 后必须新建对话**才生效（官方 FAQ）；settings.json 变更（hooks/permissions）同样需新会话加载——包括新增的 Stop hook。**已知事件差异（2026-12-03 实证）：会话中途注册的 hook，PostToolUse 即时生效，PreToolUse/Stop 未生效——新 hook 上线后须在新会话逐项验证触发，验证结论回填本条。**
 2. **优先级**（宪法 §指令优先级七级）：constitution §Must Never > 用户当次指令 > 特性 spec > agent-requested 规则/SKILL > always 规则与 CODEBUDDY.md 其余 > 既有代码模式 > 框架默认。执行层另叠加：permissions deny/ask 先于模型判断。
 3. **项目记忆按工作区路径区分**，不是仓库名（官方）——同一仓库不同路径打开可能用不同记忆。
 4. **@ 导入不省 token**（全量展开），用途是避免多文件复制分叉，不是减负。

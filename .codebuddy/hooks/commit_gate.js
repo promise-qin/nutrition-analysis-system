@@ -15,7 +15,8 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const PROJECT_DIR = process.env.CODEBUDDY_PROJECT_DIR || process.cwd();
-const CHECK_SCRIPT = path.join(PROJECT_DIR, 'checks', 'doc_consistency.js');
+// 检查链走 run_all（双引擎：成熟 agentsmd-lint 由 run_all 在非 hook 模式下跑；此处 --hook 语义下跑自研层）
+const CHECK_SCRIPT = path.join(PROJECT_DIR, 'checks', 'run_all.js');
 
 function readHardBlock() {
   try {
