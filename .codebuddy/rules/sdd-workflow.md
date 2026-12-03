@@ -9,7 +9,7 @@ enabled: true
 > 理由：SDD 适合中大型/功能级任务（Uvik 基准 +10pp 质量）；小任务走 plans/ 轻量双轨，不强制全链。
 
 ## 0. 相位前置
-<!-- 要点：先读 @constitution.md；检查 specs/ 已有编号避免冲突 -->
+<!-- 要点：先读根目录 constitution.md（直接读文件，不用 @ 导入）；检查 specs/ 已有编号避免冲突 -->
 
 ## 1. specify 相位
 <!-- 要点：specs/NNN-kebab/spec.md；写要建什么/为什么；模糊处标 [NEEDS CLARIFICATION]；可并行项标 [P] -->

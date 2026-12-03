@@ -21,7 +21,7 @@ docs/
 temp/                     # 一次性产物（收尾即删，gitignore）
 ```
 
-结构决策依据见 [docs/decisions/001-project-structure.md](docs/decisions/001-project-structure.md)。
+结构决策依据见 [docs/decisions/001-project-structure.md](docs/decisions/001-project-structure.md)；各目录职责与上下文自动注入机制详见 [docs/项目结构与上下文注入说明.md](docs/项目结构与上下文注入说明.md)。
 
 ## 当前状态
 

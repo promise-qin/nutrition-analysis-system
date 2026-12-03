@@ -26,7 +26,7 @@
 <!-- 4.1 上下文分工：团队约定→本文件+rules；团队决策→ADR(docs/decisions/)；
         个人偏好→记忆（本机，不随仓库）；一次性任务要求→对话内直接说
      4.2 SDD 流程：功能级开发必须走 specs/ 相位（见 .codebuddy/rules/sdd-workflow.md）；
-        进入相位前先读 @constitution.md
+        进入相位前先读根目录 constitution.md（不用 @ 导入，避免每次注入）
      4.3 temp/ 纪律：脚本与中间产物放 temp/，任务收尾当场删除
      4.4 文档纪律：结构性变化（新增目录/功能）当次同步 README.md -->
 
