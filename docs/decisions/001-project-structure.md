@@ -32,3 +32,10 @@
 - **决策**：注册 SessionStart（inject_context.js）与 UserPromptSubmit（remind_core.js）两个注入类 hook（`.codebuddy/settings.json`）——**软送达**（程序保证文本必达上下文，内容仍靠模型遵循），解决长对话上下文膨胀导致的规则稀释遗忘（用户实测痛点：不开新对话时早期注入的规则全文被稀释）。
 - **内容规范**：摘录式——SessionStart 动态读 constitution §Must Never（读失败兜底硬编码）；每轮提醒硬编码四原则+红线一行版（<300 字符）；边界标签 `[SESSION-CONTEXT]`/`[CORE-REMINDER]`（防误当用户指令+调试可辨）；防漂移义务入 CODEBUDDY.md §4.5（改规则/宪法→当次核对 hook 摘录）。
 - **不做**：PreCompact 注入（观察双 hook 效果后再议，见待办）；PreToolUse/Stop 硬生效类仍待技术栈（D1）。
+
+## 增补三（2026-12-03）：permissions 硬化（配置级，先于技术栈落地）
+
+- **决策**：`settings.json` 增加 `permissions` 段（官方 Claude Code 式语法，语法来源=CodeBuddy CLI 权限规则文档）——**deny 档 7 条**：`.env`/`.env.local`/`secrets/**` 读取（宪法 Must Never #1）、`git push --force`/`rm -rf`（#2 可判定子集）、`Edit(.git/**)`、**`Edit(.codebuddy/**)` agent 自保护**（执行底必须是 agent 改不到的地方——防自改规则/配置绕过约束）；**ask 档 3 条**：npm/pnpm/pip install（新依赖人审的 ask 化）。
+- **判定框架**（依据专项检索）：四条件全满足才硬化（不可协商/二元可判/工具边界表达/训练先验冲突）；"enforce the floor, instruct the ceiling"——四原则/SDD 流程/防注入判断型全部留指令层；误报实证（70-88%/密钥读取拦截 0 真泄露）指导检出点选择（密钥→CI 层非读取层）。
+- **刻意不做**：curl|bash 模式拦截（IDE 沙箱+网络规则已覆盖）；克制型规则外置（先观察 CORE-REMINDER 软送达效果，不够再升级 ask——"同一错误第二次"原则）。
+- **待实测**（新对话）：读 .env 应被拒、install 应触发询问卡片。Stop 完成契约+CI gitleaks 仍待技术栈（实施标准：位置匹配不整串 grep/onFailure block/拒绝消息给替代动作/启用前重放会话历史校准）。

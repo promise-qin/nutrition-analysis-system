@@ -1,5 +1,21 @@
 {
-  "_comment": "CodeBuddy Hooks 项目级配置（兼容 Claude Code Hooks 规范）。当前注册两个注入类 hook（软送达，stdout@exit0 注入上下文）：SessionStart→inject_context.js（会话级规范索引，动态读 constitution §Must Never，摘录式<1500字符）；UserPromptSubmit→remind_core.js（每轮核心提醒<300字符）。摘录源与同步义务见 CODEBUDDY.md §4.5。硬生效类（PreToolUse 拦截/Stop 完成契约）待技术栈拍板后实装——方案见 docs/项目结构与上下文注入说明.md。",
+  "_comment": "CodeBuddy 项目级配置。permissions=硬生效层（官方 Claude Code 式语法，deny>ask>allow，deny 全作用域合并；来源官方权限规则文档）。deny 依据宪法 Must Never 可判定子集+agent 自保护（执行底必须是 agent 改不到的地方）；ask=新依赖人审（宪法 Must Always 的 ask 化）。hooks=双注入 hook（软送达），方案与摘录源见 CODEBUDDY.md §4.5。技术栈拍板后追加：Stop 完成契约 hook + CI gitleaks/typecheck（ADR 001 待办）。",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./secrets/**)",
+      "Bash(git push --force:*)",
+      "Bash(rm -rf:*)",
+      "Edit(.git/**)",
+      "Edit(.codebuddy/**)"
+    ],
+    "ask": [
+      "Bash(npm install:*)",
+      "Bash(pnpm add:*)",
+      "Bash(pip install:*)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {
