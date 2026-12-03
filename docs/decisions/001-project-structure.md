@@ -26,3 +26,9 @@
 
 - **memory/ 目录**：新增仓库级知识流水（decisions.md 轻量流水 / pitfalls.md 踩坑档案 / glossary.md 术语表）。与 ADR 分工：ADR=正式架构决策（编号+对比+结论），memory/decisions=一句话流水；与规则内"已知陷阱"节分工：规则内=行为级高频提醒（≥5 条时迁移至 pitfalls.md 归档）。
 - **文档新鲜度待办（技术栈/CI 定后评估，现明确不做防遗忘）**：checks/ 加 doc-drift 检查（死路径/幽灵命令/矛盾文件，参考 agents-doctor 规则子集）；frontmatter last_reviewed 日期+阈值；SessionStart 注入新鲜度提醒。当前阶段以触发式维护替代（CODEBUDDY.md §4.5 四触发 + 宪法"文档即活工件"节：版本头/季度审查/关联文件同步检查）。
+
+## 增补二（2026-12-03）：双注入 hook 引入
+
+- **决策**：注册 SessionStart（inject_context.js）与 UserPromptSubmit（remind_core.js）两个注入类 hook（`.codebuddy/settings.json`）——**软送达**（程序保证文本必达上下文，内容仍靠模型遵循），解决长对话上下文膨胀导致的规则稀释遗忘（用户实测痛点：不开新对话时早期注入的规则全文被稀释）。
+- **内容规范**：摘录式——SessionStart 动态读 constitution §Must Never（读失败兜底硬编码）；每轮提醒硬编码四原则+红线一行版（<300 字符）；边界标签 `[SESSION-CONTEXT]`/`[CORE-REMINDER]`（防误当用户指令+调试可辨）；防漂移义务入 CODEBUDDY.md §4.5（改规则/宪法→当次核对 hook 摘录）。
+- **不做**：PreCompact 注入（观察双 hook 效果后再议，见待办）；PreToolUse/Stop 硬生效类仍待技术栈（D1）。

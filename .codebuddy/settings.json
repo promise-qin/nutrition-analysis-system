@@ -1,4 +1,28 @@
 {
-  "_comment": "CodeBuddy Hooks 项目级配置（兼容 Claude Code Hooks 规范）。当前 hooks 为空——注册的命令若脚本不存在，python 会以退出码 2 报错，PreToolUse 语义下等于物理阻断全部工具调用，故技术栈拍板前不注册任何 hook。实装方案见 docs/项目结构与上下文注入说明.md：PreToolUse(matcher Bash)→.codebuddy/hooks/guard_dangerous.py（拦危险命令/锁文件/密钥模式，退出码 2=阻断）；Stop→.codebuddy/hooks/done_contract.py（lint+typecheck+test 全绿才放行，退出码 2=强制继续）。",
-  "hooks": {}
+  "_comment": "CodeBuddy Hooks 项目级配置（兼容 Claude Code Hooks 规范）。当前注册两个注入类 hook（软送达，stdout@exit0 注入上下文）：SessionStart→inject_context.js（会话级规范索引，动态读 constitution §Must Never，摘录式<1500字符）；UserPromptSubmit→remind_core.js（每轮核心提醒<300字符）。摘录源与同步义务见 CODEBUDDY.md §4.5。硬生效类（PreToolUse 拦截/Stop 完成契约）待技术栈拍板后实装——方案见 docs/项目结构与上下文注入说明.md。",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CODEBUDDY_PROJECT_DIR/.codebuddy/hooks/inject_context.js\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CODEBUDDY_PROJECT_DIR/.codebuddy/hooks/remind_core.js\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
 }
