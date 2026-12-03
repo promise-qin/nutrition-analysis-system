@@ -38,13 +38,18 @@
          季度审查删除过时内容（宪法 §文档即活工件为锚点）；
          规则/宪法变更→当次核对 .codebuddy/hooks/ 注入内容一致性（双 hook 为正文的摘录）；
          结构性变化同步对象（枚举，不靠记忆）：①README ②本文件目录地图
-         ③docs/项目结构与上下文注入说明.md ④memory/README
+         ③docs/context-injection.md（项目结构与上下文注入说明） ④memory/README
      4.6 指令优先级（冲突时从高到低）：constitution §Must Never > 用户当次指令 > 特性 spec >
          agent-requested 规则/SKILL > always 规则与本文件其余 > 既有代码模式 > 框架默认 -->
 
 ## 5. 编码约定（仅"与默认习惯不同"的部分）
 <!-- 语言级细则下放 agent-requested 规则（frontend-web/desktop/mobile/api-contracts）；
      此处只留全局例外，例如：提交信息格式、错误处理风格等，待技术栈定 -->
+<!-- 命名规范（结构评审后成文，2026-12-03）：
+     文件/目录：kebab-case；路径一律 ASCII（中文进内容不进路径——quotepath 乱码/NFD-NFC/agent glob 跨平台风险）
+     specs 功能目录：NNN-kebab-case 三位递增（000 留脚手架）；ADR：NNN-kebab，编号永不复用
+     工具约定名保持既有大写：CODEBUDDY.md / README.md / CHANGELOG.md / SKILL.md
+     例外：checks/ 脚本小写下划线（doc_consistency.js 已定型，含 .py 传统） -->
 
 ## 6. 边界与安全
 <!-- 指向 .codebuddy/rules/safety.md（always）；此处只写项目特定红线 -->

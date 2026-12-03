@@ -25,3 +25,13 @@
 ### Added — 漂移根治（ADR 001 增补五）
 - checks/doc_consistency.js：文档一致性检查（C1 死路径/C2 清单一致性/C3 关键声明/C4 新鲜度），零依赖
 - Stop hook 完成契约（文档维度）：会话收尾自动检查治理文档漂移，观察期 warn-only，零误报后 HARD_BLOCK 阻断
+
+### Added — 结构评审落地（P2/P4）
+- .gitattributes（* text=auto eol=lf + binary 声明）+ .editorconfig（utf-8/lf/2 空格/md 例外）：行尾与编码仓库级治理
+- 命名规范成文（CODEBUDDY.md §5）：kebab-case/ASCII 路径/NNN 编号/工具名大写/checks 脚本小写下划线例外
+
+### Changed — 结构评审落地（P1）
+- 中文文件名改 ASCII：docs/项目结构与上下文注入说明.md → docs/context-injection.md；docs/research/VibeCoding规范与最佳实践研究报告.md → docs/research/vibecoding-research.md（引用已全同步）
+
+### Fixed — 结构评审落地（P3）
+- checks/README.md"桳面端"错别字；memory/pending-rules.md 定稿条目占位回填（3bd0b30）

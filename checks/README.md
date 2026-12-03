@@ -20,7 +20,7 @@
 <!-- 规划中的脚本（技术栈定后建）：
 lint_web     —— Web 端 lint
 test_web     —— Web 端测试
-lint_desktop / test_desktop —— 桳面端
+lint_desktop / test_desktop —— 桌面端
 test_mobile  —— 移动端
 run_all      —— 总入口（Stop hook 完成契约用，纳入 doc_consistency）
 -->

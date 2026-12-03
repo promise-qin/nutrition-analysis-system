@@ -38,7 +38,7 @@ function readLines(relPath) {
 const C1_DOCS = [
   'README.md',
   'CODEBUDDY.md',
-  'docs/项目结构与上下文注入说明.md',
+  'docs/context-injection.md',
   'specs/README.md',
   'checks/README.md',
   'plans/README.md',
@@ -181,12 +181,12 @@ function daysSince(d) {
 
 function checkFreshness() {
   // 1) 注入说明 last_reviewed
-  const injectDoc = readLines('docs/项目结构与上下文注入说明.md');
+  const injectDoc = readLines('docs/context-injection.md');
   if (injectDoc) {
     const line = injectDoc.find((t) => t.includes('last_reviewed'));
     const d = parseDate(line);
     if (d && daysSince(d) > 90) {
-      warn('docs/项目结构与上下文注入说明.md', 1, 'C4', `last_reviewed 距今 ${daysSince(d)} 天（>90），需复审`);
+      warn('docs/context-injection.md', 1, 'C4', `last_reviewed 距今 ${daysSince(d)} 天（>90），需复审`);
     }
   }
   // 2) 宪法 LAST_AMENDED_DATE

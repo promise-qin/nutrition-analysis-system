@@ -7,3 +7,6 @@
 <!-- 示例行（正式使用时删除）：
 - 2026-12-03 CODEBUDDY.md 为源而非 AGENTS.md —— 单工具现状+切换成本低（→ ADR-001）
 -->
+
+- 2026-12-03 中文文件名改 ASCII + 命名规范成文 —— quotepath 乱码/NFD-NFC/agent glob 跨平台风险，业界共识"中文进内容不进路径"（→ 本次结构评审 commit）
+- 2026-12-03 引入 .gitattributes/.editorconfig —— 上轮 commit 实测每文件 10 行 LF/CRLF warning，行尾治理需仓库级配置（→ 同一 commit）
