@@ -18,17 +18,17 @@ enabled: true
 
 ## 1. specify 相位
 
-产出 `specs/NNN-kebab/spec.md`：要建什么、为什么。用户故事 + 功能需求（FR）；模糊处标 `[NEEDS CLARIFICATION]`（不静默假设）；可并行项标 `[P]`。
+产出 `specs/NNN-kebab/spec.md`（从 `specs/_templates/` 复制起始骨架）：要建什么、为什么。用户故事 + 功能需求（FR 编号+验收标准）；模糊处标 `[NEEDS CLARIFICATION]`（不静默假设）；可并行项标 `[P]`。
 **评审门**：产出后停下，用户确认 spec 才进 plan。**防**：方向错误上全速前进。
 
 ## 2. plan 相位
 
-产出 `specs/NNN-kebab/plan.md`：技术约束（栈/架构/数据/合规）→ 技术方案。契约变更同步 `contracts/`；需要时可加 research.md、data-model.md。
+产出 `specs/NNN-kebab/plan.md`（从 `specs/_templates/` 复制）：技术约束（栈/架构/数据/合规）→ 技术方案。契约变更同步 `contracts/`；需要时可加 research.md、data-model.md。
 **评审门**：方案经用户确认才拆任务。**防**：实现中途才发现技术路线分歧。
 
 ## 3. tasks 相位
 
-产出 `specs/NNN-kebab/tasks.md`：每任务一条，小到**单个会话内可实现并验证**；每条带 `→ verify: [checks/xxx 或具体命令]`；依赖排序，被阻塞项显式标注。
+产出 `specs/NNN-kebab/tasks.md`（从 `specs/_templates/` 复制）：每任务一条，小到**单个会话内可实现并验证**；每条带 `→ verify: [checks/xxx 或具体命令]`；依赖排序（blocked by 标注），可并行标 `[P]`。
 **防**：巨型任务无法验证、顺序错乱返工。
 
 ## 4. implement 相位
