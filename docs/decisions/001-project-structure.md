@@ -20,4 +20,9 @@
 
 - 正面：上下文预算受控（自动注入仅 CODEBUDDY.md+3 条 always+元数据）；SDD 工件与硬约束挂钩（tasks verify→checks→Stop hook）；跨工具迁移成本低。
 - 负面/权衡：CODEBUDDY.md 锁定 CodeBuddy 方言（可接受，单工具现状）；hooks 实装延后到技术栈拍板；端级规则正文为空占位待填。
-- 待办：技术栈拍板后填 frontend-web/desktop/mobile 正文与 checks 脚本、实装两个 hook；specs 编号起点（000 脚手架 vs 001 首功能）待定。
+- 待办（2026-12-03 更新）：技术栈拍板后填 frontend-web/desktop/mobile 正文与 checks 脚本、实装两个 hook；specs 编号已定 000 留脚手架。
+
+## 增补（2026-12-03）
+
+- **memory/ 目录**：新增仓库级知识流水（decisions.md 轻量流水 / pitfalls.md 踩坑档案 / glossary.md 术语表）。与 ADR 分工：ADR=正式架构决策（编号+对比+结论），memory/decisions=一句话流水；与规则内"已知陷阱"节分工：规则内=行为级高频提醒（≥5 条时迁移至 pitfalls.md 归档）。
+- **文档新鲜度待办（技术栈/CI 定后评估，现明确不做防遗忘）**：checks/ 加 doc-drift 检查（死路径/幽灵命令/矛盾文件，参考 agents-doctor 规则子集）；frontmatter last_reviewed 日期+阈值；SessionStart 注入新鲜度提醒。当前阶段以触发式维护替代（CODEBUDDY.md §4.5 四触发 + 宪法"文档即活工件"节：版本头/季度审查/关联文件同步检查）。

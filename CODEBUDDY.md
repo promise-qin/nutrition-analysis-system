@@ -14,6 +14,7 @@
 | specs/ | SDD 活工件（每功能 NNN-目录：spec/plan/tasks） | 否，相位时读 |
 | plans/ | 轻量计划（小任务） | 否 |
 | checks/ | 可机械验证检查脚本 | 否，verify 步骤引用 |
+| memory/ | 仓库级知识流水（决策/踩坑/术语） | 否，按需查档 |
 | docs/decisions/ | ADR 架构决策（团队共享） | 否 |
 | docs/research/ | 研究报告归档 | 否 |
 | docs/archive/specs/ | 已完成功能 spec 归档 | 否 |
@@ -29,7 +30,11 @@
         进入相位前先读根目录 constitution.md（不用 @ 导入，避免每次注入）；
         编码纪律现为 12 条准则结构（Karpathy 四原则 + agent 工作流 8 条）
      4.3 temp/ 纪律：脚本与中间产物放 temp/，任务收尾当场删除
-     4.4 文档纪律：结构性变化（新增目录/功能）当次同步 README.md -->
+     4.4 文档纪律：结构性变化（新增目录/功能）当次同步 README.md
+     4.5 文档维护触发：同一错误第二次出现→提议加规则一行；约定/结构变更→当次更新受影响文档；
+         季度审查删除过时内容（宪法 §文档即活工件为锚点）
+     4.6 指令优先级（冲突时从高到低）：constitution §Must Never > 用户当次指令 > 特性 spec >
+         agent-requested 规则/SKILL > always 规则与本文件其余 > 既有代码模式 > 框架默认 -->
 
 ## 5. 编码约定（仅"与默认习惯不同"的部分）
 <!-- 语言级细则下放 agent-requested 规则（frontend-web/desktop/mobile/api-contracts）；

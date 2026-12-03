@@ -1,0 +1,10 @@
+# memory/ —— 仓库级知识流水
+
+> 用途：随仓库共享的知识级记录（区别于本机记忆——记忆不随仓库走）。
+> 与 docs/decisions/（ADR）分工：ADR=正式架构决策（有编号、有对比、有结论）；memory/decisions.md=轻量流水（一句话决策+指向 ADR 或 spec 的链接，未成 ADR 的小决策记这里）。
+
+## 文件
+
+- `decisions.md` —— 决策流水
+- `pitfalls.md` —— 踩坑记录（与规则内"已知陷阱"节的分工见该文件头注释）
+- `glossary.md` —— 术语表
