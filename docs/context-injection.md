@@ -1,6 +1,6 @@
 # 项目结构与上下文注入说明
 
-> **last_reviewed: 2026-12-03**（结构性变化时按 CODEBUDDY.md §4.5 同步对象清单当次更新本文档）
+> **last_reviewed: 2026-12-04**（结构性变化时按 CODEBUDDY.md §4.5 同步对象清单当次更新本文档）
 > 本文是《VibeCoding 规范与最佳实践研究报告》（docs/research/）与 ADR 001 在本项目的操作手册：
 > 谁在什么时候被自动注入、谁需要显式触发、各目录职责与相互影响。
 > 机制依据：CodeBuddy 官方文档《规则》《记忆》《Skills》《Hooks》《上下文》五页 + CLI《权限规则》《安全中心》两页。
@@ -210,7 +210,7 @@
 
 ## 八、相互影响与运行规则速查
 
-1. **修改规则/CODEBUDDY.md 后必须新建对话**才生效（官方 FAQ）；settings.json 变更（hooks/permissions）同样需新会话加载——包括新增的 Stop hook。**已知事件差异（2026-12-03 实证）：会话中途注册的 hook，PostToolUse 即时生效，PreToolUse/Stop 未生效——新 hook 上线后须在新会话逐项验证触发，验证结论回填本条。**
+1. **修改规则/CODEBUDDY.md 后必须新建对话**才生效（官方 FAQ）；settings.json 变更（hooks/permissions）同样需新会话加载——包括新增的 Stop hook。**事件生效差异（2026-12-03 实证 + 2026-12-04 磁盘探针终判更正）**：会话中途注册的 hook，PostToolUse 即时生效；PreToolUse 事件同样已接线且每次 Bash 调用真实送达（探针实测 4 次 matcher-hit）——此前"PreToolUse/Stop 未触发"的结论**已推翻**，真相是 **hook stderr 对 agent 不可见属官方退出码语义**（官方文档附录 D：exit 1 = stdout 忽略 / stderr 仅作 IDE 警告显示不传给模型；exit 2 才把 stderr 传给 Agent）。因此观察期（exit 1 警告）agent 感知不到门禁输出，但门禁检查链真实在跑；HARD_BLOCK=true 后走 stdout JSON `permissionDecision:"deny"`（exit 0），对模型可见、真阻断。**验证门禁是否触发，不能靠 agent 转述 stderr，需磁盘探针或 IDE 警告面板。** Stop hook 触发情况仍待收尾实测。
 2. **优先级**（宪法 §指令优先级七级）：constitution §Must Never > 用户当次指令 > 特性 spec > agent-requested 规则/SKILL > always 规则与 CODEBUDDY.md 其余 > 既有代码模式 > 框架默认。执行层另叠加：permissions deny/ask 先于模型判断。
 3. **项目记忆按工作区路径区分**，不是仓库名（官方）——同一仓库不同路径打开可能用不同记忆。
 4. **@ 导入不省 token**（全量展开），用途是避免多文件复制分叉，不是减负。

@@ -51,7 +51,6 @@ function emit(context) {
 }
 
 try {
-  try { fs.appendFileSync(path.join(PROJECT_DIR, 'temp', 'posttool_probe.log'), `${new Date().toISOString()} triggered\n`); } catch (_) {}
   let raw = '';
   try { raw = fs.readFileSync(0, 'utf8'); } catch (_) { /* 无 stdin 也继续 */ }
   let filePath = null;

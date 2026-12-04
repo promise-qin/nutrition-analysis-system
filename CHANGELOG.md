@@ -68,9 +68,10 @@
 - SESSION-CONTEXT 注入尾行：always 规则自检提示
 
 ### Added — 2026-12-04 门禁与权限层排查记录
-- PreToolUse 门禁红测：脚本逻辑与检查链均正常（模拟事件驱动→观察期警告+exit 1；C2 漂移红绿复现），但 agent Bash 真实 commit 未见 [commit_gate] 输出——matcher "Bash" 与 "*" 两配置一致，待新会话用户侧复现收窄根因（pitfalls 实证补记）
-- Edit(.codebuddy/**) deny 未拦截实测：Edit 工具可改写 settings.json，权限硬层缺口已登记待办（ADR 001 增补三待回填）
+- PreToolUse 门禁接线终判（磁盘探针法）：事件每次 Bash 调用真实送达（matcher-hit 4 行），"未触发"结论推翻；根因=exit 1 的 stderr 按官方退出码语义不传给模型（观察期警告仅 IDE 侧可见），门禁检查链真实在跑，HARD_BLOCK=true 后 stdout JSON deny 对模型可见（pitfalls 实证补记 + 注入说明 §八.1 + ADR 001 增补七已知局限三处回填）
+- Edit(.codebuddy/**) deny 未拦截两次实测（settings.json/safety.md）：权限硬层对 Edit 工具未生效，缺口已登记待办（ADR 001 增补三待回填）
 - npx 引擎 1 终端验证完成：agentsmd-lint v0.1.2 正常输出（评分 75/B，无降级），结论回填 ADR 001 增补七
+- 探针清理：commit_gate.js/post_tool_duty.js 探针块删除（脚本冒烟通过），temp/ 两个 log 删除
 
 ### Fixed — 规范审查过时项
 - testing.md"技术栈定后实装"→已实装实态；checks/README 退出码 0/1/2；safety.md 研究报告新路径
