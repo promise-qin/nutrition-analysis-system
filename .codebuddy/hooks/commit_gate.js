@@ -17,10 +17,12 @@ const { execFileSync } = require('child_process');
 const PROJECT_DIR = process.env.CODEBUDDY_PROJECT_DIR || process.cwd();
 // 检查链走 run_all（双引擎：成熟 agentsmd-lint 由 run_all 在非 hook 模式下跑；此处 --hook 语义下跑自研层）
 const CHECK_SCRIPT = path.join(PROJECT_DIR, 'checks', 'run_all.js');
+// HARD_BLOCK 开关直读 doc_consistency.js（单一事实源；开关读取与检查执行入口分离，防改挂入口时链路被断）
+const SWITCH_FILE = path.join(PROJECT_DIR, 'checks', 'doc_consistency.js');
 
 function readHardBlock() {
   try {
-    const head = fs.readFileSync(CHECK_SCRIPT, 'utf8').split(/\r?\n/).slice(0, 30).join('\n');
+    const head = fs.readFileSync(SWITCH_FILE, 'utf8').split(/\r?\n/).slice(0, 30).join('\n');
     const m = head.match(/const\s+HARD_BLOCK\s*=\s*(true|false)/);
     return m ? m[1] === 'true' : false;
   } catch (_) {

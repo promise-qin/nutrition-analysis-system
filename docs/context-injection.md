@@ -99,8 +99,8 @@
 - **实态（2026-12-03，信号层补齐后）**：
   - **双注入 hook（软送达）**：`SessionStart → inject_context.js`（会话级规范索引+**治理待办行**：pending-rules 规范暂存/任务待办计数+HARD_BLOCK 状态，动态读、读失败兜底）；`UserPromptSubmit → remind_core.js`（每条消息注入 [CORE-REMINDER] <300 字符）。边界标签 [SESSION-CONTEXT]/[CORE-REMINDER]；崩溃安全。
   - **信号层（2026-12-03 新增，ADR 001 增补六）**：`PostToolUse → post_tool_duty.js`（matcher Write|Edit）——治理文件被改的瞬间注入 [SYNC-DUTY] 同步义务提醒（<200 字符，未命中静默零噪音）。解决"条件触发型义务无机械对应物"：改治理文件→核对 §4.5 同步四项+记录义务，不再靠模型记得。
-  - **门禁层（观察期 exit 2，2026-12-04 升级）**：`PreToolUse → commit_gate.js`（matcher Bash）——git commit 前跑检查链（run_all --gate：自研层普通模式）；漂移未清时 exit 2（stderr 直达 agent=**agent 自观察**：见漂移详情修复后重试，全绿放行；误报即观察信号），HARD_BLOCK=true 后改 permissionDecision:"deny" JSON 阻断。**HARD_BLOCK 开关与 Stop hook 共用（单一事实源在 doc_consistency.js 头部）。**
-  - **Stop 完成契约**：`checks/doc_consistency.js --hook`，观察期同上。
+  - **门禁层（HARD_BLOCK=true 阻断档，2026-12-04 翻转）**：`PreToolUse → commit_gate.js`（matcher Bash）——git commit 前跑检查链（run_all --gate：自研层普通模式）；漂移未清时 permissionDecision:"deny" JSON 阻断（含下一步修复指引）。**HARD_BLOCK 开关与 Stop hook 共用（单一事实源在 doc_consistency.js 头部，commit_gate 经 SWITCH_FILE 直读）。**
+  - **Stop 完成契约**：`checks/doc_consistency.js --hook`，漂移未清时 exit 2 强制会话继续处理（2026-12-04 起阻断档）。
   - **permissions 段（硬生效）**：deny 7 条/ask 3 条不变。
 - **待技术栈实装（D1 升级版，ADR 001 待办）**：PreToolUse 危险命令拦截（位置匹配不整串 grep）+ Stop 完成契约扩展至代码维度（lint/test；文档维度已由 doc_consistency.js 落地，见 §四 checks/）。
 - **相互影响**：项目级 settings.json **覆盖**用户级；PreToolUse 结构化决策可短路常规权限规则；hooks 与 permissions 独立共存。
@@ -134,7 +134,7 @@
 ### checks/（可机械验证检查脚本）
 
 - **职责**：lint/typecheck/test 入口脚本，供 tasks.md verify 步骤引用、Stop hook 完成契约调用。命名小写下划线、退出码 0/1。
-- **已实装**：`doc_consistency.js`（纯 Node 零依赖）——治理层漂移守卫：C1 死路径（8 个核心治理文档）/ C2 memory 清单双向一致性 / C3 关键声明断言（always 规则、hook 文件、settings 三事件、.gitkeep 跟踪态等）/ C4 新鲜度（>90 天 warn）。挂 Stop hook（--hook 模式，观察期 warn-only，HARD_BLOCK 开关待零误报后置 true）。决策依据 ADR 001 增补五。
+- **已实装**：`doc_consistency.js`（纯 Node 零依赖）——治理层漂移守卫：C1 死路径（8 个核心治理文档）/ C2 memory 清单双向一致性 / C3 关键声明断言（always 规则、hook 文件、settings 三事件、.gitkeep 跟踪态等）/ C4 新鲜度（>90 天 warn）。挂 Stop hook（--hook 模式，HARD_BLOCK=true 阻断档，2026-12-04 观察期零误报后翻转）。决策依据 ADR 001 增补五。
 - **待技术栈**：run_all.py 等端级 lint/test 入口，Stop 完成契约扩展至代码维度。
 
 ---
@@ -210,7 +210,7 @@
 
 ## 八、相互影响与运行规则速查
 
-1. **修改规则/CODEBUDDY.md 后必须新建对话**才生效（官方 FAQ）；settings.json 变更（hooks/permissions）同样需新会话加载——包括新增的 Stop hook。**事件生效差异（2026-12-03 实证 + 2026-12-04 磁盘探针终判更正）**：会话中途注册的 hook，PostToolUse 即时生效；PreToolUse 事件同样已接线且每次 Bash 调用真实送达（探针实测 4 次 matcher-hit）——此前"PreToolUse/Stop 未触发"的结论**已推翻**，真相是 **hook stderr 对 agent 不可见属官方退出码语义**（官方文档附录 D：exit 1 = stdout 忽略 / stderr 仅作 IDE 警告显示不传给模型；exit 2 才把 stderr 传给 Agent）。因此观察期（exit 1 警告）agent 感知不到门禁输出，但门禁检查链真实在跑；HARD_BLOCK=true 后走 stdout JSON `permissionDecision:"deny"`（exit 0），对模型可见、真阻断。**验证门禁是否触发，不能靠 agent 转述 stderr，需磁盘探针或 IDE 警告面板。** Stop hook 触发情况仍待收尾实测。
+1. **修改规则/CODEBUDDY.md 后必须新建对话**才生效（官方 FAQ）；settings.json 变更（hooks/permissions）同样需新会话加载——包括新增的 Stop hook。**事件生效差异（2026-12-03 实证 + 2026-12-04 磁盘探针终判更正）**：会话中途注册的 hook，PostToolUse 即时生效；PreToolUse 事件同样已接线且每次 Bash 调用真实送达（探针实测 4 次 matcher-hit）——此前"PreToolUse/Stop 未触发"的结论**已推翻**，真相是 **hook stderr 对 agent 不可见属官方退出码语义**（官方文档附录 D：exit 1 = stdout 忽略 / stderr 仅作 IDE 警告显示不传给模型；exit 2 才把 stderr 传给 Agent）。**当前门禁为 HARD_BLOCK=true 阻断档（2026-12-04 翻转）**：commit 门禁走 stdout JSON `permissionDecision:"deny"`（对模型可见、真阻断），Stop 走 exit 2 强制处理；观察期 exit 2（agent 自观察）路径保留为回退档。**验证门禁是否触发，不能靠 agent 转述 stderr，需磁盘探针或 IDE 警告面板。** Stop hook 触发情况仍待收尾实测。
 2. **优先级**（宪法 §指令优先级七级）：constitution §Must Never > 用户当次指令 > 特性 spec > agent-requested 规则/SKILL > always 规则与 CODEBUDDY.md 其余 > 既有代码模式 > 框架默认。执行层另叠加：permissions deny/ask 先于模型判断。
 3. **项目记忆按工作区路径区分**，不是仓库名（官方）——同一仓库不同路径打开可能用不同记忆。
 4. **@ 导入不省 token**（全量展开），用途是避免多文件复制分叉，不是减负。

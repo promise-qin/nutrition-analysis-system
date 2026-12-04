@@ -48,3 +48,9 @@
 - 现象：规范类待办（doc-map/agentsmd/AI 标注）全部登记成功；行动类待办（新会话验证/HARD_BLOCK 翻转/npx 验证/里程碑）全部悬空——选择性失败沿分类边界分布。此前的收尾清单教训（'该进 pitfalls 的进 pitfalls、该进 ADR 的进 ADR'）同样漏了'该进待办的进待办'。
 - 根因：①登记处职能缺口——pending-rules 分类学只认领规范类待办，行动类无归属地；②信号层漏落点——SYNC-DUTY 枚举的记录落点不含待办登记；③对话传达错觉——待办写在对话回复'你需要做的'一节=会话内 todo 变体（对话是瞬时层，仓库才是持久层）。
 - 规避法：pending-rules 双区化（任务待办区为行动类归属地）；SYNC-DUTY/治理待办行已补待办落点与计数；coding-discipline 第 9 条收尾两清单（对话内承诺必须落文件）；session-close skill 承担交接+悬空核对。原则：**说在对话里≠记在仓库里——承诺必须落盘才算登记**。
+
+## 2026-12-04 单一事实源在"改挂检查入口"时被断（commit_gate 读错开关文件）
+
+- 现象：翻转 HARD_BLOCK 前核查发现，`commit_gate.js` 的 readHardBlock() 从 `run_all.js` 头部读开关，但常量在 `doc_consistency.js`——正则不匹配 → 静默 fallback false → **deny JSON 阻断分支从未可达（死代码）**。若不核查直接翻转，commit 门禁会永远留在观察期而无人察觉。
+- 根因：增补七把 CHECK_SCRIPT 从 doc_consistency 改挂 run_all 时，读取开关的代码用了同一变量——**开关读取路径与检查执行入口耦合在同一常量上**，改入口连带改了读取源；静默 fallback（读不到按 false 处理，本为防误拦）掩盖了断链。
+- 规避法：开关读取路径（SWITCH_FILE）与检查执行入口（CHECK_SCRIPT）分离为两个常量；**翻转类/开关类变更必须红绿验证目标分支可达**（模拟 commit 事件直驱 hook，确认 deny JSON 真实输出），不能只验证"绿档放行"。

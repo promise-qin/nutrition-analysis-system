@@ -13,8 +13,8 @@ const fs = require('fs');
 const path = require('path');
 
 const PROJECT_DIR = process.env.CODEBUDDY_PROJECT_DIR || process.cwd();
-// warn-only 初版：验证一个会话零误报后置 true（ADR 001 增补五的 warn→block 升级路径）
-const HARD_BLOCK = false;
+// 阻断档（2026-12-04 观察期零误报后翻转；误报回退：改回 false + pitfalls 登记 + 告知用户）
+const HARD_BLOCK = true;
 const HOOK_MODE = process.argv.includes('--hook');
 
 const errors = [];

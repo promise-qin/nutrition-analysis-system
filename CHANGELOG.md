@@ -73,6 +73,11 @@
 - npx 引擎 1 终端验证完成：agentsmd-lint v0.1.2 正常输出（评分 75/B，无降级），结论回填 ADR 001 增补七
 - 探针清理：commit_gate.js/post_tool_duty.js 探针块删除（脚本冒烟通过），temp/ 两个 log 删除
 
+### Changed — 2026-12-04 HARD_BLOCK 翻转（门禁阻断激活）
+- doc_consistency.js 头部开关置 true：Stop 收尾契约（漂移未清 → exit 2 强制处理）与 commit 门禁（漂移未清 → deny JSON 拒绝）进入阻断档；观察期零误报收束
+- Fixed：commit_gate.js readHardBlock 读取源回归——增补七改挂 run_all 时被连带改为读 run_all.js 头部，而常量在 doc_consistency.js，deny 分支成死代码；修复为 SWITCH_FILE 直读（开关读取与检查执行入口分离）
+- Fixed：render_facts.js 模板"观察期"硬编码字样——翻 true 后会渲染出自相矛盾文本；README 事实镜像再生成（HARD_BLOCK=true 阻断）
+
 ### Fixed — 规范审查过时项
 - testing.md"技术栈定后实装"→已实装实态；checks/README 退出码 0/1/2；safety.md 研究报告新路径
 - 注入说明 §八.1 补 hook 事件生效差异实证（PostToolUse 即时生效/PreToolUse+Stop 需新会话）；pitfalls +2 条（事件差异/四次过时根因）

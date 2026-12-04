@@ -8,7 +8,6 @@
 ## 任务待办区
 
 <!-- 格式：- YYYY-MM-DD 事项 —— 责任方/触发条件 + 完成标准（完成后勾选并移归档区） -->
-- [ ] 2026-12-03 HARD_BLOCK 翻转：Stop/commit 门禁零误报观察一个会话后置 true —— 责任方：用户；完成标准：checks/doc_consistency.js 头部开关置 true 并 commit。前提已满足：门禁检查链实证在跑（2026-12-04 磁盘探针终判），观察期 stderr 警告仅 IDE 侧可见属官方语义非缺陷
 - [ ] 2026-12-03 下一里程碑：需求因果链（CODEBUDDY §1 / constitution Identity）→ ADR 002 技术栈 → 000-scaffolding —— 责任方：用户+agent；完成标准：001 spec 过评审门
 - [ ] 2026-12-04 Edit(.codebuddy/**) deny 规则未拦截实测：两次独立实测（settings.json matcher 临时实验 + safety.md 临时标记）Edit 工具均未被 deny 拦截，宪法级自保护"执行底必须是 agent 改不到的地方"缺口确认；责任方：用户（新会话向平台反馈）；完成标准：确认平台是否支持 Edit 类 deny，结论回填 ADR 001 增补三"待实测"节
 
@@ -26,6 +25,7 @@
 ## 已定稿归档区
 
 <!-- 格式：- YYYY-MM-DD 要求 → 落位 —— commit 短哈希 -->
+- [x] 2026-12-03 HARD_BLOCK 翻转：Stop/commit 门禁进阻断档（含 commit_gate 开关读取源回归修复）—— 观察期零误报收束，置 true 并 commit —— 本 commit
 - 2026-12-03 不确定时先检索后提问（含先问后动、成熟优先语义）→ coding-discipline 补充准则第 8 条 —— 3bd0b30
 - 2026-12-04 npx 终端网络验证完成：agent 沙箱内 node checks/run_all.js 实跑——引擎 1 agentsmd-lint v0.1.2 正常输出（评分 75/B，无降级警告，网络可用）→ 结论已回填 ADR 001 增补七"已知局限" —— 本地实测（未 commit）
 - 2026-12-04 新会话验证三件事完成：①SYNC-DUTY 注入多次实证 ②commit 门禁磁盘探针终判（PreToolUse 已接线，stderr 不可见属官方语义）③SessionStart 治理待办行实测输出正确 → 结论回填 docs/context-injection.md §八.1 —— 本地实测（未 commit）

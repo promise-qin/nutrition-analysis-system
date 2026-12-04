@@ -28,7 +28,7 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 
 <!-- BEGIN:GOV-FACTS -->
 - 治理资产：规则 9 个（3 always + 6 agent-requested）；hook 事件 5 个；checks 脚本 3 个；memory 文件 5 个
-- 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse commit / Stop 收尾，观察期 HARD_BLOCK=false 不阻断）
+- 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse commit / Stop 收尾，HARD_BLOCK=true 阻断）
 - 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C5）
 - 待定：技术栈（ADR 002）与首个功能 spec（000-scaffolding）
 <!-- END:GOV-FACTS -->

@@ -12,7 +12,7 @@
 | 路径 | 用途 | 自动注入? |
 | .codebuddy/rules/ | 行为规则（3 always + agent-requested） | always 全文 / 其余仅元数据 |
 | .codebuddy/skills/ | session-close 收尾交接（HANDOFF 五节格式+悬空待办核对） | 元数据常驻，正文按需 |
-| .codebuddy/hooks/ + settings.json | 4 hooks：双注入（SessionStart/UserPromptSubmit）+ 信号（PostToolUse SYNC-DUTY）+ 门禁（PreToolUse commit/Stop 收尾，观察期） | 程序化生效 |
+| .codebuddy/hooks/ + settings.json | 4 hooks：双注入（SessionStart/UserPromptSubmit）+ 信号（PostToolUse SYNC-DUTY）+ 门禁（PreToolUse commit/Stop 收尾，HARD_BLOCK=true 阻断） | 程序化生效 |
 | specs/ | SDD 活工件（每功能 NNN-目录：spec/plan/tasks） | 否，相位时读 |
 | plans/ | 轻量计划（小任务） | 否 |
 | checks/ | 可机械验证检查脚本（run_all 双引擎总入口：成熟 agentsmd-lint+自研 C1-C5；render_facts 事实镜像生成） | 否，verify 步骤引用 |
@@ -27,7 +27,7 @@
 <!-- 待技术栈拍板后填：build / dev / lint / typecheck / test / 三端各自的命令 -->
 <!-- 已实装（治理层，零依赖）：node checks/run_all.js —— 双引擎检查链（成熟 agentsmd-lint+自研 doc_consistency C1-C5，详见 checks/README.md） -->
 <!-- 事实镜像维护：node checks/render_facts.js --write —— README 状态段/注入说明 hook 表标记块再生成（C5 货币性检查守护） -->
-<!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；观察期 warn-only，零误报后 HARD_BLOCK 阻断 -->
+<!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；HARD_BLOCK=true 阻断档（漂移未清 exit 2 强制处理），2026-12-04 观察期零误报后翻转 -->
 
 ## 4. 工作纪律索引
 <!-- 4.1 上下文分工：团队约定→本文件+rules；团队决策→ADR(docs/decisions/)；
@@ -56,7 +56,7 @@
      工具约定名保持既有大写：CODEBUDDY.md / README.md / CHANGELOG.md / SKILL.md
      例外：checks/ 脚本小写下划线（doc_consistency.js 已定型，含 .py 传统）
      commit 信息：中文"主题：要点"格式；单 commit 单主题（收尾类可聚合）；结构/规范变更注明动机或指向 ADR/计划 -->
-<!-- 行为机制：PostToolUse 改治理文件自动注入 [SYNC-DUTY]；PreToolUse 拦 git commit 跑文档一致性检查（观察期警告，HARD_BLOCK=true 后阻断）——义务三级落位法见 ADR 001 增补六 -->
+<!-- 行为机制：PostToolUse 改治理文件自动注入 [SYNC-DUTY]；PreToolUse 拦 git commit 跑文档一致性检查（HARD_BLOCK=true：漂移未清 deny 阻断，2026-12-04 翻转）——义务三级落位法见 ADR 001 增补六 -->
 
 ## 6. 边界与安全
 <!-- 指向 .codebuddy/rules/safety.md（always）；此处只写项目特定红线 -->
