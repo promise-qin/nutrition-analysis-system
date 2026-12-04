@@ -61,6 +61,7 @@
 - **决策（义务三级落位法，缺一视为未规范化）**：凡'当次做'义务——①**当次计划枚举具体落点**（解决改哪个文件）；②**挂事件信号**（解决记得要做：PostToolUse 治理文件命中注入 SYNC-DUTY；SessionStart 注入治理待办行）；③**门禁**（解决必须做完：PreToolUse commit 门禁 + Stop 收尾契约）。信号已装、门禁观察期。
 - **新增件**：post_tool_duty.js（PostToolUse+matcher Write|Edit，治理文件集命中注入 <200 字符提醒，未命中静默）；commit_gate.js（PreToolUse+matcher Bash，词法剥引号防 -m 消息误杀；HARD_BLOCK 从 doc_consistency.js 头部读取——单一事实源，Stop 与门禁单开关同步升级）；inject_context.js 尾部治理待办行（pending-rules 暂存计数+HARD_BLOCK 状态）。
 - **设计依据（外部检索）**：exit 1 是非阻塞警告、仅 exit 2/permissionDecision:'deny' 真拦截（exit 1 静默失效是社区最常见坑）；deny 消息必须写下一步动作（agent 会照做，社区实测）；agent-gates 升级判据——同一天同一纪律被踩四次才 deny；环境缺失降级放行不误拦；用 Node 而非 jq（Windows Git Bash 无 jq，与既有 hooks 同构）。
+- **修正（2026-12-04，终判后）：观察期 exit 1 → exit 2**——实证发现 exit 1 的 stderr 不传给模型（仅 IDE 警示），观察期沦为"无人观察"；exit 2 使 stderr 直达 agent（agent 自观察：见漂移详情修复后重试，误报即观察信号）。官方语义下 exit 2 在 PreToolUse 同时阻止工具执行——观察期即"带反馈的拦截"，agent 修复全绿后放行。**终判报告：PreToolUse 已接线（磁盘探针 4 行实证），此前"未触发"结论系 stderr 不可见误判。**
 - **已知局限**：指令遵循仍是概率性——信号层提高命中率非 100%，HARD_BLOCK 翻转后门禁层才确定；本会话实证 PostToolUse 对 Edit 动态生效（优于官方 FAQ 口径的'需新会话'），但 Stop/PreToolUse 真实触发仍需新会话验证；子 agent 逃逸路径存在（社区实证）；hook 自身可被改——settings.json 已有 Edit(.codebuddy/**) deny 保护，checks/ 暂无（观察）。
 - **验证记录**：post_tool_duty 四场景（根级/子目录/业务/同名 README）全 PASS；commit_gate 三档（全绿放行/观察期 exit 1 警告/HARD_BLOCK 下 deny JSON）红绿复现；C3 扩展五事件四 hook 断言全绿；inject_context 治理待办行注入成功（总长 367 < 1500）。
 ## 增补七（2026-12-03）：双引擎检查链 + 事实镜像生成化——过时文本的结构性根治

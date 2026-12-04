@@ -99,7 +99,7 @@
 - **实态（2026-12-03，信号层补齐后）**：
   - **双注入 hook（软送达）**：`SessionStart → inject_context.js`（会话级规范索引+**治理待办行**：pending-rules 规范暂存/任务待办计数+HARD_BLOCK 状态，动态读、读失败兜底）；`UserPromptSubmit → remind_core.js`（每条消息注入 [CORE-REMINDER] <300 字符）。边界标签 [SESSION-CONTEXT]/[CORE-REMINDER]；崩溃安全。
   - **信号层（2026-12-03 新增，ADR 001 增补六）**：`PostToolUse → post_tool_duty.js`（matcher Write|Edit）——治理文件被改的瞬间注入 [SYNC-DUTY] 同步义务提醒（<200 字符，未命中静默零噪音）。解决"条件触发型义务无机械对应物"：改治理文件→核对 §4.5 同步四项+记录义务，不再靠模型记得。
-  - **门禁层（观察期）**：`PreToolUse → commit_gate.js`（matcher Bash）——git commit 前跑 doc_consistency；HARD_BLOCK=false 时 exit 1 非阻塞警告，置 true 后 permissionDecision:"deny" 阻断（deny 消息含下一步动作）。**HARD_BLOCK 开关与 Stop hook 共用（单一事实源在 doc_consistency.js 头部，单开关同步升级）**。
+  - **门禁层（观察期 exit 2，2026-12-04 升级）**：`PreToolUse → commit_gate.js`（matcher Bash）——git commit 前跑检查链（run_all --gate：自研层普通模式）；漂移未清时 exit 2（stderr 直达 agent=**agent 自观察**：见漂移详情修复后重试，全绿放行；误报即观察信号），HARD_BLOCK=true 后改 permissionDecision:"deny" JSON 阻断。**HARD_BLOCK 开关与 Stop hook 共用（单一事实源在 doc_consistency.js 头部）。**
   - **Stop 完成契约**：`checks/doc_consistency.js --hook`，观察期同上。
   - **permissions 段（硬生效）**：deny 7 条/ask 3 条不变。
 - **待技术栈实装（D1 升级版，ADR 001 待办）**：PreToolUse 危险命令拦截（位置匹配不整串 grep）+ Stop 完成契约扩展至代码维度（lint/test；文档维度已由 doc_consistency.js 落地，见 §四 checks/）。

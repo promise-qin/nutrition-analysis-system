@@ -4,7 +4,7 @@
  * 语义（官方契约）：
  *   - 非 commit 命令 → exit 0（每个 Bash 调用都跑，先廉价退出）
  *   - commit + 检查通过 → exit 0 静默放行
- *   - commit + 有 error + HARD_BLOCK=false（观察期）→ exit 1 非阻塞警告（stderr）
+ *   - commit + 有 error + HARD_BLOCK=false（观察期）→ exit 2：stderr 传给 agent（agent 自观察——见漂移详情修复后重试，误报即观察信号）
  *   - commit + 有 error + HARD_BLOCK=true → JSON permissionDecision:"deny"（deny 消息含下一步动作）
  * HARD_BLOCK 开关从 checks/doc_consistency.js 头部读取（单一事实源，与 Stop hook 同步升级）。
  * 词法级剥引号防误杀：-m "fix git commit bug" 不算 commit 命令。
@@ -42,7 +42,7 @@ function isGitCommit(cmd) {
 
 function runConsistencyCheck() {
   try {
-    execFileSync('node', [CHECK_SCRIPT], {
+    execFileSync('node', [CHECK_SCRIPT, '--gate'], {
       cwd: PROJECT_DIR,
       encoding: 'utf8',
       timeout: 15000, // 毫秒：15 秒上限（防检查卡死阻塞提交）
@@ -73,10 +73,12 @@ try {
 
   const HARD_BLOCK = readHardBlock();
   if (!HARD_BLOCK) {
-    process.stderr.write('[commit_gate] 观察期（HARD_BLOCK=false）：治理文档漂移未清——本次放行但提醒：\n'
+    // 观察期 exit 2（ADR 001 增补六修正）：官方语义 exit 2 的 stderr 才传给 agent——
+    // 观察期从'无人观察'修正为'agent 自观察'：agent 看到漂移详情，修复后重试提交，通过即放行。
+    process.stderr.write('[commit_gate] 观察期：治理文档漂移未清，本次 commit 被拦——请修复以下漂移后重试：\n'
       + `${result.detail}\n`
-      + '修复漂移或将 checks/doc_consistency.js 的 HARD_BLOCK 置 true 以启用阻断。\n');
-    process.exit(1); // 官方语义：非阻塞警告
+      + '（全绿后自动放行；误报请报告用户——这就是观察期的观察方式。HARD_BLOCK=true 时改 deny JSON 阻断。）\n');
+    process.exit(2);
   }
 
   // 阻断：结构化 JSON + exit 0（deny 消息给下一步动作，agent 会照做——社区实证）

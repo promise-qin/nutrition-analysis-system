@@ -27,7 +27,7 @@
 | C3 关键声明 | always 规则 frontmatter、双 hook 文件、settings.json 三事件、temp/.gitkeep 跟踪态、local 不跟踪、secrets/ 不存在 | error |
 | C4 新鲜度 | 注入说明/宪法/README/CHANGELOG 日期 >90 天 | warn |
 
-设计原则：宁可漏报不误报（二元确定性→error；启发式→warn）。升级路径：Stop hook 观察期 warn-only → 验证一个会话零误报 → HARD_BLOCK=true 阻断（exit 2）。检查项来源与决策依据见 ADR 001 增补五。
+设计原则：宁可漏报不误报（二元确定性→error；启发式→warn）。升级路径：commit 门禁观察期 exit 2（agent 自观察——stderr 直达模型，见漂移修复后重试）→ 误报收敛后 HARD_BLOCK=true 升 deny JSON 阻断（单开关同步 Stop）。Stop hook 观察期 warn-only（IDE 侧观察）。检查项来源与决策依据见 ADR 001 增补五/六。
 
 <!-- 规划中的脚本（技术栈定后建）：
 lint_web     —— Web 端 lint

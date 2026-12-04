@@ -14,6 +14,7 @@ const { spawnSync } = require('child_process');
 
 const PROJECT_DIR = process.env.CODEBUDDY_PROJECT_DIR || process.cwd();
 const HOOK_MODE = process.argv.includes('--hook');
+const GATE_MODE = process.argv.includes('--gate'); // 门禁语境：跳过引擎1（npx 慢且豁免项是噪音），自研层普通模式跑（exit 1=有 error，供 commit_gate 感知）
 const MIN_SCORE = 60; // 成熟引擎门槛：低于视为 error（当前基线 B 75）
 
 function runEngine(name, command, args) {
@@ -29,8 +30,8 @@ function runEngine(name, command, args) {
 function main() {
   let failed = false;
 
-  // --- 引擎 1：成熟基座（非 --hook 模式才跑 LLM 慢链；--hook 模式跳过保持收尾轻量）---
-  if (!HOOK_MODE) {
+  // --- 引擎 1：成熟基座（非 --hook/--gate 模式才跑；慢链且豁免项在门禁语境是噪音）---
+  if (!HOOK_MODE && !GATE_MODE) {
     const e1 = runEngine('agentsmd-lint', 'npx', ['-y', '@agentwares/agentsmd-lint', '.',
       '--file', 'CODEBUDDY.md', '--min-score', String(MIN_SCORE)]);
     if (e1.code === 0 || (e1.code !== null && !/timed out|ENOENT|not recognized|fetch failed|ETARGET|E404/i.test(e1.out))) {
@@ -51,9 +52,14 @@ function main() {
     }
   }
 
-  // --- 引擎 2：自研层（C1-C5；--hook 语义透传）---
+  // --- 引擎 2：自研层（C1-C5；--hook 语义透传；--gate 普通模式跑：exit 1=有 error，输出即门禁 detail）---
   const dcArgs = HOOK_MODE ? ['checks/doc_consistency.js', '--hook'] : ['checks/doc_consistency.js'];
   const e2 = runEngine('doc_consistency', 'node', dcArgs);
+  if (GATE_MODE && e2.code === 1) {
+    // 门禁模式：漂移详情透传 stdout（commit_gate 取它给 agent 看），exit 1
+    console.log(e2.out);
+    process.exit(1);
+  }
   if (e2.code !== 0) failed = true;
 
   process.exit(failed ? 1 : 0);
