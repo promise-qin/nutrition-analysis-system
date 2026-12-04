@@ -35,6 +35,7 @@
 - 现象：会话中途注册的 hook，PostToolUse（SYNC-DUTY）即时生效（本会话触发 10+ 次），但 PreToolUse（commit 门禁）与 Stop（收尾契约）未触发（两次 commit 无门禁 stderr、三次收尾无检查输出）。
 - 根因：待查（官方 FAQ 只说"需新会话"，未区分事件类型；疑似不同事件的配置加载时机不同）。
 - 规避法：**新 hook 上线后必须在新会话逐项验证触发**，验证结论回填注入说明 §八.1；本会话内不声称门禁"已生效"（只说"已注册"）。
+- **实证补记（2026-12-04 门禁红测+matcher 排查）**：脚本层全绿——模拟 PreToolUse 事件直驱 commit_gate.js（漂移在场）→ 观察期警告+exit 1 正确；但 agent Bash 真实 `git commit`（漂移在场）成功且零 `[commit_gate]` 输出，matcher "Bash"→"*" 切换同样零输出（需注意会话中改 matcher 可能因配置快照而不生效）。同会话 SessionStart/PostToolUse 正常——PreToolUse 事件未送达脚本或 stderr 未回传，根因仍待新会话用户侧复现收窄。另实证 `Edit(.codebuddy/**)` deny 规则未拦截 Edit 工具修改 settings.json（权限硬层对 Edit 未生效，见 pending-rules 任务待办区 2026-12-04 行）。
 
 ## 2026-12-03 状态描述型文本的四次过时（结构根因）
 

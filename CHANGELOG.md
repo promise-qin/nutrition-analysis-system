@@ -67,6 +67,11 @@
 - LICENSE（MIT）+ .env.example（safety 环境变量示范位）
 - SESSION-CONTEXT 注入尾行：always 规则自检提示
 
+### Added — 2026-12-04 门禁与权限层排查记录
+- PreToolUse 门禁红测：脚本逻辑与检查链均正常（模拟事件驱动→观察期警告+exit 1；C2 漂移红绿复现），但 agent Bash 真实 commit 未见 [commit_gate] 输出——matcher "Bash" 与 "*" 两配置一致，待新会话用户侧复现收窄根因（pitfalls 实证补记）
+- Edit(.codebuddy/**) deny 未拦截实测：Edit 工具可改写 settings.json，权限硬层缺口已登记待办（ADR 001 增补三待回填）
+- npx 引擎 1 终端验证完成：agentsmd-lint v0.1.2 正常输出（评分 75/B，无降级），结论回填 ADR 001 增补七
+
 ### Fixed — 规范审查过时项
 - testing.md"技术栈定后实装"→已实装实态；checks/README 退出码 0/1/2；safety.md 研究报告新路径
 - 注入说明 §八.1 补 hook 事件生效差异实证（PostToolUse 即时生效/PreToolUse+Stop 需新会话）；pitfalls +2 条（事件差异/四次过时根因）

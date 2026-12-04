@@ -61,6 +61,10 @@ try {
   let command = '';
   try { command = JSON.parse(raw).tool_input.command || ''; } catch (_) { /* 放行 */ }
 
+  try {
+    // 诊断探针（ADR 001 增补七排查）：每次 PreToolUse 事件真实送达即落盘一行——区分'事件未触发'vs'触发但 stderr 不可见'（新会话删）
+    fs.appendFileSync(path.join(PROJECT_DIR, 'temp', 'pretool_probe.log'), `${new Date().toISOString()} matcher-hit cmd=${String(command).slice(0, 80)}\n`);
+  } catch (_) { /* 探针失败不影响主逻辑 */ }
   if (!command || !isGitCommit(command)) process.exit(0); // 廉价退出
 
   process.stderr.write('[commit_gate] git commit detected, running doc_consistency...\n');
