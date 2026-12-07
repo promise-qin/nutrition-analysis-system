@@ -257,8 +257,13 @@ try {
   // 解析（pushTarget / isForce）也必须用检出为 push 的那个片段，不能用整条 command——
   // 否则 `warmup.sh && git push` 会把 warmup.sh 当 refspec、`-c "git push -f"` 的 -f 被剥引号吞掉。
   const segs = expandForCheck(command);
+  // API 后备推送脚本（checks/github_api_push.js）视同 push：它不经 git 传输（commit_gate 看不到其内部），
+  // 故在 hook 层显式识别——即使脚本被篡改，main 防线仍在此层生效（纵深防御，脚本内另拒 main）。
+  // 合成片段 `git push` 使 pushTarget 落到 currentBranch；该脚本无参数，无 refspec 注入面。
+  const isApiPush = /github_api_push\.js/.test(stripHeredocs(command));
+  if (isApiPush) segs.push('git push');
   const isCommit = segs.some(isGitCommit);
-  const isPush = segs.some(isGitPush);
+  const isPush = isApiPush || segs.some(isGitPush);
   const isMerge = segs.some(isGitMerge);
   if (!isCommit && !isPush && !isMerge) process.exit(0); // 廉价退出
 
