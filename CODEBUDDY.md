@@ -39,7 +39,7 @@
         个人偏好→记忆（本机，不随仓库）；一次性任务要求→对话内直接说
      4.2 SDD 流程：功能级开发必须走 specs/ 相位（见 .codebuddy/rules/sdd-workflow.md）；
         进入相位前先读根目录 constitution.md（不用 @ 导入，避免每次注入）；
-        编码纪律现为 12 条准则结构（Karpathy 四原则 + agent 工作流 8 条）
+        编码纪律现为 13 条准则结构（Karpathy 四原则 + agent 工作流 9 条）
      4.3 temp/ 纪律：脚本与中间产物放 temp/，任务收尾当场删除
      4.4 文档纪律：结构性变化（新增目录/功能）当次同步 README.md；
          渐进式规范：发现新要求→memory/pending-rules.md 暂存→判据三问分流→批量定稿（头部有流程说明）
@@ -83,7 +83,8 @@
        （CODEBUDDY.local.md settings.local.json）/IDE 本地状态；>100MiB 硬拒，安装包走 Releases
      分支与 PR（ADR 003，全部走 PR）：main 只接受 PR squash 合入，禁直接 push、禁 force push（commit_gate 拦）；
        特性分支 agent/<slug>，短命 ≤1 会话，可多个 commit（wip(scope): 存档点，合并前整理，wip 永不进 main）；
-       流程：git switch -c agent/<slug> → 小 commit + push 分支 → 自审（git diff --stat origin/main...HEAD、
+       流程：git switch -c agent/<slug> → 小 commit + push 分支（push/pull 前先 bash checks/github_warmup.sh，见 coding-discipline 第 10 条）
+       → 自审（git diff --stat origin/main...HEAD、
        先读删除行、grep 自造 skip/disable/TODO、单看规则文件改动、跑 run_all）→ gh pr create --base main
        --title "<type>(<scope>): <描述>"（= squash 后的 commit subject）→ 网页看一眼 → gh pr merge --squash
        --delete-branch → git switch main && git pull --ff-only → 本地分支 git branch -D（squash 后祖先关系断，-d 会拒；

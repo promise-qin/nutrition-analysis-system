@@ -38,6 +38,83 @@ function stripQuoted(cmd) {
     .replace(/"([^"\\]|\\.)*"/g, ' ');
 }
 
+// 按引号外的 shell 连接符（&& || ; | &）切成片段——引号内的连接符是字面量，不切。
+// 背景：原正则 [^;&|]* 不跨 '&'/'|'，`x && git push` 的 git 与 push 被切断而漏判（2026-12-07 实测）。
+function splitSegments(cmd) {
+  const s = String(cmd);
+  const out = [];
+  let cur = '';
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === "'" || c === '"') {
+      const q = c;
+      let j = i + 1;
+      while (j < s.length && s[j] !== q) j += (q === '"' && s[j] === '\\') ? 2 : 1;
+      cur += s.slice(i, j + 1);
+      i = j + 1;
+      continue;
+    }
+    if (c === '&' || c === '|' || c === ';') {
+      if (cur.trim()) out.push(cur);
+      cur = '';
+      if ((c === '&' || c === '|') && s[i + 1] === c) i += 1; // 吞掉 && / || 的第二个字符
+      i += 1;
+      continue;
+    }
+    cur += c;
+    i += 1;
+  }
+  if (cur.trim()) out.push(cur);
+  return out;
+}
+
+// 取 `sh -c '<...>'` / `bash -c "<...>"` 的 -c 引号内容；无匹配返回 ''（只展开一层，不递归）
+function shDashCInner(seg) {
+  // 双引号分支须越过 \" 转义（`bash -c "git commit -m \"x\""`），否则在首个 \" 处截断取到残缺命令
+  const m = String(seg).match(/(?:^|\s)(?:\S*\/)?(?:ba)?sh\s+-c\s+(?:"((?:[^"\\]|\\.)*)"|'([^']*)')/);
+  if (!m) return '';
+  return m[1] !== undefined ? m[1] : m[2];
+}
+
+// 剥掉 heredoc body（`<<EOF` / `<<-'EOF'` 到定界符行之间）——shell 不执行这段内容，它是数据不是命令。
+// 背景：commit body 里写"bash -c \"git commit -m \\\"x\\\"\" 被拒"这类说明文字，会被当成真实命令误杀
+// （hook 只能看到整条 Bash 命令文本，无法区分 heredoc 内容与命令——只能按 heredoc 结构剥离）。
+// 只处理常见的单行命令 + heredoc 形态；定界符未闭合（文本被截断）时剥到末尾。
+function stripHeredocs(cmd) {
+  const s = String(cmd);
+  const re = /<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n/g;
+  let out = '';
+  let last = 0;
+  let m;
+  while ((m = re.exec(s)) !== null) {
+    out += s.slice(last, m.index);
+    const delim = m[2];
+    const bodyStart = re.lastIndex;
+    // 找独占一行的定界符（允许前导 tab，对应 <<-）
+    const endRe = new RegExp(`^[ \\t]*${delim}[ \\t]*$`, 'm');
+    const rest = s.slice(bodyStart);
+    const em = rest.search(endRe);
+    if (em < 0) { last = s.length; break; } // 未闭合：剥到末尾
+    const consumed = rest.slice(0, em).length + rest.slice(em).split('\n', 1)[0].length + 1;
+    last = bodyStart + consumed;
+    re.lastIndex = last;
+  }
+  out += s.slice(last);
+  return out;
+}
+
+// 把一段命令展开成"待检查片段列表"：自身 + （若是 sh -c 形态）其引号内各片段
+function expandForCheck(cmd) {
+  const segs = [];
+  for (const seg of splitSegments(stripHeredocs(cmd))) {
+    segs.push(seg);
+    const inner = shDashCInner(seg);
+    if (inner) for (const sub of splitSegments(inner)) segs.push(sub);
+  }
+  return segs;
+}
+
 function isGitCommit(cmd) {
   const bare = stripQuoted(cmd);
   // git commit（含 -C 子目录、多 flag 后置；不含 git log --grep commit 等查询）
@@ -51,10 +128,12 @@ const MSG_ENFORCE = true; // 2026-12-07 翻 deny：观察期 8 commit 零不合�
 const COMMIT_RE = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\((gov|docs|checks|hooks|adr|specs|memory|prd|web|desktop|mobile|api|scaffolding)\))?(!)?: \S.{0,48}[^\s.。,，;；:：!！?？]$/;
 
 function extractSubject(cmd) {
-  // 取第一个 -m 的引号内容的首行（支持 "..." 与 '...'）；无 -m 返回 null
-  const m = String(cmd).match(/(?:^|\s)-m\s+(?:"([^"]*)"|'([^']*)')/);
+  // 取第一个 -m 的引号内容的首行。展开片段 `git commit -m \"x\"` 里首尾引号各带一个反斜杠（两个字符），
+  // 故开引号与闭引号前都允许可选反斜杠；内容部分的 \" 是 shell 层转义，还原为字面引号后再校验。无 -m 返回 null。
+  const m = String(cmd).match(/(?:^|\s)-m\s+\\?(?:"((?:[^"\\]|\\.)*)\\?"|'([^']*)')/);
   if (!m) return null;
-  return (m[1] !== undefined ? m[1] : m[2]).split(/\r?\n/)[0];
+  const raw = m[1] !== undefined ? m[1] : m[2];
+  return raw.replace(/\\"/g, '"').split(/\r?\n/)[0];
 }
 
 function checkCommitMsg(cmd) {
@@ -105,26 +184,46 @@ function currentBranch() {
 function isGitPush(cmd) { return /\bgit\b[^;&|]*\bpush\b/.test(stripQuoted(cmd)); }
 function isGitMerge(cmd) { return /\bgit\b[^;&|]*\bmerge\b/.test(stripQuoted(cmd)); }
 
-// 解析 push 的目标分支：refspec 末段（origin main / origin HEAD:main / origin :main），无 refspec 则取当前分支
+// 解析 push 的目标分支与 force 标志。
+// refspec 形态（任一指向 PROTECTED 即算 push main）：`main` / `origin main` / `HEAD:main` / `+main`（+ = force）
+// / `refs/heads/main:refs/heads/main`。2026-12-07 复核发现原版只认含 `/` 或 `:` 的 token——`+main` 这类
+// 短形式 force refspec 既解析不出目标、也漏了 force，恒 deny 规则被绕过。
 function pushTarget(cmd) {
-  const bare = stripQuoted(cmd);
+  const bare = stripQuoted(String(cmd));
   const toks = bare.split(/\s+/).filter(Boolean);
-  const isDelete = /(^|\s)(-d|--delete)(\s|$)/.test(bare);
-  // 取最后一个非 flag token 作为 refspec（若含 / 或 : 则是 refspec）
-  let ref = '';
-  for (let i = toks.length - 1; i > 0; i--) {
-    const t = toks[i];
-    if (t.startsWith('-')) break;
-    if (t.includes('/') || t.includes(':')) { ref = t; break; }
+  const isDelete = /(^|\s)(-d|--delete)(\s|=|$)/.test(bare);
+  const hasForceFlag = /(^|\s)(-f|--force|--force-with-lease)(\s|=|$)/.test(bare);
+  // 跳过 git / push / 全局 flag（-c x）取 refspec 候选：非 flag、非 remote 名的 token；`+x:...` 的 + 是 force 前缀
+  const gitIdx = toks.findIndex((t, i) => i > 0 && t === 'push');
+  const args = gitIdx >= 0 ? toks.slice(gitIdx + 1) : toks.filter(t => t !== 'git');
+  let target = '';
+  let refspecForce = false;
+  let sawRemote = false;
+  // 遍历全部 refspec（可多个：`git push origin agent/x +main`）——任一指向 PROTECTED 即 target=PROTECTED，任一带 + 即 force
+  for (let i = 0; i < args.length; i++) {
+    const t = args[i];
+    if (t.startsWith('-')) continue;
+    let r = t;
+    if (r.startsWith('+')) { refspecForce = true; r = r.slice(1); }
+    const isRefspec = r.includes(':') || r.startsWith('refs/') || /\/.+\//.test(r) && !sawRemote;
+    if (!isRefspec) {
+      // 非 refspec 的裸 token：第一个是 remote 名（origin），其后若紧跟另一个 token 则那个是 refspec
+      if (!sawRemote) { sawRemote = true; continue; }
+      // `git push origin main`：remote 之后的裸分支名就是 refspec
+      r = r.replace(/^refs\/heads\//, '');
+      if (r === 'HEAD') r = currentBranch(); // HEAD = 推当前分支
+      if (r === PROTECTED) target = r;
+      else if (!target) target = r;
+      continue;
+    }
+    let dst = r.includes(':') ? r.split(':')[1] : r.replace(/^refs\/heads\//, '').split('/').slice(1).join('/');
+    dst = dst.replace(/^refs\/heads\//, '');
+    if (dst === 'HEAD') dst = currentBranch();
+    if (dst === PROTECTED) target = dst;
+    else if (!target) target = dst;
   }
-  let target;
-  if (ref) {
-    const dst = ref.includes(':') ? ref.split(':')[1] : ref.split('/').slice(1).join('/');
-    target = dst.replace(/^refs\/heads\//, '') || currentBranch();
-  } else {
-    target = currentBranch();
-  }
-  return { target, isDelete };
+  if (!target) target = currentBranch();
+  return { target, isDelete, isForce: hasForceFlag || refspecForce };
 }
 
 function denyGit(reason) {
@@ -153,17 +252,49 @@ try {
   let command = '';
   try { command = JSON.parse(raw).tool_input.command || ''; } catch (_) { /* 放行 */ }
 
-  const isCommit = isGitCommit(command);
-  const isPush = !isCommit && isGitPush(command);
-  const isMerge = !isCommit && !isPush && isGitMerge(command);
+  // 三路判定遍历全部片段（引号外连接符切分 + sh -c 引号内一层展开）——
+  // 防 `x && git push`、`bash -c "git push"` 这类包装/链式绕过门禁（2026-12-07 实测缺口）。
+  // 解析（pushTarget / isForce）也必须用检出为 push 的那个片段，不能用整条 command——
+  // 否则 `warmup.sh && git push` 会把 warmup.sh 当 refspec、`-c "git push -f"` 的 -f 被剥引号吞掉。
+  const segs = expandForCheck(command);
+  const isCommit = segs.some(isGitCommit);
+  const isPush = segs.some(isGitPush);
+  const isMerge = segs.some(isGitMerge);
   if (!isCommit && !isPush && !isMerge) process.exit(0); // 廉价退出
 
   const branch = currentBranch();
 
+  // ---- commit-msg 校验（纯解析、无 IO）——置于 push/merge 分支之前 ----
+  // 否则 `git commit -m "x" && git push` 会被 push 分支的 exit 短路，消息门禁失效（2026-12-07 复核发现）。
+  // 解析用检出为 commit 的片段（非整条 command）——`bash -c "git commit -m \"x\""` 的 -m 在整条命令里
+  // 因嵌套引号匹配不上而被跳过校验。展开后的片段已剥一层引号，可直接解析。
+  if (isCommit) {
+    // 取最后一个匹配片段：sh -c 展开出的内层片段总在原始片段之后追加，解析须用最内层
+    const commitSeg = segs.filter(isGitCommit).pop() || command;
+    const msg = checkCommitMsg(commitSeg);
+    if (msg.skipped) {
+      process.stderr.write('[commit_gate] commit-msg 校验跳过（-F/heredoc 消息不可见；请自查 §5 规范）\n');
+    } else if (!msg.ok) {
+      if (MSG_ENFORCE) {
+        process.stdout.write(JSON.stringify({
+          hookSpecificOutput: {
+            hookEventName: 'PreToolUse',
+            permissionDecision: 'deny',
+            permissionDecisionReason: `提交被拒：commit 主题不符合 CODEBUDDY §5 规范。实际："${msg.subject}"。\n`
+              + '规范：<type>(<scope>): <中文描述 ≤50 字符，句末无句号>；type/scope 见 CODEBUDDY §5。\n'
+              + '示例：docs(gov): 清除残留待技术栈表述',
+          },
+        }));
+        process.exit(0);
+      }
+      emitMsgWarn(msg.subject);
+    }
+  }
+
   // ---- push 规则 ----
   if (isPush) {
-    const { target, isDelete } = pushTarget(command);
-    const isForce = /(^|\s)(-f|--force|--force-with-lease)(\s|=|$)/.test(stripQuoted(command));
+    const pushSeg = segs.filter(isGitPush).pop();
+    const { target, isDelete, isForce } = pushTarget(pushSeg);
     if (target === PROTECTED && !isDelete) {
       if (isForce) denyGit(`拒绝：force push 到 ${PROTECTED}（ADR 003，无合法场景）。\n  → 本地重做后 push 到特性分支走 PR`);
       enforceOrWarn(false, `直接 push 到 ${PROTECTED}`, HINT_MAIN);
@@ -178,7 +309,8 @@ try {
         process.stderr.write('[commit_gate] checks passed, allowing push\n');
       }
     }
-    process.exit(0);
+    // 纯 push 到此结束；`git commit && git push` 须继续走下方 commit 的文档检查，不得在此短路
+    if (!isCommit) process.exit(0);
   }
 
   // ---- merge 规则：main 上非 ff merge → 用 PR squash ----
@@ -191,32 +323,17 @@ try {
   }
 
   // ---- commit 规则（现有 + wip 在 main）----
+  // 解析用检出为 commit 的片段（非整条 command）——`bash -c "git commit -m \"x\""` 的 -m 在整条命令里
+  // 因嵌套引号匹配不上而被跳过校验（2026-12-07 复核发现）。展开后的片段已剥一层引号，可直接解析。
+  const commitSeg = segs.filter(isGitCommit).pop() || command;
   if (branch === PROTECTED) {
-    const subj = extractSubject(command);
+    const subj = extractSubject(commitSeg);
     if (subj !== null && /^wip(\(|:)/i.test(subj)) {
       enforceOrWarn(false, `在 ${PROTECTED} 上提交 wip: 存档点`, `wip 只在特性分支：先 git switch -c agent/<slug>`);
     }
   }
 
-  // commit-msg 校验：观察期 warn / 阻断档 deny（消息格式问题独立于文档漂移，先判先报）
-  const msg = checkCommitMsg(command);
-  if (msg.skipped) {
-    process.stderr.write('[commit_gate] commit-msg 校验跳过（-F/heredoc 消息不可见；请自查 §5 规范）\n');
-  } else if (!msg.ok) {
-    if (MSG_ENFORCE) {
-      process.stdout.write(JSON.stringify({
-        hookSpecificOutput: {
-          hookEventName: 'PreToolUse',
-          permissionDecision: 'deny',
-          permissionDecisionReason: `提交被拒：commit 主题不符合 CODEBUDDY §5 规范。实际："${msg.subject}"。\n`
-            + '规范：<type>(<scope>): <中文描述 ≤50 字符，句末无句号>；type/scope 见 CODEBUDDY §5。\n'
-            + '示例：docs(gov): 清除残留待技术栈表述',
-        },
-      }));
-      process.exit(0);
-    }
-    emitMsgWarn(msg.subject);
-  }
+  // （commit-msg 校验已前移至 push/merge 分支之前，防被 exit 短路）
 
   process.stderr.write('[commit_gate] git commit detected, running doc_consistency...\n');
   const result = runConsistencyCheck();

@@ -71,7 +71,7 @@
 
 | 文件 | 职责 | 理由 |
 |---|---|---|
-| coding-discipline.md | 编码纪律：Karpathy 四原则为主体 + 8 条补充准则（agent 工作流，含第 8 条"不确定时先检索后提问"） | LLM 偏差系统性 + 工作流断裂 |
+| coding-discipline.md | 编码纪律：Karpathy 四原则为主体 + 9 条补充准则（agent 工作流，含第 8 条"不确定时先检索后提问"、第 10 条"git 网络操作先预热且禁止包装"） | LLM 偏差系统性 + 工作流断裂 |
 | testing.md | 测试纪律：verify 先行、复现先行、测试验证意图、验证闭环双保险（规则+Stop hook） | LLM 弱测试风险实证 |
 | safety.md | 安全红线：secrets/新依赖人审/高危操作人确认/防提示注入 | AI commit 泄密率 2 倍、slopsquatting 实证 |
 

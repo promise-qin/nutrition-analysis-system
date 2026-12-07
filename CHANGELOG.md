@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-07 git 推送预热 + 门禁包装缺口修补（PR #3）
+- 根因（VPN 关闭后对照实测）：沙箱 LiteSandbox 代理 → 系统代理 → GitHub 链路上，`api.github.com` 稳定而 `github.com`（git 传输端点）**阵发不可用**——20 次连续观测（3.5 分钟）呈可用性窗口阵发出现，单次 401 后下一请求约半数失败，冷窗口可持续 3 分钟以上。早期"上游不稳定重试即可"与中期"确定性冷启动"两次错误结论均已纠正（后者系 6 次探测样本不足，端到端验证时暴露），pitfalls 已改写
+- `checks/github_warmup.sh`：循环探测 `info/refs?service=git-upload-pack`，**连续 2 次 401** 才算链路热（实测连续 2 次后下一请求 14/14 成功），上限 24 次≈5 分钟。**只预热不内调 git**——commit_gate 只看外层命令文本，内调等于开绕过门禁通道。端到端验证：前 5 次全冷 → 第 6 次单通（正确不放行）→ 第 7 次连续第 2 通 → push 一次成功；单次 401 即放行的首版在同样场景下 push 撞 502
+- coding-discipline **第 10 条**：git 网络操作前先预热，git 命令禁止任何包装。准则计数同步（四原则 + 9 补充）：CODEBUDDY §4.2、context-injection；顺带修正 frontmatter"附 7 条"既有漂移
+- **commit_gate 堵两个同根缺口**：`x && git push`（`[^;&|]*` 不跨 `&`/`|`）、`bash -c "git push"`（`stripQuoted` 吞 `-c` 内容）在 main 上均 ALLOW。修法为引号感知分片 + `-c` 一层展开，**检测与解析均用片段**（首版只改检测，`warmup.sh` 被当 refspec、`-c` 内 `-f` 被剥）。红绿 26 例 + commit-msg 回归 26/26 + 原规则 16/16，零退化
+- **合并前独立复核再堵 4 缺口**（按 ADR 003 决策 4 表格逐条 × 多形态枚举，54→82 例）：`git push origin +main`（`+refspec` 是官方 force 语法，`isForce` 只认 flag——**恒 deny 规则被绕过**）；`push origin HEAD` 解析为字面 HEAD 漏判；`-c "git commit -m \"x\""` 嵌套转义引号时 commit-msg 未校验；`commit && push` 被 push 分支 exit 短路。修法：`pushTarget` 重写（`+`/`HEAD`/多 refspec，返回 isForce，单元 27 例）、转义引号支持、commit-msg 校验前移、push 分支仅纯 push 退出。最终 82/82 + 真实主题 14/14
+- **heredoc 误杀根治**：提交上述修复时被自己的门禁拦下——commit body 里的说明文字 `bash -c "git commit -m \"x\""` 被当成真实命令。对照三版本：裸字面量 / `bash -c '…'` 字面量在 heredoc body 里自 `MSG_ENFORCE=true` 起即误杀（既有），转义形态为新扩大。修法 `stripHeredocs` 按 heredoc 结构剥 body（shell 不执行）；未闭合剥到末尾与 shell 语义一致（实测），闭合后命令仍检测。单元 11/11 + 守卫 7/7
+- ADR 003 后果②补包装绕过现状：链式/`-c` 已堵，任意 `.sh` 包装无法静态看穿——如实记已知局限，靠规则层禁止
+- **待办发现**：ADR 003 允许 `wip(scope):` 但 `COMMIT_RE` 词表无 `wip`，`MSG_ENFORCE=true` 后 wip 提交全被拒——规范允许、门禁禁止的死条文。登记 pending-rules，并作为 `GIT_ENFORCE` 翻 deny 的前置依赖
+
 ### Changed — 2026-12-07 首个 PR 流程复盘
 - commit-msg 校验翻 deny：`MSG_ENFORCE=true`——观察期 8 commit 零不合规；红绿 5 例确认 deny 分支可达、squash 带 `(#N)` 编号放行
 - **门禁补漏（合并前独立复核发现）**：规范"句末无句号"自 `f660440` 起从未被 `COMMIT_RE` 实现——翻 deny 前的红绿 5 例只测了 deny 可达与 `(#N)` 放行，未覆盖该项。正则补句末标点排除（`.。,，;；:：!！?？`），红绿 17 例 + 全部 12 个真实规范格式主题回归通过，无误杀
