@@ -26,13 +26,14 @@
 ## 需讨论区
 
 <!-- 跨类别/需要用户拍板的：- YYYY-MM-DD 要求描述 —— 疑问点 -->
-- 2026-12-03 AI 贡献标注政策（commit trailer / PR 披露 / human sign-off）—— 疑问点：单人本地仓库暂无 PR 流程，是否定标、何时定标（研究报告议题 5：社区两套相反逻辑并存，无收敛标准）
+（空）
 
 ## 已定稿归档区
 
 <!-- 格式：- YYYY-MM-DD 要求 → 落位 —— commit 短哈希 -->
 - [x] 2026-12-03 HARD_BLOCK 翻转：Stop/commit 门禁进阻断档（含 commit_gate 开关读取源回归修复）—— 观察期零误报收束，置 true 并 commit —— 本 commit
 - [x] 2026-12-04 ADR 002 技术栈拍板 → docs/decisions/002-tech-stack.md 落盘（芋道 Java+MySQL / React+antd 6 / Electron / 原生小程序 / OpenAPI 契约同步 / 双工程结构；同步引擎自研简化版细节留 000-scaffolding spec）+ constitution v1.1.0 Tech Stack 填充、LAST_AMENDED_DATE 更新 —— 本 commit（12-04 成果批）
+- 2026-12-07 AI 贡献标注政策定稿（原需讨论区条目）：agent 参与的 commit 加 Co-authored-by: CodeBuddy (<model>) <codebuddy@users.noreply.github.com>，人类始终 author —— 业界共识（Claude Code/Codex/Copilot 均默认 trailer；shaka-packager/ScubaGear 明文要求），CodeBuddy 无自动机制故靠 CODEBUDDY §5 规则保证；邮箱为自定 noreply（官方未公布），不关联任何账号 → CODEBUDDY §5 commit 规范 —— 本 commit
 - 2026-12-03 不确定时先检索后提问（含先问后动、成熟优先语义）→ coding-discipline 补充准则第 8 条 —— 3bd0b30
 - 2026-12-04 npx 终端网络验证完成：agent 沙箱内 node checks/run_all.js 实跑——引擎 1 agentsmd-lint v0.1.2 正常输出（评分 75/B，无降级警告，网络可用）→ 结论已回填 ADR 001 增补七"已知局限" —— 本地实测（未 commit）
 - 2026-12-04 新会话验证三件事完成：①SYNC-DUTY 注入多次实证 ②commit 门禁磁盘探针终判（PreToolUse 已接线，stderr 不可见属官方语义）③SessionStart 治理待办行实测输出正确 → 结论回填 docs/context-injection.md §八.1 —— 本地实测（未 commit）

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-07 提交规范（Conventional Commits 折衷版）
+- CODEBUDDY §5 commit 规范：type 英文+描述中文 ≤50 字符；固定 scope 词表 13 个（gov/docs/checks/hooks/adr/specs/memory/prd/web/desktop/mobile/api/scaffolding）；原子性（一个 commit 一个逻辑变更，按路径暂存禁 add -A）；heredoc 多行提交；footer Refs: ADR-NNN
+- AI 贡献标注：agent 参与的 commit 加 `Co-authored-by: CodeBuddy (<model>) <codebuddy@users.noreply.github.com>`——CodeBuddy 无自动署名机制（官方文档核实），靠规则保证；人类始终 author
+- commit_gate.js 加 commit-msg 校验（观察期 warn，零误报后翻 deny）；pending-rules 需讨论区"AI 贡献标注政策"条目定稿归档
+- .gitignore 补 `.env`（此前仅靠 settings.json deny 拦读取，而该 deny 实测不可靠）
+
 ### Changed — 2026-12-07 过时文档同步（ADR 002 定案后残留的"待技术栈"表述清零）
 - 事实镜像：render_facts 模板"待定：技术栈（ADR 002）"→ 实态（技术栈已定；待定=000-scaffolding + 数据源技术决策），README GOV-FACTS 再生成
 - 15 处"待技术栈拍板/待 ADR 002"→ 指向 ADR 002 或"待 000-scaffolding 实建"：CODEBUDDY §1/§5、checks/README、run_all 豁免文案、context-injection（8 处+§十表）、specs/README、_templates/plan+contract、.env.example、decisions/README、ecosystem-index、settings.json _comment

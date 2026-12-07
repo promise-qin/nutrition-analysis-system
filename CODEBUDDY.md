@@ -58,7 +58,15 @@
      specs 功能目录：NNN-kebab-case 三位递增（000 留脚手架）；ADR：NNN-kebab，编号永不复用
      工具约定名保持既有大写：CODEBUDDY.md / README.md / CHANGELOG.md / SKILL.md
      例外：checks/ 脚本小写下划线（doc_consistency.js 已定型，含 .py 传统）
-     commit 信息：中文"主题：要点"格式；单 commit 单主题（收尾类可聚合）；结构/规范变更注明动机或指向 ADR/计划 -->
+     commit 规范（Conventional Commits 折衷版，2026-12-07 定；门禁校验见 .codebuddy/hooks/commit_gate.js）：
+       格式 <type>(<scope>): <中文描述>——type 英文供工具链识别，描述中文；描述 ≤50 字符、动宾结构、句末无句号
+       type 词表：feat fix docs style refactor perf test build ci chore revert
+       scope 词表（固定，禁自造）：gov docs checks hooks adr specs memory prd web desktop mobile api scaffolding
+       原子性：一个 commit 一个逻辑变更；主题需要"+"连接两个意图即拆；按路径暂存，禁 git add -A
+       body 只写"为什么"（改了什么 diff 已有），72 列换行；多行提交用 heredoc（git commit -F -），禁多个 -m
+       footer：实现/推翻决策写 Refs: ADR-NNN；agent 参与的 commit 加 Co-authored-by: CodeBuddy (<model>) <codebuddy@users.noreply.github.com>
+         （CodeBuddy 无自动署名机制，须靠本条保证；人类始终是 author；amend/rebase 保留已有 trailer）
+       禁止：--no-verify / reset --hard / clean -f / push --force；结构/规范变更注明动机或指向 ADR/计划 -->
 <!-- 行为机制：PostToolUse 改治理文件自动注入 [SYNC-DUTY]；PreToolUse 拦 git commit 跑文档一致性检查（HARD_BLOCK=true：漂移未清 deny 阻断，2026-12-04 翻转）——义务三级落位法见 ADR 001 增补六 -->
 
 ## 6. 边界与安全

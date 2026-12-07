@@ -42,6 +42,36 @@ function isGitCommit(cmd) {
   return /\bgit\b[^;&|]*\bcommit\b/.test(bare) && !/\bgit\b[^;&|]*\b(log|show|reflog)\b/.test(bare);
 }
 
+// ---------- commit-msg 校验（CODEBUDDY §5 规范；观察期 warn，零误报后翻 deny） ----------
+// 只校验 -m "<首行>" 形式；-F / heredoc 消息对本 hook 不可见 → 跳过（文档门禁照跑）。
+const MSG_ENFORCE = false; // false=观察期（stderr 警告不拦）；true=deny JSON 阻断
+const COMMIT_RE = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\((gov|docs|checks|hooks|adr|specs|memory|prd|web|desktop|mobile|api|scaffolding)\))?(!)?: \S.{0,49}$/;
+
+function extractSubject(cmd) {
+  // 取第一个 -m 的引号内容的首行（支持 "..." 与 '...'）；无 -m 返回 null
+  const m = String(cmd).match(/(?:^|\s)-m\s+(?:"([^"]*)"|'([^']*)')/);
+  if (!m) return null;
+  return (m[1] !== undefined ? m[1] : m[2]).split(/\r?\n/)[0];
+}
+
+function checkCommitMsg(cmd) {
+  const subject = extractSubject(cmd);
+  if (subject === null) return { skipped: true };
+  if (COMMIT_RE.test(subject)) return { ok: true, subject };
+  return { ok: false, subject };
+}
+
+function emitMsgWarn(subject) {
+  process.stderr.write(
+    '[commit_gate] 观察期：commit 主题不符合 CODEBUDDY §5 规范（暂不拦，翻 deny 前请修正）。\n'
+    + `  实际：${subject}\n`
+    + '  规范：<type>(<scope>): <中文描述 ≤50 字符，句末无句号>\n'
+    + '  type：feat fix docs style refactor perf test build ci chore revert\n'
+    + '  scope：gov docs checks hooks adr specs memory prd web desktop mobile api scaffolding\n'
+    + '  示例：docs(gov): 清除残留待技术栈表述\n',
+  );
+}
+
 function runConsistencyCheck() {
   try {
     execFileSync('node', [CHECK_SCRIPT, '--gate'], {
@@ -64,6 +94,26 @@ try {
   try { command = JSON.parse(raw).tool_input.command || ''; } catch (_) { /* 放行 */ }
 
   if (!command || !isGitCommit(command)) process.exit(0); // 廉价退出
+
+  // commit-msg 校验：观察期 warn / 阻断档 deny（消息格式问题独立于文档漂移，先判先报）
+  const msg = checkCommitMsg(command);
+  if (msg.skipped) {
+    process.stderr.write('[commit_gate] commit-msg 校验跳过（-F/heredoc 消息不可见；请自查 §5 规范）\n');
+  } else if (!msg.ok) {
+    if (MSG_ENFORCE) {
+      process.stdout.write(JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: 'PreToolUse',
+          permissionDecision: 'deny',
+          permissionDecisionReason: `提交被拒：commit 主题不符合 CODEBUDDY §5 规范。实际："${msg.subject}"。\n`
+            + '规范：<type>(<scope>): <中文描述 ≤50 字符，句末无句号>；type/scope 见 CODEBUDDY §5。\n'
+            + '示例：docs(gov): 清除残留待技术栈表述',
+        },
+      }));
+      process.exit(0);
+    }
+    emitMsgWarn(msg.subject);
+  }
 
   process.stderr.write('[commit_gate] git commit detected, running doc_consistency...\n');
   const result = runConsistencyCheck();
