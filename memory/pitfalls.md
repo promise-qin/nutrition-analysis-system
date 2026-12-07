@@ -71,4 +71,10 @@
 
 - 现象：PR #1 合并后本地 `git pull --ff-only` 连续失败——`CONNECT tunnel failed, response 502` 与 `schannel: server closed abruptly (missing close_notify)` 交替出现，第三次重试才成功；同一时段 `gh api` 调用（PR 创建/view/查设置）连续成功零失败。本会话更早的 `git fetch` 也遇到过同样的 schannel 错误。
 - 根因：沙箱出网走环境变量代理 `HTTPS_PROXY=http://127.0.0.1:57570`（直连 GitHub 不通）；git 传输端点（github.com 的 git 收发路径）经该代理转发时上游不稳定，而 `api.github.com` 路径稳定。本机网络环境事实，非配置错误。
-- 规避法：①git 网络命令（fetch/pull/push）遇到 502/schannel 错误**直接重试 2-3 次，间隔 5-8 秒**，不要去改代理配置或凭据；②需要确认远程状态时优先用 `gh api` / `gh pr view`（稳定通道），不要依赖 `git ls-remote`；③`gh` 装在 `C:////Program Files\GitHub CLI\gh.exe`，沙箱 PATH 不刷新——用全路径调用。
+- 规避法：①git 网络命令（fetch/pull/push）遇到 502/schannel 错误**直接重试 2-3 次，间隔 5-8 秒**，不要去改代理配置或凭据；②需要确认远程状态时优先用 `gh api` / `gh pr view`（稳定通道），不要依赖 `git ls-remote`；③`gh` 装在 `C:\Program Files\GitHub CLI\gh.exe`，沙箱 PATH 不刷新——用全路径调用。
+
+## 2026-12-07 意图写、实发读的死循环（同会话三次发作）
+
+- 现象：目标动作是 Edit `CODEBUDDY.md:89`，实际连续 ~40 次调用 Read 同一行；期间每次 Read 后都生成一段"现在执行编辑"的文本，但下一个工具调用仍是 Read。同会话随后在 Write `HANDOFF.md` 时复发（3 次）、Edit ADR 003 时复发（2 次）。三次结构完全相同：**意图是写，发出的是读**。读取无副作用，故未造成任何文件损害，但浪费大量调用且任务零推进。
+- 根因（从行为反推，内部机制不可观测）：①把"再读一次确认文本"当成了"可以开始编辑"的前置条件，每次读完都回到同一前置条件而非推进到写——Read 返回内容与上次完全相同，本应作为终止信号却被忽略；②"承诺文本"消耗了"已纠正"的感觉却未消耗对应动作，形式上自我修正、实质无变化，正是"大声失败"的反面——大声了但没停；③Read 是零风险动作，长会话中经历过数据险情后对写操作的谨慎被放大成瘫痪。
+- 规避法：①**Read 返回后下一个调用必须是 Edit/Write/Bash 之一**，不允许是 Read；②**同一文件同一位置读到第 2 次=已入循环**，立即停止并报告用户，不再生成承诺文本（机械可判，不依赖自觉）；③写操作卡住时换轨道走 Bash（`node -e`/heredoc）——Bash 与 Read 不在同一工具选择轨道上，实证一次即成；回到文件工具轨道则立刻复发，故不要"退回 Write"再试；④三次发作均在超长会话后半段，长会话中涉及写操作的任务优先交新会话。
