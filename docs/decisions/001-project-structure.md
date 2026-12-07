@@ -87,6 +87,7 @@
 - **决策四：Stop 收尾自检**——doc_consistency --hook 模式输出收尾自检提示（悬空待办登记核对+两清单核对，软送达）；C3 加 session-close SKILL.md 存在断言。
 - **生态依据**：Oxagen 收尾两清单；Cole Medin 两文件法（任务层）；lean-and-mean /endsession（会话边界绑定）；laurigates Stop hook（悬空待办检查，其 transcript 路线在 CodeBuddy 不可用故改为收尾自报+文件核对）；MSR 2026 requirement debt 占 agent 走捷径注释 27%。
 - **已知局限**：两清单靠模型遵循（概率性）；Stop 门禁观察期且需新会话生效；HANDOFF.md 为个人文件不入库，团队协作时需另定交接物归属。
+- **修正（2026-12-07 复核）**："Stop 门禁观察期"已过时——HARD_BLOCK 自 2026-12-04 起为阻断档（Stop exit 2 / commit deny JSON，见增补六修正）；"需新会话生效"与 HANDOFF 不入库两条仍适用。
 ## 增补九（2026-12-07）：挂起态承诺根治——待定事实登记表 + C6 事实引用检查
 
 - **触发（用户追问）**：增补七（四分法+事实镜像+C5）已做过一次"过时文本结构性根治"，但 ADR 002 定案后仍有 15 处"待技术栈拍板"漏网，直到用户发现时 C1-C5 全绿。

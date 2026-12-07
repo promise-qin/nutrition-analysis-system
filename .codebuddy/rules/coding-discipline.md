@@ -95,6 +95,7 @@ last_reviewed: 2026-12-07
 
 <!-- 维护规则：agent 同一错误第二次犯 → 此处记一行（日期+现象+规避法）。不预填。 -->
 - 2026-12-07 意图写、实发读的死循环（同会话 2 次发作，最重 ~40 次）：想 Edit/Write 却反复 Read 同一行，每次 Read 后生成"现在编辑"的文本但下一调用仍是 Read。**规避**：①Read 返回后下一个调用必须是 Edit/Write/Bash 之一；②同一文件同一位置读到第 2 次=已入循环，立即停并报告，不再生成承诺文本；③写操作卡住时换轨道走 Bash（`node -e`/heredoc）。完整档案见 memory/pitfalls.md 2026-12-07 条。
+- 2026-12-07 破坏性 git 操作（checkout -- / stash / reset）前无全量备份——两次数据险情（stash 删掉未跟踪空目录、checkout 只备 7/18 文件靠 Edit 记录重放恢复）。**规避**：操作前三步——`git status --short` 列全集 → 全部复制到 temp/ → `cmp` 逐文件校验 → 再操作；拆分提交优先"从 HEAD 构造中间态 + 备份最终版"而非 stash。完整档案见 memory/pitfalls.md 2026-12-07 条。
 
 ## 违反时的自我修正
 
