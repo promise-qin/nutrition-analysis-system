@@ -46,7 +46,7 @@ function isGitCommit(cmd) {
 
 // ---------- commit-msg 校验（CODEBUDDY §5 规范；观察期 warn，零误报后翻 deny） ----------
 // 只校验 -m "<首行>" 形式；-F / heredoc 消息对本 hook 不可见 → 跳过（文档门禁照跑）。
-const MSG_ENFORCE = false; // false=观察期（stderr 警告不拦）；true=deny JSON 阻断
+const MSG_ENFORCE = true; // 2026-12-07 翻 deny：观察期 8 commit 零不合规；误报回退=改回 false + pitfalls 登记 + 告知用户
 const COMMIT_RE = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\((gov|docs|checks|hooks|adr|specs|memory|prd|web|desktop|mobile|api|scaffolding)\))?(!)?: \S.{0,49}$/;
 
 function extractSubject(cmd) {

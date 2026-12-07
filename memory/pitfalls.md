@@ -66,3 +66,9 @@
 - 现象：C6 首版悬空词正则 `/待拍板|待定|待决|未决|未定|…/`，探针 9 例全过；但实战模拟（把 `scaffolding-000` 改 decided）时 16 处标记行 **0 处红**——真实文本写的是"待 000-scaffolding 实建""待 填""待启动"，"待"后面跟的是事件名，正则里没有。
 - 根因：**探针数据来自我对"悬空词"的想象（"待拍板"），不是来自仓库里真实存在的文本**。testing.md 警告的"确认实现式弱测试"——测试恰好命中实现者脑中的形态，掩盖盲区。探针全绿给了虚假信心。
 - 规避法：**悬空词/模式类检查的探针，用例必须从仓库 `grep` 真实样本抽取，不能手写想象样本**；修正后规则为"标记行含'待'字"（宽匹配，decided 事实的合规引用"见 ADR-002 [fact:x]"不含"待"，不误报）。另：模拟"决策落地"的端到端验证（登记表 open→decided 看引用者是否变红）比单元探针更接近真实，两者都要跑。
+
+## 2026-12-07 沙箱代理对 GitHub 的 git 传输不稳定，gh api 稳定
+
+- 现象：PR #1 合并后本地 `git pull --ff-only` 连续失败——`CONNECT tunnel failed, response 502` 与 `schannel: server closed abruptly (missing close_notify)` 交替出现，第三次重试才成功；同一时段 `gh api` 调用（PR 创建/view/查设置）连续成功零失败。本会话更早的 `git fetch` 也遇到过同样的 schannel 错误。
+- 根因：沙箱出网走环境变量代理 `HTTPS_PROXY=http://127.0.0.1:57570`（直连 GitHub 不通）；git 传输端点（github.com 的 git 收发路径）经该代理转发时上游不稳定，而 `api.github.com` 路径稳定。本机网络环境事实，非配置错误。
+- 规避法：①git 网络命令（fetch/pull/push）遇到 502/schannel 错误**直接重试 2-3 次，间隔 5-8 秒**，不要去改代理配置或凭据；②需要确认远程状态时优先用 `gh api` / `gh pr view`（稳定通道），不要依赖 `git ls-remote`；③`gh` 装在 `C:////Program Files\GitHub CLI\gh.exe`，沙箱 PATH 不刷新——用全路径调用。

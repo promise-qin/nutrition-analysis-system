@@ -48,7 +48,7 @@ main（只接受 PR squash 合入）
 ```
 
 - **分支命名**：`agent/<slug>`（本项目单人 + agent，默认所有特性分支用 `agent/` 前缀——让 reviewer 打开前就知道是机器产出，可 `git branch --list 'agent/*'` 过滤）
-- **main 规则**：禁止直接 push（门禁拦）；禁止 `push --force`（门禁拦）；只接受 PR squash 合入 → main 线性，一个 PR = 一个规范 commit
+- **main 规则**：禁止直接 push（门禁拦）；禁止 `push --force`（门禁拦）；只接受 PR squash 合入 → main 线性，一个 PR = 一个规范 commit。squash 后特性分支与 main 的 commit 祖先关系断开——本地删分支须 `git branch -D`（删前比对 `<branch>^{tree}` 与 `main^{tree}` 哈希一致确认内容已合入）
 - **PR 标题 = Conventional Commits 格式**（squash 后直接成为 main 上的 commit subject）
 - **PR 正文 = 信任摘要**【实践：Anthropic Claude Code 团队 / Mason AI Lab 模式】：改了什么/为什么/验证命令与结果/已知风险/刻意未做/回滚方式。模板 `.github/PULL_REQUEST_TEMPLATE.md`
 - **仓库设置 Squash only**【官方 GitHub Docs：squash 适用"一个 PR = 一个逻辑变更"】：关掉 merge commit 与 rebase 按钮，避免选择疲劳

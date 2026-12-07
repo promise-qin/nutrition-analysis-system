@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-07 首个 PR 流程复盘
+- commit-msg 校验翻 deny：`MSG_ENFORCE=true`——观察期 8 commit 零不合规；红绿 5 例确认 deny 分支可达、squash 带 `(#N)` 编号放行
+- `GIT_ENFORCE` 维持观察期：刚引入，仅跑过一次 PR 流程；再观察一个周期后翻
+- ADR 003 / CODEBUDDY §5 流程补一句：squash 后特性分支与 main 祖先关系断开，本地删分支用 `-D`（先比对 `^{tree}` 哈希一致）——PR #1 收尾时 `-d` 被拒的实证
+- pitfalls 补记：沙箱代理对 GitHub git 传输不稳定（502/schannel 交替，重试 3 次通），`gh api` 稳定；`gh` 全路径 `C:////Program Files\GitHub CLI\gh.exe`（沙箱 PATH 不刷新）
+
 ### Added — 2026-12-07 提交与推送规范（ADR 003）
 - 根因：26 文件裸奔 3 天 + 拆分时两次数据险情——§5 只定了 commit 格式，提交内容/时机/分支/推送全空白
 - 三轮检索定稿【官方 GitHub/Anthropic/Google/npm/CodeBuddy】：提交内容判据（重建所需且不可重建）、AI 指令文件逐项裁决（`.codebuddy/` 提交、`*.local.*` 不提交）、锁文件必提交、>100MiB 硬拒
