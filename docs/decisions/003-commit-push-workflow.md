@@ -33,7 +33,7 @@ ADR 002 定案后 12-04 至 12-07 间，26 个文件在工作区裸奔 3 天无�
 
 **commit 触发**（任一命中）：一个逻辑变更完成且检查链绿 / 改了 **3+ 文件** / **危险操作前**（`git checkout/stash/reset`、批量脚本、依赖升级）/ **会话收尾前** / 用户要求。经验法则：回退未提交改动会丢失 >50 行有意义工作 = 早该 commit。
 
-**push 触发**：commit 后立即 push 当前分支；**切换上下文前**（任务/分支/机器/会话结束）必须 push。commit 是本地的，push 才是异地备份。沙箱内 push/pull/fetch 前先 `bash checks/github_warmup.sh`（`github.com` 传输链路有冷启动，见 pitfalls；脚本只预热不内调 git，git 命令仍直接发出——coding-discipline 第 10 条）。
+**push 触发**：commit 后立即 push 当前分支；**切换上下文前**（任务/分支/机器/会话结束）必须 push。commit 是本地的，push 才是异地备份。沙箱内 push/pull/fetch 前先 `bash checks/github_warmup.sh`（`github.com` 传输链路阵发不可用，见 pitfalls；脚本只预热不内调 git，git 命令仍直接发出——coding-discipline 第 10 条）。
 
 **WIP**：长任务用 `wip(scope): ...` 存档点，只在特性分支，合并前整理；`wip:` 永不进 main。
 

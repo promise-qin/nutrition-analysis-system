@@ -3,8 +3,8 @@
 ## [Unreleased]
 
 ### Added — 2026-12-07 git 推送预热 + 门禁包装缺口修补（PR #3）
-- 根因（VPN 关闭后对照实测）：沙箱 LiteSandbox 代理 → 系统代理 → GitHub 链路上，`api.github.com` 稳定而 `github.com`（git 传输端点）有**冷启动**——空闲后首连 TLS 不开始即 10 秒超时，预热后连续正常。早期"上游不稳定重试即可"系含 VPN 开启期的混合样本错误结论，pitfalls 已改写
-- `checks/github_warmup.sh`：循环探测 `info/refs?service=git-upload-pack` 至 401 即链路热，上限 8 次。**只预热不内调 git**——commit_gate 只看外层命令文本，内调等于开绕过门禁通道。红绿：真实仓库 1 次通 exit 0 / 不可达 exit 1 / 脱离仓库 exit 1
+- 根因（VPN 关闭后对照实测）：沙箱 LiteSandbox 代理 → 系统代理 → GitHub 链路上，`api.github.com` 稳定而 `github.com`（git 传输端点）**阵发不可用**——20 次连续观测（3.5 分钟）呈可用性窗口阵发出现，单次 401 后下一请求约半数失败，冷窗口可持续 3 分钟以上。早期"上游不稳定重试即可"与中期"确定性冷启动"两次错误结论均已纠正（后者系 6 次探测样本不足，端到端验证时暴露），pitfalls 已改写
+- `checks/github_warmup.sh`：循环探测 `info/refs?service=git-upload-pack`，**连续 2 次 401** 才算链路热（实测连续 2 次后下一请求 14/14 成功），上限 24 次≈5 分钟。**只预热不内调 git**——commit_gate 只看外层命令文本，内调等于开绕过门禁通道。端到端验证：前 5 次全冷 → 第 6 次单通（正确不放行）→ 第 7 次连续第 2 通 → push 一次成功；单次 401 即放行的首版在同样场景下 push 撞 502
 - coding-discipline **第 10 条**：git 网络操作前先预热，git 命令禁止任何包装。准则计数同步（四原则 + 9 补充）：CODEBUDDY §4.2、context-injection；顺带修正 frontmatter"附 7 条"既有漂移
 - **commit_gate 堵两个同根缺口**：`x && git push`（`[^;&|]*` 不跨 `&`/`|`）、`bash -c "git push"`（`stripQuoted` 吞 `-c` 内容）在 main 上均 ALLOW。修法为引号感知分片 + `-c` 一层展开，**检测与解析均用片段**（首版只改检测，`warmup.sh` 被当 refspec、`-c` 内 `-f` 被剥）。红绿 26 例 + commit-msg 回归 26/26 + 原规则 16/16，零退化
 - ADR 003 后果②补包装绕过现状：链式/`-c` 已堵，任意 `.sh` 包装无法静态看穿——如实记已知局限，靠规则层禁止
