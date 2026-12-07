@@ -6,7 +6,9 @@
 - commit-msg 校验翻 deny：`MSG_ENFORCE=true`——观察期 8 commit 零不合规；红绿 5 例确认 deny 分支可达、squash 带 `(#N)` 编号放行
 - `GIT_ENFORCE` 维持观察期：刚引入，仅跑过一次 PR 流程；再观察一个周期后翻
 - ADR 003 / CODEBUDDY §5 流程补一句：squash 后特性分支与 main 祖先关系断开，本地删分支用 `-D`（先比对 `^{tree}` 哈希一致）——PR #1 收尾时 `-d` 被拒的实证
-- pitfalls 补记：沙箱代理对 GitHub git 传输不稳定（502/schannel 交替，重试 3 次通），`gh api` 稳定；`gh` 全路径 `C:\Program Files\GitHub CLI\gh.exe`（沙箱 PATH 不刷新）
+- pitfalls 补记：沙箱代理对 GitHub git 传输不稳定（502/schannel 交替），`gh api` 稳定；`gh` 全路径 `C:\Program Files\GitHub CLI\gh.exe`（沙箱 PATH 不刷新）。后续实测修正：代理端口每会话不同（57570 / 65299），重试不是万能——连续 6 次失败后靠 `curl` 探测窗口期一次 push 成功；Git Data API 无法绕过（时区存 UTC 致 commit SHA 必变）
+- 读取循环入已知陷阱（coding-discipline 一行 + pitfalls 完整档案）：上个会话两次发作"意图写、实发读"（最重 ~40 次），规则触发条件"同一错误第二次犯"已满足；终止条件"同一位置读到第 2 次即停"机械可判，不依赖自觉
+- pending-rules 登记：`GIT_ENFORCE` 翻 deny 的可判定触发条件（再完成 2 个 PR 周期零误报）；破坏性 git 操作前三步纪律入暂存区（判据三问已填）
 
 ### Added — 2026-12-07 提交与推送规范（ADR 003）
 - 根因：26 文件裸奔 3 天 + 拆分时两次数据险情——§5 只定了 commit 格式，提交内容/时机/分支/推送全空白
