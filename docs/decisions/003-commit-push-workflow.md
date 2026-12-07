@@ -33,7 +33,7 @@ ADR 002 定案后 12-04 至 12-07 间，26 个文件在工作区裸奔 3 天无�
 
 **commit 触发**（任一命中）：一个逻辑变更完成且检查链绿 / 改了 **3+ 文件** / **危险操作前**（`git checkout/stash/reset`、批量脚本、依赖升级）/ **会话收尾前** / 用户要求。经验法则：回退未提交改动会丢失 >50 行有意义工作 = 早该 commit。
 
-**push 触发**：commit 后立即 push 当前分支；**切换上下文前**（任务/分支/机器/会话结束）必须 push。commit 是本地的，push 才是异地备份。沙箱内 push/pull/fetch 前先 `bash checks/github_warmup.sh`（`github.com` 传输链路阵发不可用，见 pitfalls；脚本只预热不内调 git，git 命令仍直接发出——coding-discipline 第 10 条）。
+**push 触发**：commit 后立即 push 当前分支；**切换上下文前**（任务/分支/机器/会话结束）必须 push。commit 是本地的，push 才是异地备份。`github.com` git 传输阵发不可用（见 pitfalls）：push 失败（502/schannel/Empty reply）不盲目重试，转 `node checks/github_api_push.js`（走恒稳的 `api.github.com`，逐对象 SHA 校验，2026-12-07 实装并 E2E 双验）；pull 失败等窗口或稍后重试——coding-discipline 第 10 条。
 
 **WIP**：长任务用 `wip(scope): ...` 存档点，只在特性分支，合并前整理；`wip:` 永不进 main。
 
@@ -75,7 +75,7 @@ push/merge 新规则先观察期 warn，零误报后翻 deny（沿用 HARD_BLOCK
 
 - **正面**：agent 每次 run 有独立分支，坏 run 可整段丢弃；main 历史线性且每个 commit 对应一个 PR，`git log --oneline` 即变更清单；commit 时机有触发清单，不再靠记性；push 有门禁。
 - **①PR 在单人是自审仪式，不是协作**——搜索结论直言"单人无 reviewer，PR 的审是空的"。本方案用"自审清单 + PR 模板"把仪式变成检查点；若实战发现纯摩擦，退路是风险分级（低风险直推、agent 任务级 run 走分支）——这是被否方案 B。
-- **②无平台强制**：Free 私有仓无分支保护，agent 可绕过门禁（`git push origin HEAD:main` 变体、改 hooks 路径）。门禁是"提高命中率"不是"不可能"。GitHub Pro（$4/月）可加真分支保护——等有第二人协作或需 CI 强制时再升。**包装绕过的现状（2026-12-07 修补后）**：链式（`&&` / `||` / `|`）与 `sh -c` 包装已堵（commit_gate 按引号感知分片检测，解析同用片段）；**任意 `.sh` 文件包装无法静态看穿**——如实记为已知局限，靠 coding-discipline 第 10 条规则层禁止，不假装堵住。
+- **②无平台强制**：Free 私有仓无分支保护，agent 可绕过门禁（`git push origin HEAD:main` 变体、改 hooks 路径）。门禁是"提高命中率"不是"不可能"。GitHub Pro（$4/月）可加真分支保护——等有第二人协作或需 CI 强制时再升。**包装绕过的现状（2026-12-07 修补后）**：链式（`&&` / `||` / `|`）与 `sh -c` 包装已堵（commit_gate 按引号感知分片检测，解析同用片段）；**任意 `.sh` 文件包装无法静态看穿**——如实记为已知局限，靠 coding-discipline 第 10 条规则层禁止，不假装堵住。**API 推送路径的防绕过**（`checks/github_api_push.js`，2026-12-07 实装）：脚本不经 git 传输，门禁看不见其内部——三层防线：脚本内 fail-closed 拒 main + commit_gate 显式识别脚本调用（视同 push，红绿 6 形态）+ 规则层；E2E 双验（新分支 4 commit、已有分支 1 commit，SHA 全一致）。
 - **③每条 PR 多 2-3 步**（开分支 / 建 PR / 合并）——装 `gh` 后 agent 全程自动，人只需网页看一眼。
 - **④ `.gitignore` 只补与工程栈无关的通用项**（`*.log` `.idea/` `.vscode/*` 反向排除）；`target/` `node_modules/` `dist/` 等 000-scaffolding 按真实产物补，防幽灵规则。
 

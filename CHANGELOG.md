@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-07 预热废弃，API 后备推送实装（PR #5）
+- **用户决策**：预热整体移除——只能等窗口不能创造窗口，长冷窗口（实测 20 分钟+，当日三轮预热全部超时）下失效；推送策略改为 **push 优先、失败自动转 API**
+- 根因再定案（同 IP 换域名直连实验）：非 SNI 封锁，是 `github.com`（57.155.223.x 路由）与 `api.github.com`（20.205.243.168 亚太边缘）的**路由层质量差异**；本机无代理客户端监听，上游在沙箱外不可见
+- **时区定案实验**（孤立 commit）：POST `+08:00` 偏移，API 返回 SHA 精确等于本地 `+0800` 重算值——**API 原样保留时区偏移与 message 字节（含尾换行）**，"时区必变"归因有误（真差异是 message 尾换行与 parents 漏传）；API 推送可实现与本地 SHA 完全一致、零本地对齐
+- **`checks/github_api_push.js`**（Node 零依赖，无参数）：拒 main（fail-closed 第一道闸）→ 文档门禁 → 祖先校验 → 逐 commit blob/tree/commit 全 SHA 比对 → `PATCH ref force:false` → 回读校验 → 对齐追踪引用。blob 走 `--input`（`-f` 撞 Windows 32K 上限）；API 抖动重试 2 次；token 全由 gh keyring 注入
+- **E2E 自举 5 次迭代抓 3 bug**（全部 fail-closed 拦下，远端未污染）：新分支 `parents:[]` 漏初始化；blob 误读工作树而非对象库（多 commit 场景历史内容 ≠ 当前）；`cat-file` 尾换行被 trim 吃掉+误剥。第 5 次全链通过，双场景验证（新分支 4 commit + 已有分支 1 commit）
+- **commit_gate 识别 API 脚本调用**（纵深防御）：视同 push，main 上照走 push-main 规则；红绿 38/38（含 6 形态 + 既有回归 + 真实主题 13/13）
+- 移除 `checks/github_warmup.sh`；coding-discipline 第 10 条改写（禁包装不变，push 失败转脚本）；ADR 003 两处、checks/README、pitfalls 规避法同步
+- 检索结论（API vs git push 差异）：内容层面无差异（blob/tree 逐字节同、`force:false` ≙ ff 检查）；差异在 commit 对象 JSON 重建、base64 膨胀 33%、pre-receive 管线（本项目无自定义钩子）；社区先例 badhope/rules gh-api-push.js 同场景同安全设计
+
 ### Added — 2026-12-07 git 推送预热 + 门禁包装缺口修补（PR #3）
 - 根因（VPN 关闭后对照实测）：沙箱 LiteSandbox 代理 → 系统代理 → GitHub 链路上，`api.github.com` 稳定而 `github.com`（git 传输端点）**阵发不可用**——20 次连续观测（3.5 分钟）呈可用性窗口阵发出现，单次 401 后下一请求约半数失败，冷窗口可持续 3 分钟以上。早期"上游不稳定重试即可"与中期"确定性冷启动"两次错误结论均已纠正（后者系 6 次探测样本不足，端到端验证时暴露），pitfalls 已改写
 - `checks/github_warmup.sh`：循环探测 `info/refs?service=git-upload-pack`，**连续 2 次 401** 才算链路热（实测连续 2 次后下一请求 14/14 成功），上限 24 次≈5 分钟。**只预热不内调 git**——commit_gate 只看外层命令文本，内调等于开绕过门禁通道。端到端验证：前 5 次全冷 → 第 6 次单通（正确不放行）→ 第 7 次连续第 2 通 → push 一次成功；单次 401 即放行的首版在同样场景下 push 撞 502
