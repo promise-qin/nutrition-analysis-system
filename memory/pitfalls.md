@@ -54,3 +54,9 @@
 - 现象：翻转 HARD_BLOCK 前核查发现，`commit_gate.js` 的 readHardBlock() 从 `run_all.js` 头部读开关，但常量在 `doc_consistency.js`——正则不匹配 → 静默 fallback false → **deny JSON 阻断分支从未可达（死代码）**。若不核查直接翻转，commit 门禁会永远留在观察期而无人察觉。
 - 根因：增补七把 CHECK_SCRIPT 从 doc_consistency 改挂 run_all 时，读取开关的代码用了同一变量——**开关读取路径与检查执行入口耦合在同一常量上**，改入口连带改了读取源；静默 fallback（读不到按 false 处理，本为防误拦）掩盖了断链。
 - 规避法：开关读取路径（SWITCH_FILE）与检查执行入口（CHECK_SCRIPT）分离为两个常量；**翻转类/开关类变更必须红绿验证目标分支可达**（模拟 commit 事件直驱 hook，确认 deny JSON 真实输出），不能只验证"绿档放行"。
+
+## 2026-12-07 拆分提交时的两次数据险情（stash 空目录 / checkout 未全量备份）
+
+- 现象：①`git stash push -u` 清空工作区时把 **git 不跟踪的空目录** `docs/archive/specs/` 一并删掉，恢复后 C1 报死路径——暴露预存缺口：fresh clone 必然 C1 红（README/CODEBUDDY/specs/README 均引用该目录）。②为构造中间态执行 `git checkout HEAD -- <18 文件>`，但事前只备份了其中 7 个——其余 11 个文件的未提交改动被破坏性还原，靠本会话 Edit 记录逐个重放才恢复。
+- 根因：①C1 依赖一个 git 不跟踪的空目录存在，与 `temp/.gitkeep` 同类问题但当时只处理了 temp/；②**破坏性 git 操作前没有"全量备份→校验备份完整→再操作"的三步纪律**，备份是按"我以为哪些文件混合了"做的，不是按 `git status` 全集做的。
+- 规避法：①被 C1 引用的目录一律放 `.gitkeep`（docs/archive/specs/ 已补）；②**任何 `git checkout -- <path>` / `stash` / `reset` 前：`git status --short` 列全集 → 全部复制到 temp/ → `cmp` 逐文件校验 → 再操作**；③拆分提交优先用"从 HEAD 构造中间态 + 备份最终版"而非 stash（stash 对未跟踪文件/空目录有副作用）；④IDE `~/.codebuddy/file-history/<session>/` 保存了每次 Edit 前的快照（`<hash>@vN`），是误操作的最后一道恢复线——但快照是**改前版本**，恢复最终态仍需重放最后一次 Edit。
