@@ -38,6 +38,55 @@ function stripQuoted(cmd) {
     .replace(/"([^"\\]|\\.)*"/g, ' ');
 }
 
+// 按引号外的 shell 连接符（&& || ; | &）切成片段——引号内的连接符是字面量，不切。
+// 背景：原正则 [^;&|]* 不跨 '&'/'|'，`x && git push` 的 git 与 push 被切断而漏判（2026-12-07 实测）。
+function splitSegments(cmd) {
+  const s = String(cmd);
+  const out = [];
+  let cur = '';
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === "'" || c === '"') {
+      const q = c;
+      let j = i + 1;
+      while (j < s.length && s[j] !== q) j += (q === '"' && s[j] === '\\') ? 2 : 1;
+      cur += s.slice(i, j + 1);
+      i = j + 1;
+      continue;
+    }
+    if (c === '&' || c === '|' || c === ';') {
+      if (cur.trim()) out.push(cur);
+      cur = '';
+      if ((c === '&' || c === '|') && s[i + 1] === c) i += 1; // 吞掉 && / || 的第二个字符
+      i += 1;
+      continue;
+    }
+    cur += c;
+    i += 1;
+  }
+  if (cur.trim()) out.push(cur);
+  return out;
+}
+
+// 取 `sh -c '<...>'` / `bash -c "<...>"` 的 -c 引号内容；无匹配返回 ''（只展开一层，不递归）
+function shDashCInner(seg) {
+  const m = String(seg).match(/(?:^|\s)(?:\S*\/)?(?:ba)?sh\s+-c\s+(?:"([^"]*)"|'([^']*)')/);
+  if (!m) return '';
+  return m[1] !== undefined ? m[1] : m[2];
+}
+
+// 把一段命令展开成"待检查片段列表"：自身 + （若是 sh -c 形态）其引号内各片段
+function expandForCheck(cmd) {
+  const segs = [];
+  for (const seg of splitSegments(cmd)) {
+    segs.push(seg);
+    const inner = shDashCInner(seg);
+    if (inner) for (const sub of splitSegments(inner)) segs.push(sub);
+  }
+  return segs;
+}
+
 function isGitCommit(cmd) {
   const bare = stripQuoted(cmd);
   // git commit（含 -C 子目录、多 flag 后置；不含 git log --grep commit 等查询）
@@ -153,17 +202,23 @@ try {
   let command = '';
   try { command = JSON.parse(raw).tool_input.command || ''; } catch (_) { /* 放行 */ }
 
-  const isCommit = isGitCommit(command);
-  const isPush = !isCommit && isGitPush(command);
-  const isMerge = !isCommit && !isPush && isGitMerge(command);
+  // 三路判定遍历全部片段（引号外连接符切分 + sh -c 引号内一层展开）——
+  // 防 `x && git push`、`bash -c "git push"` 这类包装/链式绕过门禁（2026-12-07 实测缺口）。
+  // 解析（pushTarget / isForce）也必须用检出为 push 的那个片段，不能用整条 command——
+  // 否则 `warmup.sh && git push` 会把 warmup.sh 当 refspec、`-c "git push -f"` 的 -f 被剥引号吞掉。
+  const segs = expandForCheck(command);
+  const isCommit = segs.some(isGitCommit);
+  const isPush = segs.some(isGitPush);
+  const isMerge = segs.some(isGitMerge);
   if (!isCommit && !isPush && !isMerge) process.exit(0); // 廉价退出
 
   const branch = currentBranch();
 
   // ---- push 规则 ----
   if (isPush) {
-    const { target, isDelete } = pushTarget(command);
-    const isForce = /(^|\s)(-f|--force|--force-with-lease)(\s|=|$)/.test(stripQuoted(command));
+    const pushSeg = segs.find(isGitPush);
+    const { target, isDelete } = pushTarget(pushSeg);
+    const isForce = /(^|\s)(-f|--force|--force-with-lease)(\s|=|$)/.test(pushSeg);
     if (target === PROTECTED && !isDelete) {
       if (isForce) denyGit(`拒绝：force push 到 ${PROTECTED}（ADR 003，无合法场景）。\n  → 本地重做后 push 到特性分支走 PR`);
       enforceOrWarn(false, `直接 push 到 ${PROTECTED}`, HINT_MAIN);
