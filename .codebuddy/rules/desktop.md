@@ -6,11 +6,11 @@ enabled: true
 
 # 桌面端规范（agent-requested）
 
-> 状态：占位骨架——技术栈拍板（WPF/WinUI/.NET MAUI/其他）后填充正文。
+> 状态：占位骨架——技术栈已定 Electron（ADR 002 决策 4），正文待 000-scaffolding 实建时以真实命令/代码模式填充。
 > 核心约束：联网+离线双模式；离线数据与三端同步一致性。
 
 ## 1. 技术栈与版本
-<!-- 待拍板：UI 框架、本地存储（SQLite/其他）、打包方案 -->
+<!-- 待 000-scaffolding 填：electron-vite 工程结构 / SQLite(WAL) 本地库 / electron-updater 差分发版 / 安全基线（contextIsolation+sandbox+preload 白名单） -->
 
 ## 2. 离线模式
 <!-- 要点：离线优先数据设计；联网后的同步策略；冲突解决规则待定 -->

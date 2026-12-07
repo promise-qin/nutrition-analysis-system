@@ -39,6 +39,7 @@
 - **判定框架**（依据专项检索）：四条件全满足才硬化（不可协商/二元可判/工具边界表达/训练先验冲突）；"enforce the floor, instruct the ceiling"——四原则/SDD 流程/防注入判断型全部留指令层；误报实证（70-88%/密钥读取拦截 0 真泄露）指导检出点选择（密钥→CI 层非读取层）。
 - **刻意不做**：curl|bash 模式拦截（IDE 沙箱+网络规则已覆盖）；克制型规则外置（先观察 CORE-REMINDER 软送达效果，不够再升级 ask——"同一错误第二次"原则）。
 - **待实测**（新对话）：读 .env 应被拒、install 应触发询问卡片。Stop 完成契约+CI gitleaks 仍待技术栈（实施标准：位置匹配不整串 grep/onFailure block/拒绝消息给替代动作/启用前重放会话历史校准）。
+- **现状（2026-12-07）**：`Edit(.codebuddy/**)` deny 两次独立实测（2026-12-04）未拦截 Edit 工具。官方文档核实：IDE 5.0 权限控制在"安全中心"（按路径对 read/modify/delete 设 Allow/Ask/Deny，下一轮 AI 回合生效），`settings.json` permissions 为 CLI 式 `Tool(pattern)` 语法——"配置放错执行层"为待验证根因假设（非实证）。hooks 明确支持 PreToolUse `matcher: "Write|Edit"` + `tool_input.file_path` + `permissionDecision: "deny"`。自保护改走 PreToolUse hook 路径，红绿验证后回填本节（见 pending-rules 2026-12-07 行）。
 
 ## 增补四（2026-12-03）：文档同步失效审计与堵漏
 
@@ -63,7 +64,7 @@
 - **设计依据（外部检索）**：exit 1 是非阻塞警告、仅 exit 2/permissionDecision:'deny' 真拦截（exit 1 静默失效是社区最常见坑）；deny 消息必须写下一步动作（agent 会照做，社区实测）；agent-gates 升级判据——同一天同一纪律被踩四次才 deny；环境缺失降级放行不误拦；用 Node 而非 jq（Windows Git Bash 无 jq，与既有 hooks 同构）。
 - **修正（2026-12-04，终判后）：观察期 exit 1 → exit 2**——实证发现 exit 1 的 stderr 不传给模型（仅 IDE 警示），观察期沦为"无人观察"；exit 2 使 stderr 直达 agent（agent 自观察：见漂移详情修复后重试，误报即观察信号）。官方语义下 exit 2 在 PreToolUse 同时阻止工具执行——观察期即"带反馈的拦截"，agent 修复全绿后放行。**终判报告：PreToolUse 已接线（磁盘探针 4 行实证），此前"未触发"结论系 stderr 不可见误判。**
 - **修正（2026-12-04，翻转时）：readHardBlock 读取源回归修复**——增补七把 CHECK_SCRIPT 改挂 run_all 时，readHardBlock 的读取对象被连带改为 run_all.js 头部，而 HARD_BLOCK 常量仍在 doc_consistency.js——正则不匹配 → 静默 fallback false → deny JSON 分支不可达（死代码）。修复：开关直读 doc_consistency.js（SWITCH_FILE 与 CHECK_SCRIPT 分离）。教训：**开关读取路径与检查执行入口必须分离，翻转类变更须红绿验证目标分支可达**。同日观察期零误报收束，HARD_BLOCK 置 true（含 render_facts 模板"观察期"硬编码字样修复）。
-- **已知局限**：指令遵循仍是概率性——信号层提高命中率非 100%，HARD_BLOCK 翻转后门禁层才确定；本会话实证 PostToolUse 对 Edit 动态生效（优于官方 FAQ 口径的'需新会话'），但 Stop/PreToolUse 真实触发仍需新会话验证；子 agent 逃逸路径存在（社区实证）；hook 自身可被改——settings.json 已有 Edit(.codebuddy/**) deny 保护，checks/ 暂无（观察）。
+- **已知局限**：指令遵循仍是概率性——信号层提高命中率非 100%，HARD_BLOCK 翻转后门禁层才确定；本会话实证 PostToolUse 对 Edit 动态生效（优于官方 FAQ 口径的'需新会话'），但 Stop/PreToolUse 真实触发仍需新会话验证；子 agent 逃逸路径存在（社区实证）；hook 自身可被改——settings.json 虽有 Edit(.codebuddy/**) deny 规则，但实测未拦截（见增补三"现状"行），checks/ 暂无（观察）。
 - **验证记录**：post_tool_duty 四场景（根级/子目录/业务/同名 README）全 PASS；commit_gate 三档（全绿放行/观察期 exit 1 警告/HARD_BLOCK 下 deny JSON）红绿复现；C3 扩展五事件四 hook 断言全绿；inject_context 治理待办行注入成功（总长 367 < 1500）。
 ## 增补七（2026-12-03）：双引擎检查链 + 事实镜像生成化——过时文本的结构性根治
 

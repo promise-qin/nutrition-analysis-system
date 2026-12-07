@@ -22,3 +22,4 @@
 - 2026-12-04 营养数据待办拆分：技术层（数据源技术决策，切片 0 schema 定稿前不可拖——建模直接依赖字段结构）与商务层（授权谈判，产品可演示或首客户时再谈——谈判需要筹码）分离；纠正"等到食谱模块再讨论"的锚点错位（食谱管理 P1 晚于切片 0/1，拖后返工口径底座）（→ memory/pending-rules.md 两行拆分）
 - 2026-12-04 ADR 002 落盘（两次反转全量决策链）：TS 全栈推荐（类型贯通）→ 用户终选芋道 Java 基座+MySQL（开箱多租户省 2-4 周）→ 前端 React+antd 6 终选（AntD 仅 React 官方线存活，ant-design-vue 停滞实证）→ Java+React 组合验证成立（Amazon/京东/SpringBlade 实证）。Electron/原生小程序/境内云 Docker/双工程 OpenAPI 串联。风险全量入 ADR：MySQL 软隔离五条缓解纪律、类型同步三坑预防、适配层五类风险、TS 方案回退路径存档（→ docs/decisions/002-tech-stack.md、constitution v1.1.0）
 - 2026-12-04 小程序双端拍板：原生微信+可移植设计约束（平台 API adapter 层/双端共用账号与报告后端——美年双端模式）；支付宝暂不做（触发=需求量大或功能丰富时，届时讨论原生双写 vs 迁 Taro）；支付宝"医疗服务平台"邀约制合规事实预录（→ ADR 002 决策 7 补录、memory/pending-rules.md 待办）
+- 2026-12-07 Edit(.codebuddy/**) 自保护改走 PreToolUse hook：settings.json permissions.deny 两次实测未拦截；官方文档核实 IDE 5.0 权限控制在安全中心、hooks 明确支持 PreToolUse matcher Write|Edit + permissionDecision deny——"向平台反馈"待办口径改为"落地 hook 并红绿验证"（→ ADR 001 增补三"现状"行、memory/pending-rules.md 2026-12-07 行）

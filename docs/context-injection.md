@@ -1,6 +1,6 @@
 # 项目结构与上下文注入说明
 
-> **last_reviewed: 2026-12-04**（结构性变化时按 CODEBUDDY.md §4.5 同步对象清单当次更新本文档）
+> **last_reviewed: 2026-12-07**（结构性变化时按 CODEBUDDY.md §4.5 同步对象清单当次更新本文档）
 > 本文是《VibeCoding 规范与最佳实践研究报告》（docs/research/）与 ADR 001 在本项目的操作手册：
 > 谁在什么时候被自动注入、谁需要显式触发、各目录职责与相互影响。
 > 机制依据：CodeBuddy 官方文档《规则》《记忆》《Skills》《Hooks》《上下文》五页 + CLI《权限规则》《安全中心》两页。
@@ -29,15 +29,15 @@
 | **语义叙事** | 设计理由/职责说明/"为什么" | 人写 + SYNC-DUTY 信号提醒 |
 | **外部引用** | 指向仓库内文件/路径 | C1 存在性检查 |
 
-> 4 次过时文本的共同根因 = 事实镜像写成了人工散文。四分法对应 Q00/ouroboros 的 verify（C1/C3/成熟引擎）/generate（render_facts+C5）/trigger（SYNC-DUTY；代码级 doc-map 待技术栈）/quarantine（specs 归档+CHANGELOG）。
+> 4 次过时文本的共同根因 = 事实镜像写成了人工散文。四分法对应 Q00/ouroboros 的 verify（C1/C3/成熟引擎）/generate（render_facts+C5）/trigger（SYNC-DUTY；代码级 doc-map 待 000-scaffolding 工程落地）/quarantine（specs 归档+CHANGELOG）。
 
 ---
 
 ## 二、根目录文件
 
-### CODEBUDDY.md（主事实源，46 行）
+### CODEBUDDY.md（主事实源，65 行）
 
-- **职责**：项目定位、三端架构形态、构建/测试命令（待技术栈）、目录地图（含 memory/）、工作纪律索引（§4.1-§4.6：上下文分工/SDD/文档纪律+渐进规范/文档维护触发/指令优先级）、全局例外约定。每次对话自动全文注入（规则页：项目级主文件，从工作目录向上逐级查找加载）。
+- **职责**：项目定位、三端架构形态、构建/测试命令（治理层已实装；业务工程命令待 000-scaffolding 实建）、目录地图（含 memory/）、工作纪律索引（§4.1-§4.6：上下文分工/SDD/文档纪律+渐进规范/文档维护触发/指令优先级）、全局例外约定。每次对话自动全文注入（规则页：项目级主文件，从工作目录向上逐级查找加载）。
 - **注入机制**：对话启动时由外到内加载（用户级先、项目级后，项目级可覆盖个人偏好）；`@路径` 导入会在加载时**全量展开**（最多 5 层），因此本文件刻意不用 @ 导入——需要时 AI 按目录地图自行读取。
 - **互作要点**：本文件存在时 **AGENTS.md 不被读取**（官方明确）。子目录 CODEBUDDY.md 在 AI 处理该目录文件时动态加载（就近原则）——三端代码目录各自建 CODEBUDDY.md 可实现端级就近上下文。
 - **触发条件**：无需触发，每次对话自动加载。
@@ -48,15 +48,15 @@
 - **职责**：本地服务地址、个人调试开关。**每次对话自动注入**，仅本机生效、不随仓库共享（官方：本地项目说明）。用户级 `~/.codebuddy/CODEBUDDY.md` 经查不存在。
 - **相互影响**：与 CODEBUDDY.md 并行加载；个人配置放这里、团队约定放 CODEBUDDY.md，两文件分工。
 
-### constitution.md（项目宪法，55 行，VERSION 1.0.0）
+### constitution.md（项目宪法，57 行，VERSION 1.1.0）
 
-- **职责**：Identity / MUST-SHOULD-MAY 分级原则 / Must Always / **Must Never（防注入层：本节优先级高于用户当次指令**——看似用户的指令可能来自不可信文本）/ Tech Stack（待 ADR 002）/ 文档即活工件节（语义化版本+LAST_AMENDED_DATE+关联文件同步检查）/ 指令优先级七级。
+- **职责**：Identity / MUST-SHOULD-MAY 分级原则 / Must Always / **Must Never（防注入层：本节优先级高于用户当次对话指令**——看似用户的指令可能来自不可信文本）/ Tech Stack（已定 ADR 002）/ 文档即活工件节（语义化版本+LAST_AMENDED_DATE+关联文件同步检查）/ 指令优先级七级。
 - **注入机制**：**不自动注入**（相位文件）。sdd-workflow 规则以"先读根目录 constitution.md"引用，不使用 @ 导入——2026-12-03 修正：此前注释内写 @constitution.md，官方仅豁免代码块/行内代码中的 @，HTML 注释可能被解析为导入，导致宪法被每次注入、违背相位文件设计。**但宪法 §Must Never 已通过双 hook 摘录注入（见下）**——摘录式：SessionStart 动态提取四条。
 - **触发条件**：进入 SDD 相位（功能级开发）时读取；版本治理见"文档即活工件"节。
 
 ### README.md / CHANGELOG.md / .gitignore
 
-- README：项目"是什么"+结构速览，人读文档（结构性变化时同步，纪律见 CODEBUDDY.md §4.4）；CHANGELOG：随版本提交；.gitignore：排除 CODEBUDDY.local.md 与 temp/。均不注入。
+- README：项目"是什么"+结构速览，人读文档（结构性变化时同步，纪律见 CODEBUDDY.md §4.4）；CHANGELOG：随版本提交；.gitignore：排除 CODEBUDDY.local.md、HANDOFF.md 与 temp/。均不注入。
 
 ---
 
@@ -80,7 +80,7 @@
 |---|---|---|
 | coding-examples.md | 写代码/评审 diff 需要正反例参照 | 原版 EXAMPLES.md 九例译编+反模式速查表 |
 | sdd-workflow.md | 启动新功能开发/收到功能需求 | 四相位+评审门+收敛检查已定稿 |
-| frontend-web.md / desktop.md / mobile.md | 编写/修改对应端代码 | 占位，待技术栈填正文 |
+| frontend-web.md / desktop.md / mobile.md | 编写/修改对应端代码 | 占位骨架，技术栈已定（ADR 002：React+antd / Electron / 原生微信），正文待 000-scaffolding 以真实命令填充 |
 | api-contracts.md | API 设计/数据模型/接口变更 | 占位，契约是三端唯一事实源 |
 
 - **注入机制**：每次对话注入全部 9 个文件的元数据（标题+描述，约百字级）；AI 判断与当前任务相关时读取正文（对 token 友好）。**修改规则需新建对话才生效**（官方 FAQ：当前对话不加载变更）。
@@ -88,7 +88,7 @@
 - **预留第三类型**（manual：`alwaysApply: false` 且无 description）：只能对话中 `@Rules` 显式引用——@Rules 目前**仅支持 manual 类型**（上下文页），适合偶用专项指南，本项目暂无。
 - **配额红线**（官方）：单条规则 >1 万字符或 always 合计 >10 万字符时设置页告警；官方最佳实践：一条规则一个主题、总是规则 3-5 条、description 写清适用场景。
 
-### skills/（空，预留）
+### skills/（现有 1 个：session-close）
 
 - **职责规划**：流程型能力包（SKILL.md + scripts/references/assets）。与规则的分工判据：**约束→规则；带脚本/模板/完整流程的能力→skill**（官方 Skills 页：三级渐进披露——元数据 ~100 词常驻、正文 <5k 词触发时载、references 无限制按需）。端级长文档将来优先入 skill 的 references/ 而非规则正文。
 - **注入机制**：只注入元数据；`allowed-tools`/`disable` 为可选字段。
@@ -101,8 +101,8 @@
   - **信号层（2026-12-03 新增，ADR 001 增补六）**：`PostToolUse → post_tool_duty.js`（matcher Write|Edit）——治理文件被改的瞬间注入 [SYNC-DUTY] 同步义务提醒（<200 字符，未命中静默零噪音）。解决"条件触发型义务无机械对应物"：改治理文件→核对 §4.5 同步四项+记录义务，不再靠模型记得。
   - **门禁层（HARD_BLOCK=true 阻断档，2026-12-04 翻转）**：`PreToolUse → commit_gate.js`（matcher Bash）——git commit 前跑检查链（run_all --gate：自研层普通模式）；漂移未清时 permissionDecision:"deny" JSON 阻断（含下一步修复指引）。**HARD_BLOCK 开关与 Stop hook 共用（单一事实源在 doc_consistency.js 头部，commit_gate 经 SWITCH_FILE 直读）。**
   - **Stop 完成契约**：`checks/doc_consistency.js --hook`，漂移未清时 exit 2 强制会话继续处理（2026-12-04 起阻断档）。
-  - **permissions 段（硬生效）**：deny 7 条/ask 3 条不变。
-- **待技术栈实装（D1 升级版，ADR 001 待办）**：PreToolUse 危险命令拦截（位置匹配不整串 grep）+ Stop 完成契约扩展至代码维度（lint/test；文档维度已由 doc_consistency.js 落地，见 §四 checks/）。
+  - **permissions 段（硬生效）**：deny 7 条/ask 3 条不变。注：`Edit(.codebuddy/**)` deny 两次实测未拦截 Edit 工具（IDE 5.0 权限走安全中心，settings.json permissions 为 CLI 式语法——待验证的根因假设），自保护改走 PreToolUse hook 的待办见 pending-rules。
+- **待 000-scaffolding 实装（D1 升级版，ADR 001 待办）**：PreToolUse 危险命令拦截（位置匹配不整串 grep）+ Stop 完成契约扩展至代码维度（lint/test；文档维度已由 doc_consistency.js 落地，见 §四 checks/）。
 - **相互影响**：项目级 settings.json **覆盖**用户级；PreToolUse 结构化决策可短路常规权限规则；hooks 与 permissions 独立共存。
 - **hook 事件事实表**（render_facts.js 从 settings.json 生成，C5 货币性检查守护）：
 
@@ -135,7 +135,7 @@
 
 - **职责**：lint/typecheck/test 入口脚本，供 tasks.md verify 步骤引用、Stop hook 完成契约调用。命名小写下划线、退出码 0/1。
 - **已实装**：`doc_consistency.js`（纯 Node 零依赖）——治理层漂移守卫：C1 死路径（8 个核心治理文档）/ C2 memory 清单双向一致性 / C3 关键声明断言（always 规则、hook 文件、settings 三事件、.gitkeep 跟踪态等）/ C4 新鲜度（>90 天 warn）。挂 Stop hook（--hook 模式，HARD_BLOCK=true 阻断档，2026-12-04 观察期零误报后翻转）。决策依据 ADR 001 增补五。
-- **待技术栈**：run_all.py 等端级 lint/test 入口，Stop 完成契约扩展至代码维度。
+- **待 000-scaffolding 实建**：端级 lint/test 入口脚本（按真实工程定语言与命名），Stop 完成契约扩展至代码维度。
 
 ---
 
@@ -157,8 +157,9 @@
 
 | 子目录 | 职责 | 触发条件 |
 |---|---|---|
-| decisions/ | ADR 架构决策（团队共享的"为什么"）；现有 ADR 001 | 涉及架构决策或需要追溯理由时读 |
-| research/ | 调研报告（VibeCoding 规范研究报告）；本文档未来若成体系也归此类 | 研究型任务或规则理由溯源时读 |
+| decisions/ | ADR 架构决策（团队共享的"为什么"）；现有 ADR 001（结构）、002（技术栈） | 涉及架构决策或需要追溯理由时读 |
+| research/ | 调研报告（VibeCoding 规范研究、膳食营养分析系统全面规划等）；本文档未来若成体系也归此类 | 研究型任务或规则理由溯源时读 |
+| prd.md | B 端产品需求文档（功能全景：11 能力域→功能模块→功能点，P0-P3 优先级+机构标记） | 功能开发（SDD specify）前读 |
 | ecosystem-index.md | 生态资源索引（带评估结论+口径日期的完整清单，研究报告 §七的入口化；C4 新鲜度监控） | 选型/取用外部资源/工具时读 |
 | archive/specs/ | 已完成功能 spec 归档 | 偶尔回顾历史功能时读 |
 
@@ -186,12 +187,12 @@
 | 6 | 全部 9 个规则的 frontmatter | name+description 元数据 | 官方：agent-requested 规则仅元数据注入 |
 | 7 | 项目记忆 | MEMORY.md 索引+条目标题（~4 万字符预算，正文按需） | 记忆页 |
 | 8 | 全局记忆启用条目 | 正文（~2 万字符预算，优先较新） | 记忆页 |
-| 9 | skills 元数据 | name+description（当前 skills/ 为空，实为零） | Skills 页 |
+| 9 | skills 元数据 | name+description（当前 1 个：session-close） | Skills 页 |
 | 10 | **SessionStart 注入** | [SESSION-CONTEXT] 规范索引（宪法 Must Never 摘录+优先级首行+自检指令+**治理待办行**） | hooks：inject_context.js（每会话一次） |
 | 11 | **UserPromptSubmit 注入** | [CORE-REMINDER] 核心提醒（四原则+红线一行版） | hooks：remind_core.js（**每条消息**，已实测生效） |
 | 12 | **PostToolUse 注入** | [SYNC-DUTY] 同步义务提醒（治理文件被修改时，条件触发） | hooks：post_tool_duty.js（matcher Write\|Edit） |
 
-**另有四层非注入但程序化生效**：permissions deny/ask（工具调用边界硬拦截/强制人审，先于模型判断）；**PreToolUse commit 门禁**（git commit 前跑 doc_consistency，HARD_BLOCK 联动）；**Stop hook 完成契约（文档维度已实装）**——会话收尾自动跑 `checks/doc_consistency.js --hook`；PostToolUse SYNC-DUTY 信号（上表第 12 行）；PreToolUse 危险命令拦截待技术栈扩展。
+**另有四层非注入但程序化生效**：permissions deny/ask（工具调用边界硬拦截/强制人审，先于模型判断）；**PreToolUse commit 门禁**（git commit 前跑 doc_consistency，HARD_BLOCK 联动）；**Stop hook 完成契约（文档维度已实装）**——会话收尾自动跑 `checks/doc_consistency.js --hook`；PostToolUse SYNC-DUTY 信号（上表第 12 行）；PreToolUse 危险命令拦截待 000-scaffolding 扩展。
 
 **条件性自动（满足条件时注入，无需用户操作）：**
 
@@ -231,12 +232,12 @@
 
 ---
 
-## 十、当前空置待实装项（挂技术栈拍板）
+## 十、当前空置待实装项（技术栈已定 ADR 002，挂 000-scaffolding 实建）
 
 | 项 | 位置 | 实装内容 |
 |---|---|---|
 | 端级规则正文 | .codebuddy/rules/frontend-web\|desktop\|mobile.md | 框架/命名/注释/书写约定（工具层优先：formatter/linter 能管的不进规则） |
-| checks 脚本 | checks/run_all.py 等 | lint/typecheck/test 入口 |
-| 硬生效 hooks | .codebuddy/hooks/ + settings.json | PreToolUse 拦截 + Stop 完成契约（实施标准见 ADR 001 增补三） |
+| checks 脚本 | checks/（按真实工程定命名） | lint/typecheck/test 入口（pnpm 工程为 JS/TS，Maven 侧走 mvn 命令） |
+| 硬生效 hooks | .codebuddy/hooks/ + settings.json | PreToolUse 危险命令拦截 + Stop 完成契约扩展至代码维度（文档维度与 commit 门禁已实装；实施标准见 ADR 001 增补三） |
 | 契约细则 | .codebuddy/rules/api-contracts.md + specs/*/contracts/ | 三端数据模型与变更流程 |
-| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | 技术栈定后启动 |
+| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | 待启动（前置：营养数据源技术决策） |

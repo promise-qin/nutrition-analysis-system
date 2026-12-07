@@ -58,7 +58,7 @@ function renderGovBlock(f) {
     `- 治理资产：规则 ${f.always + f.requested} 个（${f.always} always + ${f.requested} agent-requested）；hook 事件 ${f.hookEvents.length} 个；checks 脚本 ${f.checksScripts.length} 个；memory 文件 ${f.memoryFiles.length} 个`,
     `- 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse commit / Stop 收尾，HARD_BLOCK=${f.hardBlock ? 'true 阻断' : 'false 观察期不阻断'}）`,
     `- 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C5）`,
-    `- 待定：技术栈（ADR 002）与首个功能 spec（000-scaffolding）`,
+    `- 待定：首个功能 spec（000-scaffolding）与营养数据源技术决策（切片 0 前置）；技术栈已定（ADR 002）`,
   ].join('\n');
 }
 

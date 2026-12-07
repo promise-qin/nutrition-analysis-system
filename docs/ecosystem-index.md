@@ -10,7 +10,7 @@
 | 资源 | 地址 | 口径 | 评估结论 | 何时可取用 |
 |---|---|---|---|---|
 | AGENTS.md | https://agents.md/ | 60k+ 项目（2026-08 官网口径） | 纯 Markdown 无 schema、AAIF 托管的事实标准；Claude Code 2.1.277 起兼容 | 跨工具协作时建薄指针切换（ADR 001 已留路径，成本≈1 文件） |
-| Agent Skills（SKILL.md 规范） | https://agentskills.io/ | 27+ 工具支持（2026-11） | AAIF 三大创始项目之一；三层渐进披露（元数据~100 token→正文→references） | 技术栈拍板后实装 .codebuddy/skills/ 时直接按此规范建，不自造格式 |
+| Agent Skills（SKILL.md 规范） | https://agentskills.io/ | 27+ 工具支持（2026-11） | AAIF 三大创始项目之一；三层渐进披露（元数据~100 token→正文→references） | 增建 .codebuddy/skills/ 流程型 skill 时直接按此规范建（session-close 已按此落地），不自造格式 |
 | anthropics/skills（参考实现） | https://github.com/anthropics/skills | 202.5k★（2026-11-30，另有 113.8k 缓存口径） | 官方 19 技能；docx/pdf/pptx/xlsx 是生产级实现（2026-11-06 Apache-2.0 全开源）；无 release/tag，取用需自 pin commit | 需要文档处理/参考技能写法时 |
 | MCP | https://modelcontextprotocol.io/ | AAIF 托管 | 标准成熟但生态风险高（52% server 废弃、CVE 累积 382 条） | 引入任何 MCP server 前先过 safety 红线（新依赖人审） |
 

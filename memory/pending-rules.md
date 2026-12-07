@@ -8,9 +8,8 @@
 ## 任务待办区
 
 <!-- 格式：- YYYY-MM-DD 事项 —— 责任方/触发条件 + 完成标准（完成后勾选并移归档区） -->
-- [ ] 2026-12-04 下一里程碑：营养数据来源与授权共创（切片 0 前置）→ ADR 002 技术栈 → 000-scaffolding spec —— 责任方：用户+agent；完成标准：PRD 1.0 已定稿（本条更新），001 spec 过评审门前需先完成授权共创与 ADR 002
-- [ ] 2026-12-04 Edit(.codebuddy/**) deny 规则未拦截实测：两次独立实测（settings.json matcher 临时实验 + safety.md 临时标记）Edit 工具均未被 deny 拦截，宪法级自保护"执行底必须是 agent 改不到的地方"缺口确认；责任方：用户（新会话向平台反馈）；完成标准：确认平台是否支持 Edit 类 deny，结论回填 ADR 001 增补三"待实测"节
-- [ ] 2026-12-04 ADR 002 技术栈拍板（需求因果链已成型）—— 责任方：用户+agent；触发条件：切片 0 启动前；完成标准：ADR 002 落盘（一致性口径像素级 or 功能级、桌面本地库形态、同步冲突分片规则、自研 vs 选型），constitution Tech Stack 同步且 LAST_AMENDED_DATE 更新
+- [ ] 2026-12-04 下一里程碑：营养数据源技术决策（切片 0 前置）→ 000-scaffolding spec —— 责任方：用户+agent；完成标准：数据源技术决策回填规划文档 §7，000-scaffolding spec 过评审门（ADR 002 已定案、PRD 1.0 已定稿）
+- [ ] 2026-12-07 Edit(.codebuddy/**) 自保护改走 PreToolUse hook —— 背景：settings.json permissions.deny 两次独立实测未拦截 Edit 工具（settings.json matcher 临时实验 + safety.md 临时标记）；官方文档核实（2026-12-07）：IDE 5.0 权限控制在"安全中心"（按路径设 modify deny，下一轮生效），settings.json permissions 为 CLI 式语法——"配置放错执行层"为待验证根因假设；hooks 明确支持 PreToolUse matcher "Write|Edit" + tool_input.file_path + permissionDecision deny（官方有此代码模式）—— 责任方：agent；触发条件：本条批准后（可与"端级规则正文填充+hooks 实装"合并做，或先行）；完成标准：hook 落地并红绿验证（改 .codebuddy/** 被 deny、改业务文件放行），新会话验证触发，结论回填 ADR 001 增补三"现状"行；settings.json 无效 deny 规则届时一并处置
 - [ ] 2026-12-04 小程序扫码看报告功能点级方案 —— 责任方：用户+agent（含法务确认）；触发条件：切片 3 设计时；完成标准：鉴权方案（手机号归属校验+短时 token，可选人脸核身）、医疗类目资质路径（机构主体或合作医院持证）、独立同意文案、访问审计设计定稿，回填 docs/prd.md §7-2
 - [ ] 2026-12-04 营养数据源技术决策 —— 责任方：用户+agent；触发条件：切片 0 数据模型 schema 定稿前（不可拖到配餐/食谱模块——建模直接依赖数据源字段结构）；完成标准：确定开发期占位数据（USDA CC0 或自录，公众平台数据"不得商用"不进开发环境）+ 目标数据源（第 6 版/2002 版/NutriData）字段结构与成分表 6 位编码/可食部/营养素项集的映射关系，结论回填 docs/research/nutrition-system-planning.md §7
 - [ ] 2026-12-04 小程序双端扩展架构讨论 —— 责任方：用户+agent；触发条件：支付宝端需求量大或小程序功能丰富时（用户 2026-12-04 明示）；完成标准：详细讨论小程序架构选择（维持原生双写 vs 迁 Taro 一套多端）+支付宝合规路径（医疗服务平台邀约制/增值电信许可证）+迁 Taro 的重构成本评估，结论更新 ADR 002 决策 7 与 PRD FR-08-05
@@ -33,6 +32,7 @@
 
 <!-- 格式：- YYYY-MM-DD 要求 → 落位 —— commit 短哈希 -->
 - [x] 2026-12-03 HARD_BLOCK 翻转：Stop/commit 门禁进阻断档（含 commit_gate 开关读取源回归修复）—— 观察期零误报收束，置 true 并 commit —— 本 commit
+- [x] 2026-12-04 ADR 002 技术栈拍板 → docs/decisions/002-tech-stack.md 落盘（芋道 Java+MySQL / React+antd 6 / Electron / 原生小程序 / OpenAPI 契约同步 / 双工程结构；同步引擎自研简化版细节留 000-scaffolding spec）+ constitution v1.1.0 Tech Stack 填充、LAST_AMENDED_DATE 更新 —— 本 commit（12-04 成果批）
 - 2026-12-03 不确定时先检索后提问（含先问后动、成熟优先语义）→ coding-discipline 补充准则第 8 条 —— 3bd0b30
 - 2026-12-04 npx 终端网络验证完成：agent 沙箱内 node checks/run_all.js 实跑——引擎 1 agentsmd-lint v0.1.2 正常输出（评分 75/B，无降级警告，网络可用）→ 结论已回填 ADR 001 增补七"已知局限" —— 本地实测（未 commit）
 - 2026-12-04 新会话验证三件事完成：①SYNC-DUTY 注入多次实证 ②commit 门禁磁盘探针终判（PreToolUse 已接线，stderr 不可见属官方语义）③SessionStart 治理待办行实测输出正确 → 结论回填 docs/context-injection.md §八.1 —— 本地实测（未 commit）

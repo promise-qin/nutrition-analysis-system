@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-07 过时文档同步（ADR 002 定案后残留的"待技术栈"表述清零）
+- 事实镜像：render_facts 模板"待定：技术栈（ADR 002）"→ 实态（技术栈已定；待定=000-scaffolding + 数据源技术决策），README GOV-FACTS 再生成
+- 15 处"待技术栈拍板/待 ADR 002"→ 指向 ADR 002 或"待 000-scaffolding 实建"：CODEBUDDY §1/§5、checks/README、run_all 豁免文案、context-injection（8 处+§十表）、specs/README、_templates/plan+contract、.env.example、decisions/README、ecosystem-index、settings.json _comment
+- 端级规则骨架候选清单删除：desktop.md"WPF/WinUI/.NET MAUI"等候选 → 状态行指向 ADR 002（Electron / React+antd 6 / 原生微信），正文仍待 000-scaffolding（不预写幽灵命令）
+- context-injection 同源漂移修正：constitution 版本/行数（1.1.0）、skills 实态（session-close 已有）、.gitignore 描述补 HANDOFF.md、§十 checks/hooks 行实态
+- pending-rules：ADR 002 待办勾选归档；里程碑行改写（数据源技术决策 → 000-scaffolding）
+- Edit(.codebuddy/**) deny 待办改口径：官方文档核实 IDE 5.0 权限走安全中心、hooks 支持 PreToolUse Write|Edit deny → "向平台反馈"改为"自保护改走 PreToolUse hook + 红绿验证"；ADR 001 增补三追加"现状"行、增补七已知局限修正、pitfalls 指向同步
+
 ### Added — ADR 002 技术栈定案（2026-12-04）
 - docs/decisions/002-tech-stack.md：十二轮调研+两次反转全量决策链；芋道 Java+MySQL 后端、React+antd 6 前端、Electron、原生小程序（含双端可移植约束：平台 API adapter 层+双端共用账号/报告后端，支付宝扩展后置专项待办）、OpenAPI 契约同步、双工程结构；风险全量入档（软隔离五条缓解/类型同步三坑/适配层五类/回退路径存档）
 - constitution v1.1.0（Tech Stack 节填充）；CODEBUDDY §3/规划文档/PRD 待决项同步标已决；glossary 四词条（芋道若依关系/AntD 双版本/OpenAPI 契约同步等）；pending-rules 两新待办（体成分接口确认/端级规则填充）
