@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * PreToolUse hook：git commit 门禁（matcher: Bash）——文档漂移未清不许提交（第③级）。
+ * PreToolUse hook：git 操作门禁（matcher: Bash）——commit/push/merge 三路（ADR 001 增补六 + ADR 003）。
  * 语义（官方契约）：
- *   - 非 commit 命令 → exit 0（每个 Bash 调用都跑，先廉价退出）
+ *   - 非 git commit/push/merge 命令 → exit 0（每个 Bash 调用都跑，先廉价退出）
  *   - commit + 检查通过 → exit 0 静默放行
  *   - commit + 有 error + HARD_BLOCK=false（观察期）→ exit 2：stderr 传给 agent（agent 自观察——见漂移详情修复后重试，误报即观察信号）
  *   - commit + 有 error + HARD_BLOCK=true → JSON permissionDecision:"deny"（deny 消息含下一步动作）
+ *   - push 到 main / main 上 merge / main 上 wip commit → GIT_ENFORCE 控制 warn 或 deny；force push main 恒 deny
+ *   - push 特性分支 → 跑 doc_consistency（commit 与 push 之间工作区可能有新变化）
  * HARD_BLOCK 开关从 checks/doc_consistency.js 头部读取（单一事实源，与 Stop hook 同步升级）。
  * 词法级剥引号防误杀：-m "fix git commit bug" 不算 commit 命令。
  */
@@ -87,13 +89,113 @@ function runConsistencyCheck() {
   }
 }
 
+// ---------- git 操作门禁（ADR 003）：push / merge / wip 规则 ----------
+const GIT_ENFORCE = false; // false=观察期（stderr 警告不拦）；true=deny JSON 阻断。force push main 例外：恒 deny
+const PROTECTED = 'main';
+
+function currentBranch() {
+  if (process.env.COMMIT_GATE_BRANCH_OVERRIDE) return process.env.COMMIT_GATE_BRANCH_OVERRIDE; // 红绿探针用
+  try {
+    const h = fs.readFileSync(path.join(PROJECT_DIR, '.git', 'HEAD'), 'utf8').trim();
+    return h.startsWith('ref: refs/heads/') ? h.slice('ref: refs/heads/'.length) : '(detached)';
+  } catch (_) { return ''; }
+}
+
+function isGitPush(cmd) { return /\bgit\b[^;&|]*\bpush\b/.test(stripQuoted(cmd)); }
+function isGitMerge(cmd) { return /\bgit\b[^;&|]*\bmerge\b/.test(stripQuoted(cmd)); }
+
+// 解析 push 的目标分支：refspec 末段（origin main / origin HEAD:main / origin :main），无 refspec 则取当前分支
+function pushTarget(cmd) {
+  const bare = stripQuoted(cmd);
+  const toks = bare.split(/\s+/).filter(Boolean);
+  const isDelete = /(^|\s)(-d|--delete)(\s|$)/.test(bare);
+  // 取最后一个非 flag token 作为 refspec（若含 / 或 : 则是 refspec）
+  let ref = '';
+  for (let i = toks.length - 1; i > 0; i--) {
+    const t = toks[i];
+    if (t.startsWith('-')) break;
+    if (t.includes('/') || t.includes(':')) { ref = t; break; }
+  }
+  let target;
+  if (ref) {
+    const dst = ref.includes(':') ? ref.split(':')[1] : ref.split('/').slice(1).join('/');
+    target = dst.replace(/^refs\/heads\//, '') || currentBranch();
+  } else {
+    target = currentBranch();
+  }
+  return { target, isDelete };
+}
+
+function denyGit(reason) {
+  process.stdout.write(JSON.stringify({
+    hookSpecificOutput: {
+      hookEventName: 'PreToolUse',
+      permissionDecision: 'deny',
+      permissionDecisionReason: reason,
+    },
+  }));
+  process.exit(0);
+}
+function warnGit(rule, hint) {
+  process.stderr.write(`[commit_gate] 观察期（ADR 003，暂不拦，翻 deny 前请修正）：${rule}\n  → ${hint}\n`);
+}
+function enforceOrWarn(isHardDeny, rule, hint) {
+  if (isHardDeny || GIT_ENFORCE) denyGit(`${rule}\n  → ${hint}`);
+  else warnGit(rule, hint);
+}
+
+const HINT_MAIN = `main 只接受 PR squash 合入（ADR 003）：git switch -c agent/<slug> → commit → git push -u origin agent/<slug> → gh pr create --base main`;
+
 try {
   let raw = '';
   try { raw = fs.readFileSync(0, 'utf8'); } catch (_) { /* 无 stdin：放行 */ }
   let command = '';
   try { command = JSON.parse(raw).tool_input.command || ''; } catch (_) { /* 放行 */ }
 
-  if (!command || !isGitCommit(command)) process.exit(0); // 廉价退出
+  const isCommit = isGitCommit(command);
+  const isPush = !isCommit && isGitPush(command);
+  const isMerge = !isCommit && !isPush && isGitMerge(command);
+  if (!isCommit && !isPush && !isMerge) process.exit(0); // 廉价退出
+
+  const branch = currentBranch();
+
+  // ---- push 规则 ----
+  if (isPush) {
+    const { target, isDelete } = pushTarget(command);
+    const isForce = /(^|\s)(-f|--force|--force-with-lease)(\s|=|$)/.test(stripQuoted(command));
+    if (target === PROTECTED && !isDelete) {
+      if (isForce) denyGit(`拒绝：force push 到 ${PROTECTED}（ADR 003，无合法场景）。\n  → 本地重做后 push 到特性分支走 PR`);
+      enforceOrWarn(false, `直接 push 到 ${PROTECTED}`, HINT_MAIN);
+    } else if (!isDelete) {
+      // 特性分支 push：跑文档门禁（与 commit 同检查——commit 与 push 之间工作区可能有新变化）
+      process.stderr.write(`[commit_gate] git push → ${target || '(当前分支)'}，running doc_consistency...\n`);
+      const r = runConsistencyCheck();
+      if (!r.ok) {
+        if (readHardBlock()) denyGit(`push 被拒：治理文档存在漂移（doc_consistency 未通过）。\n下一步：node checks/doc_consistency.js 查看详情，修复后再 push。\n详情：\n${r.detail}`);
+        process.stderr.write(`[commit_gate] 观察期：文档漂移未清，本次 push 放行但请修复：\n${r.detail}\n`);
+      } else {
+        process.stderr.write('[commit_gate] checks passed, allowing push\n');
+      }
+    }
+    process.exit(0);
+  }
+
+  // ---- merge 规则：main 上非 ff merge → 用 PR squash ----
+  if (isMerge) {
+    const isFfOnly = /(^|\s)--ff-only(\s|$)/.test(stripQuoted(command));
+    if (branch === PROTECTED && !isFfOnly) {
+      enforceOrWarn(false, `在 ${PROTECTED} 上 merge 会产生 merge commit`, `用 PR squash 合入：gh pr merge --squash --delete-branch；或仅同步用 git pull --ff-only`);
+    }
+    process.exit(0);
+  }
+
+  // ---- commit 规则（现有 + wip 在 main）----
+  if (branch === PROTECTED) {
+    const subj = extractSubject(command);
+    if (subj !== null && /^wip(\(|:)/i.test(subj)) {
+      enforceOrWarn(false, `在 ${PROTECTED} 上提交 wip: 存档点`, `wip 只在特性分支：先 git switch -c agent/<slug>`);
+    }
+  }
 
   // commit-msg 校验：观察期 warn / 阻断档 deny（消息格式问题独立于文档漂移，先判先报）
   const msg = checkCommitMsg(command);
