@@ -8,6 +8,7 @@
 ## 任务待办区
 
 <!-- 格式：- YYYY-MM-DD 事项 —— 责任方/触发条件 + 完成标准（完成后勾选并移归档区） -->
+- [ ] 2026-12-07 `GIT_ENFORCE` 翻 deny（`.codebuddy/hooks/commit_gate.js`） —— 背景：push main / main 上 merge / main 上 wip 三条规则自 `22e037d` 引入后处于观察期，仅经历 PR #1（push 特性分支放行）与 PR #2 两次流程；`MSG_ENFORCE` 已于 `f8f3cdc` 翻 deny —— 责任方：agent；触发条件：观察期累计零误报且再完成 2 个 PR 周期（PR #2、#3）；完成标准：红绿验证三条 deny 分支可达 + 合规 push 放行，改 `GIT_ENFORCE=true`，CHANGELOG/decisions 记录；若期间出现任何误报→不翻、pitfalls 登记
 - [ ] 2026-12-04 下一里程碑：营养数据源技术决策（切片 0 前置）→ 000-scaffolding spec —— 责任方：用户+agent；完成标准：数据源技术决策回填规划文档 §7，000-scaffolding spec 过评审门（ADR 002 已定案、PRD 1.0 已定稿）
 - [ ] 2026-12-07 Edit(.codebuddy/**) 自保护改走 PreToolUse hook —— 背景：settings.json permissions.deny 两次独立实测未拦截 Edit 工具（settings.json matcher 临时实验 + safety.md 临时标记）；官方文档核实（2026-12-07）：IDE 5.0 权限控制在"安全中心"（按路径设 modify deny，下一轮生效），settings.json permissions 为 CLI 式语法——"配置放错执行层"为待验证根因假设；hooks 明确支持 PreToolUse matcher "Write|Edit" + tool_input.file_path + permissionDecision deny（官方有此代码模式）—— 责任方：agent；触发条件：本条批准后（可与"端级规则正文填充+hooks 实装"合并做，或先行）；完成标准：hook 落地并红绿验证（改 .codebuddy/** 被 deny、改业务文件放行），新会话验证触发，结论回填 ADR 001 增补三"现状"行；settings.json 无效 deny 规则届时一并处置
 - [ ] 2026-12-04 小程序扫码看报告功能点级方案 —— 责任方：用户+agent（含法务确认）；触发条件：切片 3 设计时；完成标准：鉴权方案（手机号归属校验+短时 token，可选人脸核身）、医疗类目资质路径（机构主体或合作医院持证）、独立同意文案、访问审计设计定稿，回填 docs/prd.md §7-2
@@ -20,6 +21,7 @@
 ## 暂存区
 
 <!-- 格式：- YYYY-MM-DD 要求描述 —— 建议落位：xxx -->
+- 2026-12-07 破坏性 git 操作前三步纪律（`git status --short` 列全集 → 全部复制到 temp/ → `cmp` 逐文件校验 → 再操作；拆分提交优先"从 HEAD 构造中间态+备份最终版"而非 stash）—— 建议落位：coding-discipline 已知陷阱一行（违反后果=数据丢失属质量/红线级；可判定=操作前三步二元可判；范围=全局）；来源 pitfalls 2026-12-07 两次数据险情；定稿时核对 CODEBUDDY §5 禁止项与 ADR 003 是否需引用
 - 2026-12-03 doc-map 代码级触发映射（源码 glob→治理文档映射，PR 改码未触文档时提醒）—— 建议落位：checks/ 脚本+配置；触发条件：ADR 002 技术栈落地（有源码 glob 可映射）
 - 2026-12-03 agentsmd/ctxtruth 深度引入重评估（manifest/命令校验强项）—— 建议落位：run_all 引擎 1 升级；触发条件：package.json/pyproject 落地（走依赖人审，npx 升级为锁定 devDependency）
 
