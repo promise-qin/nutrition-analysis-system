@@ -18,6 +18,14 @@
 - 事实源：settings.json/rules frontmatter/checks 清单/HARD_BLOCK/memory 清单——结构化可读，非散文。
 - C5 货币性检查：干跑比对现文件，事实变了忘更新即 error（被 commit 门禁拦）。
 
+## 网络预热：github_warmup.sh（不是检查脚本，是 agent 工具）
+
+- `bash checks/github_warmup.sh`：等待 `github.com` 的 git 传输链路"热"了再退出 0——沙箱出网经 LiteSandbox 代理 → 系统代理 → GitHub，`github.com` 有冷启动（空闲后首连 TLS 不开始即超时，预热后正常），`api.github.com` 无此问题。详见 memory/pitfalls.md。
+- 信号：对 `info/refs?service=git-upload-pack` 发无凭据请求，**返回 401 即链路通**（不是错误）。上限 8 次、间隔 4 秒；超时 exit 1 并给出下一步。
+- **只预热，不执行任何 git 网络操作**：commit_gate 只看外层命令文本，脚本内调 git 等于绕过"禁止 push main"门禁。用法固定为 `bash checks/github_warmup.sh && git push`（coding-discipline 第 10 条）。
+- 零依赖：`bash` / `curl` / `git remote get-url`（仅取 URL）。不改代理配置、不碰凭据、不写死端口。
+- 退出码：0 = 链路已热；1 = 超时未热 / 非 git 仓库 / 无 origin（2 保留给 hook 阻断，本脚本不用）。
+
 ## 已实装：doc_consistency.js（治理层漂移守卫）
 
 运行：`node checks/doc_consistency.js`（日常）/ `--hook`（Stop hook 模式，HARD_BLOCK 开关在脚本头）。

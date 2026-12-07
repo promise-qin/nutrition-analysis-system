@@ -67,11 +67,18 @@
 - 根因：**探针数据来自我对"悬空词"的想象（"待拍板"），不是来自仓库里真实存在的文本**。testing.md 警告的"确认实现式弱测试"——测试恰好命中实现者脑中的形态，掩盖盲区。探针全绿给了虚假信心。
 - 规避法：**悬空词/模式类检查的探针，用例必须从仓库 `grep` 真实样本抽取，不能手写想象样本**；修正后规则为"标记行含'待'字"（宽匹配，decided 事实的合规引用"见 ADR-002 [fact:x]"不含"待"，不误报）。另：模拟"决策落地"的端到端验证（登记表 open→decided 看引用者是否变红）比单元探针更接近真实，两者都要跑。
 
-## 2026-12-07 沙箱代理对 GitHub 的 git 传输不稳定，gh api 稳定
+## 2026-12-07 github.com git 传输链路冷启动（gh api 稳定）
 
-- 现象：PR #1 合并后本地 `git pull --ff-only` 连续失败——`CONNECT tunnel failed, response 502` 与 `schannel: server closed abruptly (missing close_notify)` 交替出现，第三次重试才成功；同一时段 `gh api` 调用（PR 创建/view/查设置）连续成功零失败。本会话更早的 `git fetch` 也遇到过同样的 schannel 错误。
-- 根因：沙箱出网走环境变量代理 `HTTPS_PROXY=http://127.0.0.1:<端口>`（直连 GitHub 不通；**端口每会话不同**——12-07 两会话实测分别为 57570 / 65299，不要写死）；git 传输端点（github.com 的 git 收发路径）经该代理转发时上游不稳定，而 `api.github.com` 路径稳定。本机网络环境事实，非配置错误。
-- 规避法：①git 网络命令（fetch/pull/push）遇到 502/schannel 错误先重试 2-3 次，间隔 5-8 秒，不要去改代理配置或凭据；②重试仍不通时**不要死循环**——用 `curl --max-time 15 https://github.com` 探测可达性（12-07 实测：连续 6 次 push 失败后，约 30-60 秒内出现一次 200 窗口），窗口一开立即 push，一次即成；③需要确认远程状态时优先用 `gh api` / `gh pr view`（稳定通道），不要依赖 `git ls-remote`；④`gh` 装在 `C:\Program Files\GitHub CLI\gh.exe`，沙箱 PATH 不刷新——用全路径调用。**不要走 Git Data API 绕过**：blob/tree 可逐字节匹配，但 API 把 author 时区一律存为 UTC，commit SHA 必变，需本地 `reset` 对齐（触碰 CODEBUDDY §5 禁止项）。
+- 现象：PR #1 / PR #2 收尾时 `git pull` / `git push` 间歇失败——`CONNECT tunnel failed, response 502` / `schannel: server closed abruptly` / `Empty reply from server` 交替；本会话 push 连续 6 次、pull 连续 3 次（含一次 300 秒超时）失败后才通。同一时段 `gh api`（走 `api.github.com`）零失败。用户本机 PowerShell 手动 push 也经常失败（设备码登录两次超时第三次通）。
+- 根因（VPN 关闭后对照实测，非推断）：沙箱出网经 CodeBuddy LiteSandbox 本地代理（`HTTPS_PROXY=http://127.0.0.1:<端口>`，**端口每会话不同**——57570 / 65299）→ 用户系统代理 → GitHub。`api.github.com` / `codeload.github.com` 经此链路稳定（6/6 通）；`github.com`（git 传输端点）有**冷启动**：空闲后首个连接 `tls=0.000s` 直接 10 秒超时（TLS 握手都不开始），预热后连续请求正常（401，0.7–1.8 秒）。6 次探测前 2 次超时、后 4 次连续正常——不是随机抖动。`--resolve` 换 IP：`140.82.112.3` 超时、`20.x` 两段通 → 特定上游链路，非域名封锁。**早期记录"上游不稳定，重试 2-3 次"是含 VPN 开启期的混合样本得出的错误结论**——重试落在冷启动窗口内就会连败。
+- 规避法：①**先预热再执行**：`bash checks/github_warmup.sh` 探到 401（无凭据的 401 = 链路通，非错误）后**立即**执行 git 命令（coding-discipline 第 10 条）；实测预热后紧接 `git ls-remote` 一次成功。②预热脚本**只预热不内调 git**——commit_gate 只看外层命令文本，脚本内调 git 等于开绕过门禁通道。③确认远程状态优先 `gh api` / `gh pr view`（稳定通道）。④`gh` 装在 `C:\Program Files\GitHub CLI\gh.exe`，沙箱 PATH 不刷新——用全路径调用。
+- **走不通的路（实测排除）**：Git Data API 绕过 git 传输（blob/tree SHA 可逐字节匹配，但 API 把 author 时区一律存 UTC，commit SHA 必变，对齐需 `reset`，触碰 CODEBUDDY §5 禁止项）；绕沙箱代理直连（`--noproxy '*'` 预热后与走代理速度一致——同一条系统代理上游，冷启动在那一层）；写死代理端口（每会话变）；SSH 传输（沙箱内 `ssh.github.com:443` / 22 均不通）。
+
+## 2026-12-07 链式与 -c 包装绕过 commit_gate（门禁只看命令文本的固有局限）
+
+- 现象：设计预热方案时实测，`echo ok && git push`、`git push || echo retry`、`bash -c "git push"` 在 **main 上均 ALLOW**——而 ADR 003 禁止直接 push main。本 PR 的标准用法 `warmup.sh && git push` 正好踩中。更早的 `-c` 缺口独立存在，与预热无关。
+- 根因（两个同根）：①`isGitPush` 正则 `\bgit\b[^;&|]*\bpush\b`——字符类排除了 `&` 和 `|`，`&&` / `||` 把 git 与 push 切断（`;` 不受影响，故此前未暴露）；②`stripQuoted` 剥掉引号内容（本意防 `-m "fix git commit bug"` 误杀），副作用是 `-c "git push"` 的命令消失。修法若只补正则，`-m` 误杀会回归。
+- 规避法：①**按 shell 语义分片而非正则硬拼**——引号感知的 `splitSegments`（引号外 `&& || ; | &` 切，引号内不切）+ `sh -c` 引号内容一层展开 `expandForCheck`，三路判定遍历全部片段；②**检测用分片，解析也必须用分片**——首版只改了检测，`pushTarget(整条命令)` 把 `warmup.sh` 当成 refspec、`isForce(stripQuoted(整条))` 把 `-c` 内的 `-f` 剥没了，红绿立刻暴露（23/25）；③红绿期望**按当前档位写**——push main 是 `GIT_ENFORCE=false` 观察期（warn），写成期望 deny 会把"检测对了"误判为 FAIL；④**任意 `.sh` 文件包装无法静态看穿**，如实记为已知局限，靠 coding-discipline 第 10 条规则层禁止，不假装堵住。
 
 ## 2026-12-07 意图写、实发读的死循环（同会话两次发作）
 
