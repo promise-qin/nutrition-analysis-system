@@ -44,10 +44,11 @@ function isGitCommit(cmd) {
   return /\bgit\b[^;&|]*\bcommit\b/.test(bare) && !/\bgit\b[^;&|]*\b(log|show|reflog)\b/.test(bare);
 }
 
-// ---------- commit-msg 校验（CODEBUDDY §5 规范；观察期 warn，零误报后翻 deny） ----------
+// ---------- commit-msg 校验（CODEBUDDY §5 规范；MSG_ENFORCE 控制 warn / deny） ----------
 // 只校验 -m "<首行>" 形式；-F / heredoc 消息对本 hook 不可见 → 跳过（文档门禁照跑）。
-const MSG_ENFORCE = false; // false=观察期（stderr 警告不拦）；true=deny JSON 阻断
-const COMMIT_RE = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\((gov|docs|checks|hooks|adr|specs|memory|prd|web|desktop|mobile|api|scaffolding)\))?(!)?: \S.{0,49}$/;
+const MSG_ENFORCE = true; // 2026-12-07 翻 deny：观察期 8 commit 零不合规；误报回退=改回 false + pitfalls 登记 + 告知用户
+// 描述 ≤50 字符（\S + ≤49），句末不得为标点（规范"句末无句号"）；squash 追加的 " (#N)" 以 ) 结尾，放行
+const COMMIT_RE = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\((gov|docs|checks|hooks|adr|specs|memory|prd|web|desktop|mobile|api|scaffolding)\))?(!)?: \S.{0,48}[^\s.。,，;；:：!！?？]$/;
 
 function extractSubject(cmd) {
   // 取第一个 -m 的引号内容的首行（支持 "..." 与 '...'）；无 -m 返回 null

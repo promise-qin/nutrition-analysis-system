@@ -86,7 +86,8 @@
        流程：git switch -c agent/<slug> → 小 commit + push 分支 → 自审（git diff --stat origin/main...HEAD、
        先读删除行、grep 自造 skip/disable/TODO、单看规则文件改动、跑 run_all）→ gh pr create --base main
        --title "<type>(<scope>): <描述>"（= squash 后的 commit subject）→ 网页看一眼 → gh pr merge --squash
-       --delete-branch → git switch main && git pull --ff-only；PR 正文按 .github/PULL_REQUEST_TEMPLATE.md -->
+       --delete-branch → git switch main && git pull --ff-only → 本地分支 git branch -D（squash 后祖先关系断，-d 会拒；
+       先比对 git rev-parse <branch>^{tree} 与 main^{tree} 一致再删）；PR 正文按 .github/PULL_REQUEST_TEMPLATE.md -->
 <!-- 行为机制：PostToolUse 改治理文件自动注入 [SYNC-DUTY]；PreToolUse 拦 git commit/push/merge 跑文档一致性检查（HARD_BLOCK=true：漂移未清 deny 阻断，2026-12-04 翻转）——义务三级落位法见 ADR 001 增补六；git 操作门禁见 ADR 003 -->
 
 ## 6. 边界与安全
