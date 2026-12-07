@@ -36,7 +36,12 @@ const REPO_API = 'repos/promise-qin/nutrition-analysis-system';
 const PROTECTED = 'main';
 
 // ---------- 工具 ----------
-const git = (args) => execFileSync('git', args, { cwd: PROJECT_DIR, encoding: 'utf8' }).trim();
+// git：默认 trim（便于 rev-parse 等取值）；cat-file 用 raw——commit 对象的 message 以 \n 结尾，
+// trim 会吃掉尾换行导致 API 重建的 commit 与本地字节不一致（2026-12-07 E2E 实测）
+const git = (args, raw = false) => {
+  const out = execFileSync('git', args, { cwd: PROJECT_DIR, encoding: 'utf8' });
+  return raw ? out : out.trim();
+};
 const fail = (msg) => { process.stderr.write(`[api_push] ${msg}\n`); process.exit(1); };
 const log = (msg) => process.stderr.write(`[api_push] ${msg}\n`);
 
@@ -92,9 +97,13 @@ if (gate.status !== 0) {
 const remoteRef = `refs/remotes/origin/${branch}`;
 let remoteSha = null;
 try { remoteSha = git(['rev-parse', '--verify', '-q', remoteRef]); } catch (_) { /* 尚无追踪引用 */ }
-const ahead = git(['rev-list', '--reverse', remoteSha ? `${remoteSha}..HEAD` : 'HEAD']).split('\n').filter(Boolean);
+// 新分支（无追踪引用）时差集基点用 origin/main：本项目特性分支一律自 main 切出（ADR 003）。
+// 不得用 HEAD 全历史——那会把 37 个已合入 main 的 commit 重新"推"一遍（虽 SHA 校验会过，但语义错误）。
+const base = remoteSha || git(['rev-parse', '--verify', '-q', 'origin/main']);
+if (!base) fail('无法确定差集基点：既无 origin/<branch> 追踪引用，也无 origin/main——先 git fetch 或直接推送一次');
+const ahead = git(['rev-list', '--reverse', `${base}..HEAD`]).split('\n').filter(Boolean);
 if (ahead.length === 0) { log('无领先 commit（本地与 origin/ 一致或已推送）'); process.exit(0); }
-log(`领先 ${ahead.length} 个 commit，走 API 推送...`);
+log(`领先 ${ahead.length} 个 commit（基点 ${base.slice(0, 7)}），走 API 推送...`);
 
 // ---------- 4. 远程 ref（API 读；不存在则创建） ----------
 let remoteHead = null;
@@ -114,19 +123,35 @@ if (remoteHead) {
 }
 
 // ---------- 6. 逐 commit 推送：blob → tree → commit，全 SHA 比对 ----------
-let parentTree = remoteHead
-  ? ghApi('GET', `${REPO_API}/git/commits/${remoteHead}`, { }).tree.sha
-  : null;
+// parentTree 基点：远程 head 的 tree（已有远程分支）或**首个领先 commit 的父**的 tree（新分支——
+// 父 commit（如 stacked 分支情形的 origin/main head）必须已在远程，其 tree 随之存在；否则 fail-closed）。
+let parentTree = null;
 let parentSha = remoteHead;
+if (remoteHead) {
+  parentTree = ghApi('GET', `${REPO_API}/git/commits/${remoteHead}`, {}).tree.sha;
+} else {
+  // 新分支：首个 commit 的父 = 其 sha^（stacked 场景即基分支 head，如 origin/main head——须已在远程）。
+  // parentSha 也要初始化到它——否则 API 建的 commit parents:[]（无父），SHA 必不一致（E2E 实测抓到）。
+  const firstSha = ahead[0];
+  parentSha = git(['rev-parse', `${firstSha}^`]);
+  const r = ghApi('GET', `${REPO_API}/git/commits/${parentSha}`, {});
+  if (!r.tree || r.tree.sha !== git(['rev-parse', `${parentSha}^{tree}`])) {
+    fail(`新分支 ${branch} 的首个 commit 的父 ${parentSha.slice(0, 7)} 不在远程或 tree 不一致——\n  → stacked 分支须其基分支先合并（PR 顺序），或先推父分支`);
+  }
+  parentTree = r.tree.sha;
+  log(`新分支基点：父 ${parentSha.slice(0, 7)} 的 tree（远程已存在，一致）`);
+}
 for (const sha of ahead) {
-  const rawCommit = git(['cat-file', 'commit', sha]);
-  // 精确字段：tree/parent/author/committer 行 + message（去尾换行——API 不存尾换行）
+  const rawCommit = git(['cat-file', 'commit', sha], true);
+  // 精确字段：tree/parent/author/committer 行 + message（**原样含尾换行**——git 标准 commit 的
+  // message 以 \n 结尾，API 按原样存储不增不减；送原样则远程 commit 字节 = 本地 → SHA 一致。
+  // 2026-12-07 E2E 实测修正：首版误将尾换行剥掉，SHA 不一致；送原样后 blob/tree/commit 全链一致）
   const treeSha = /^tree ([0-9a-f]+)/m.exec(rawCommit)[1];
   const authorLine = /^author (.+) ([0-9]+) ([+-]\d{4})$/m.exec(rawCommit);
   const committerLine = /^committer (.+) ([0-9]+) ([+-]\d{4})$/m.exec(rawCommit);
-  const msg = rawCommit.slice(rawCommit.indexOf('\n\n') + 2).replace(/\n$/, '');
+  const msg = rawCommit.slice(rawCommit.indexOf('\n\n') + 2);
 
-  // blob：本 commit 相对父 commit 的改动文件
+  // blob：本 commit 相对父 commit 的改动文件（父 = 链上前一个；首个 = sha^，其 tree 已定基点）
   const changed = git(['diff-tree', '-r', '--no-commit-id', parentSha || `${sha}^`, sha, '--']).split('\n').filter(Boolean);
   const treeItems = [];
   for (const line of changed) {
@@ -134,9 +159,10 @@ for (const sha of ahead) {
     const filePath = line.slice(line.indexOf('\t') + 1);
     const mode = newMode !== '000000' ? newMode : oldMode;
     if (status === 'D' || mode === '000000') { treeItems.push({ path: filePath, mode: '100644', type: 'blob', sha: null, removed: true }); continue; }
-    const content = fs.readFileSync(path.join(PROJECT_DIR, filePath));
-    const blob = ghApi('POST', `${REPO_API}/git/blobs`, { content: content.toString('base64'), encoding: 'base64' });
-    const localOid = git(['hash-object', filePath]);
+    const content = git(['cat-file', 'blob', `${sha}:${filePath}`], true); // 对象库内容（非工作树！）——
+    // 多 commit 场景：历史 commit 的文件 ≠ 工作树当前内容；必须从对象库按 sha:path 取（E2E 实测抓到）
+    const blob = ghApi('POST', `${REPO_API}/git/blobs`, { content: Buffer.from(content, 'utf8').toString('base64'), encoding: 'base64' });
+    const localOid = git(['rev-parse', `${sha}:${filePath}`]);
     if (blob.sha !== localOid) fail(`blob SHA 不一致（${filePath}）：本地 ${localOid} / 远程 ${blob.sha}——中止，远端未动 ref`);
     treeItems.push({ path: filePath, mode, type: 'blob', sha: blob.sha });
   }
