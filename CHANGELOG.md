@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-07 治理收尾：git 门禁翻 deny + wip 词表 + 崩溃安全可观测（PR #6）
+- **`GIT_ENFORCE=true`**：push main / main 上 merge / main 上 wip 三规则翻 deny——观察期自 `22e037d` 经 PR #1-#5 五周期零误报（pending-rules 触发条件达成）；force push main 恒 deny 不变；误报回退=改回 false + pitfalls 登记 + 告知用户
+- **`COMMIT_RE` type 词表补 `wip`**：ADR 003 决策 2 死条文修复——规范允许 `wip(scope):` 存档点、消息门禁自 `f8f3cdc` 起全拒（与"句末无句号"同构失效、方向相反）；wip 特性分支放行、main 上走 wip 规则（翻 deny 后该规则首次可达）
+- **崩溃安全 catch 改可观测**：诊断行含 `e.stack`（原因+定位），exit 0 放行语义不变——PR #5 曾因 isForce 未定义 13 例 push main 静默全 pass；红绿逐例断言正常路径 stderr 无 `[commit_gate] ERROR`，崩溃注入例验证"放行 + 诊断可见"两语义并存
+- **红绿（RED 先行）**：RED 档如实记录旧档行为（push main×11 / merge×2 warn、wip×3 被 msg 门禁拒、wip-main 理由错位，17 例 flip 用例）→ GREEN 49/49：三条 deny 分支可达、链式/`-c`/`+refspec`/heredoc/API 脚本/混合 force 全穿透、合规 push 放行、恒 deny 与消息门禁回归零退化、真实主题 13/13、漂移注入 deny+复原放行
+- **破坏性 git 操作前三步纪律定稿**：coding-discipline 已知陷阱一行（status 全集 → temp/ 备份 → cmp 校验 → 再操作；拆分提交优先"从 HEAD 构造中间态+备份最终版"）——暂存区首条按判据三问落位，来源 pitfalls 2026-12-07 两次数据险情
+- 文档同步：ADR 003 决策 4 档位与验证补记、CODEBUDDY §5 type 词表补 wip
+
 ### Changed — 2026-12-07 预热废弃，API 后备推送实装（PR #5）
 - **用户决策**：预热整体移除——只能等窗口不能创造窗口，长冷窗口（实测 20 分钟+，当日三轮预热全部超时）下失效；推送策略改为 **push 优先、失败自动转 API**
 - 根因再定案（同 IP 换域名直连实验）：非 SNI 封锁，是 `github.com`（57.155.223.x 路由）与 `api.github.com`（20.205.243.168 亚太边缘）的**路由层质量差异**；本机无代理客户端监听，上游在沙箱外不可见

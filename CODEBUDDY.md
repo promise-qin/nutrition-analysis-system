@@ -70,7 +70,7 @@
      例外：checks/ 脚本小写下划线（doc_consistency.js 已定型，含 .py 传统）
      commit 规范（Conventional Commits 折衷版，2026-12-07 定；门禁校验见 .codebuddy/hooks/commit_gate.js）：
        格式 <type>(<scope>): <中文描述>——type 英文供工具链识别，描述中文；描述 ≤50 字符、动宾结构、句末无句号
-       type 词表：feat fix docs style refactor perf test build ci chore revert
+       type 词表：feat fix docs style refactor perf test build ci chore revert wip（存档点，仅特性分支——ADR 003 决策 2；main 上由门禁 deny）
        scope 词表（固定，禁自造）：gov docs checks hooks adr specs memory prd web desktop mobile api scaffolding
        原子性：一个 commit 一个逻辑变更；主题需要"+"连接两个意图即拆；按路径暂存，禁 git add -A
        body 只写"为什么"（改了什么 diff 已有），72 列换行；多行提交用 heredoc（git commit -F -），禁多个 -m

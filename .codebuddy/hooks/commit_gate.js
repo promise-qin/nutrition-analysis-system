@@ -6,7 +6,7 @@
  *   - commit + 检查通过 → exit 0 静默放行
  *   - commit + 有 error + HARD_BLOCK=false（观察期）→ exit 2：stderr 传给 agent（agent 自观察——见漂移详情修复后重试，误报即观察信号）
  *   - commit + 有 error + HARD_BLOCK=true → JSON permissionDecision:"deny"（deny 消息含下一步动作）
- *   - push 到 main / main 上 merge / main 上 wip commit → GIT_ENFORCE 控制 warn 或 deny；force push main 恒 deny
+ *   - push 到 main / main 上 merge / main 上 wip commit → deny（GIT_ENFORCE=true，2026-12-07 翻转：观察期经 PR #1-#5 零误报；false=观察期回退档）；force push main 恒 deny
  *   - push 特性分支 → 跑 doc_consistency（commit 与 push 之间工作区可能有新变化）
  * HARD_BLOCK 开关从 checks/doc_consistency.js 头部读取（单一事实源，与 Stop hook 同步升级）。
  * 词法级剥引号防误杀：-m "fix git commit bug" 不算 commit 命令。
@@ -125,7 +125,9 @@ function isGitCommit(cmd) {
 // 只校验 -m "<首行>" 形式；-F / heredoc 消息对本 hook 不可见 → 跳过（文档门禁照跑）。
 const MSG_ENFORCE = true; // 2026-12-07 翻 deny：观察期 8 commit 零不合规；误报回退=改回 false + pitfalls 登记 + 告知用户
 // 描述 ≤50 字符（\S + ≤49），句末不得为标点（规范"句末无句号"）；squash 追加的 " (#N)" 以 ) 结尾，放行
-const COMMIT_RE = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\((gov|docs|checks|hooks|adr|specs|memory|prd|web|desktop|mobile|api|scaffolding)\))?(!)?: \S.{0,48}[^\s.。,，;；:：!！?？]$/;
+// wip=存档点 type（ADR 003 决策 2，2026-12-07 补入词表）：特性分支放行，main 上走下方 wip 规则——
+// 此前词表无 wip，规范允许、门禁禁止（f8f3cdc 起死条文），"main 上 wip"规则亦被消息门禁前置拦截不可达
+const COMMIT_RE = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|wip)(\((gov|docs|checks|hooks|adr|specs|memory|prd|web|desktop|mobile|api|scaffolding)\))?(!)?: \S.{0,48}[^\s.。,，;；:：!！?？]$/;
 
 function extractSubject(cmd) {
   // 取第一个 -m 的引号内容的首行。展开片段 `git commit -m \"x\"` 里首尾引号各带一个反斜杠（两个字符），
@@ -148,7 +150,7 @@ function emitMsgWarn(subject) {
     '[commit_gate] 观察期：commit 主题不符合 CODEBUDDY §5 规范（暂不拦，翻 deny 前请修正）。\n'
     + `  实际：${subject}\n`
     + '  规范：<type>(<scope>): <中文描述 ≤50 字符，句末无句号>\n'
-    + '  type：feat fix docs style refactor perf test build ci chore revert\n'
+    + '  type：feat fix docs style refactor perf test build ci chore revert wip（存档点，仅特性分支）\n'
     + '  scope：gov docs checks hooks adr specs memory prd web desktop mobile api scaffolding\n'
     + '  示例：docs(gov): 清除残留待技术栈表述\n',
   );
@@ -170,7 +172,7 @@ function runConsistencyCheck() {
 }
 
 // ---------- git 操作门禁（ADR 003）：push / merge / wip 规则 ----------
-const GIT_ENFORCE = false; // false=观察期（stderr 警告不拦）；true=deny JSON 阻断。force push main 例外：恒 deny
+const GIT_ENFORCE = true; // 2026-12-07 翻 deny：观察期自 22e037d 起经 PR #1-#5 零误报（pending-rules 触发条件达成）；误报回退=改回 false + pitfalls 登记 + 告知用户。force push main 例外：恒 deny（不受此开关影响）
 const PROTECTED = 'main';
 
 function currentBranch() {
@@ -380,6 +382,9 @@ try {
   }));
   process.exit(0);
 } catch (e) {
-  process.stderr.write(`[commit_gate] ERROR: ${e.message}\n`);
-  process.exit(0); // 崩溃安全：门禁自身故障不阻塞提交
+  // 崩溃安全（可观测版，2026-12-07）：门禁自身故障不阻塞提交（exit 0），但 stderr 留含原因与定位的诊断——
+  // 红绿探针逐例断言正常路径 stderr 无 [commit_gate] ERROR（PR #5 isForce 未定义 13 例静默全 pass 教训，
+  // pitfalls 2026-12-07 条）；e.stack 含出错位置，排查不靠猜。放行≠检查通过，诊断行明示该语义。
+  process.stderr.write(`[commit_gate] ERROR: 门禁自身故障，本次按崩溃安全放行（exit 0 不阻塞，不等于检查通过）——${e.stack || e.message}\n`);
+  process.exit(0);
 }

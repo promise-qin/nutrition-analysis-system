@@ -100,7 +100,7 @@
 - **实态（2026-12-03，信号层补齐后）**：
   - **双注入 hook（软送达）**：`SessionStart → inject_context.js`（会话级规范索引+**治理待办行**：pending-rules 规范暂存/任务待办计数+HARD_BLOCK 状态，动态读、读失败兜底）；`UserPromptSubmit → remind_core.js`（每条消息注入 [CORE-REMINDER] <300 字符）。边界标签 [SESSION-CONTEXT]/[CORE-REMINDER]；崩溃安全。
   - **信号层（2026-12-03 新增，ADR 001 增补六）**：`PostToolUse → post_tool_duty.js`（matcher Write|Edit）——治理文件被改的瞬间注入 [SYNC-DUTY] 同步义务提醒（指向 doc_consistency 按红项修 + open-facts 登记核对，不枚举同步对象——2026-12-07 去枚举化；未命中静默零噪音）。解决"条件触发型义务无机械对应物"：改治理文件→核对 §4.5 同步四项+记录义务，不再靠模型记得。
-  - **门禁层（HARD_BLOCK=true 阻断档，2026-12-04 翻转）**：`PreToolUse → commit_gate.js`（matcher Bash）——git commit 前跑检查链（run_all --gate：自研层普通模式）；漂移未清时 permissionDecision:"deny" JSON 阻断（含下一步修复指引）。**HARD_BLOCK 开关与 Stop hook 共用（单一事实源在 doc_consistency.js 头部，commit_gate 经 SWITCH_FILE 直读）。**
+  - **门禁层（HARD_BLOCK=true 阻断档，2026-12-04 翻转）**：`PreToolUse → commit_gate.js`（matcher Bash）——git commit 前跑检查链（run_all --gate：自研层普通模式）+ commit-msg 规范校验（`MSG_ENFORCE=true` deny）；漂移未清时 permissionDecision:"deny" JSON 阻断（含下一步修复指引）。**git 操作门禁（ADR 003）**：push main / main 上 merge / main 上 wip → deny（`GIT_ENFORCE=true`，2026-12-07 翻转），force push main 恒 deny。**HARD_BLOCK 开关与 Stop hook 共用（单一事实源在 doc_consistency.js 头部，commit_gate 经 SWITCH_FILE 直读）。**
   - **Stop 完成契约**：`checks/doc_consistency.js --hook`，漂移未清时 exit 2 强制会话继续处理（2026-12-04 起阻断档）。
   - **permissions 段（硬生效）**：deny 7 条/ask 3 条不变。注：`Edit(.codebuddy/**)` deny 两次实测未拦截 Edit 工具（IDE 5.0 权限走安全中心，settings.json permissions 为 CLI 式语法——待验证的根因假设），自保护改走 PreToolUse hook 的待办见 pending-rules。
 - **待 000-scaffolding 实装（D1 升级版，ADR 001 待办）** [fact:scaffolding-000]：PreToolUse 危险命令拦截（位置匹配不整串 grep）+ Stop 完成契约扩展至代码维度（lint/test；文档维度已由 doc_consistency.js 落地，见 §四 checks/）。

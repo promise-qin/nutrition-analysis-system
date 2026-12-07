@@ -8,8 +8,6 @@
 ## 任务待办区
 
 <!-- 格式：- YYYY-MM-DD 事项 —— 责任方/触发条件 + 完成标准（完成后勾选并移归档区） -->
-- [ ] 2026-12-07 `GIT_ENFORCE` 翻 deny（`.codebuddy/hooks/commit_gate.js`） —— 背景：push main / main 上 merge / main 上 wip 三条规则自 `22e037d` 引入后处于观察期，仅经历 PR #1（push 特性分支放行）与 PR #2 两次流程；`MSG_ENFORCE` 已于 `f8f3cdc` 翻 deny —— 责任方：agent；触发条件：观察期累计零误报且再完成 2 个 PR 周期（PR #2、#3）；完成标准：红绿验证三条 deny 分支可达 + 合规 push 放行，改 `GIT_ENFORCE=true`，CHANGELOG/decisions 记录；若期间出现任何误报→不翻、pitfalls 登记。**前置依赖**：下列 `wip` 词表条须先解决，否则"main 上 wip"规则永远到不了（wip 提交先被消息门禁拒）；翻 deny 时红绿用例须逐条对照 ADR 003 决策 4 表格枚举，并含链式/`-c` 包装形态（PR #3 已堵检测，deny 档位下需确认 warn→deny 同样穿透包装）
-- [ ] 2026-12-07 `COMMIT_RE` type 词表补 `wip`（`.codebuddy/hooks/commit_gate.js`） —— 背景：ADR 003 决策 2 允许 `wip(scope): ...` 存档点（仅特性分支），但词表只有 feat…revert，`MSG_ENFORCE=true` 后任何 wip 提交都被消息门禁拒——规范允许、门禁禁止，ADR 003 该规则自 `f8f3cdc` 起成死条文（PR #3 回归探针发现，与"句末句号"条方向相反的同构失效）—— 责任方：agent+用户（确认 wip 格式）；触发条件：下次触碰 commit_gate 或首个需要存档点的长任务；完成标准：词表加 `wip`，红绿验证 `wip(hooks): x` 在特性分支放行、在 main 上走 wip 规则（当前 warn），CHANGELOG/decisions 记录，ADR 003 决策 2 与门禁表对齐
 - [ ] 2026-12-04 下一里程碑：营养数据源技术决策（切片 0 前置）→ 000-scaffolding spec —— 责任方：用户+agent；完成标准：数据源技术决策回填规划文档 §7，000-scaffolding spec 过评审门（ADR 002 已定案、PRD 1.0 已定稿）
 - [ ] 2026-12-07 Edit(.codebuddy/**) 自保护改走 PreToolUse hook —— 背景：settings.json permissions.deny 两次独立实测未拦截 Edit 工具（settings.json matcher 临时实验 + safety.md 临时标记）；官方文档核实（2026-12-07）：IDE 5.0 权限控制在"安全中心"（按路径设 modify deny，下一轮生效），settings.json permissions 为 CLI 式语法——"配置放错执行层"为待验证根因假设；hooks 明确支持 PreToolUse matcher "Write|Edit" + tool_input.file_path + permissionDecision deny（官方有此代码模式）—— 责任方：agent；触发条件：本条批准后（可与"端级规则正文填充+hooks 实装"合并做，或先行）；完成标准：hook 落地并红绿验证（改 .codebuddy/** 被 deny、改业务文件放行），新会话验证触发，结论回填 ADR 001 增补三"现状"行；settings.json 无效 deny 规则届时一并处置
 - [ ] 2026-12-04 小程序扫码看报告功能点级方案 —— 责任方：用户+agent（含法务确认）；触发条件：切片 3 设计时；完成标准：鉴权方案（手机号归属校验+短时 token，可选人脸核身）、医疗类目资质路径（机构主体或合作医院持证）、独立同意文案、访问审计设计定稿，回填 docs/prd.md §7-2
@@ -22,7 +20,6 @@
 ## 暂存区
 
 <!-- 格式：- YYYY-MM-DD 要求描述 —— 建议落位：xxx -->
-- 2026-12-07 破坏性 git 操作前三步纪律（`git status --short` 列全集 → 全部复制到 temp/ → `cmp` 逐文件校验 → 再操作；拆分提交优先"从 HEAD 构造中间态+备份最终版"而非 stash）—— 建议落位：coding-discipline 已知陷阱一行（违反后果=数据丢失属质量/红线级；可判定=操作前三步二元可判；范围=全局）；来源 pitfalls 2026-12-07 两次数据险情；定稿时核对 CODEBUDDY §5 禁止项与 ADR 003 是否需引用
 - 2026-12-03 doc-map 代码级触发映射（源码 glob→治理文档映射，PR 改码未触文档时提醒）—— 建议落位：checks/ 脚本+配置；触发条件：ADR 002 技术栈落地（有源码 glob 可映射）
 - 2026-12-03 agentsmd/ctxtruth 深度引入重评估（manifest/命令校验强项）—— 建议落位：run_all 引擎 1 升级；触发条件：package.json/pyproject 落地（走依赖人审，npx 升级为锁定 devDependency）
 
@@ -34,6 +31,8 @@
 ## 已定稿归档区
 
 <!-- 格式：- YYYY-MM-DD 要求 → 落位 —— commit 短哈希 -->
+- [x] 2026-12-07 GIT_ENFORCE 翻 deny + 崩溃安全 catch 可观测 + COMMIT_RE 补 wip（三项绑定同一 PR）—— 落位 .codebuddy/hooks/commit_gate.js（PR #6）：观察期经 PR #1-#5 零误报翻 deny；红绿 RED 17 例 flip 用例先行记录 → GREEN 49/49 全绿（三条 deny 分支可达、链式/-c/+refspec/heredoc/API 脚本/混合 force 全穿透、合规 push 放行、真实主题 13/13、崩溃注入 exit 0 放行+stderr 诊断含堆栈、漂移注入 deny+复原放行、逐例断言 stderr 无 [commit_gate] ERROR）；catch 诊断含 e.stack 保留放行语义；wip 特性分支放行、main 上 wip 规则首次可达（死条文修复）；ADR 003/CODEBUDDY §5/CHANGELOG/decisions 已同步 —— PR #6
+- [x] 2026-12-07 破坏性 git 操作前三步纪律 → 落位 coding-discipline 已知陷阱一行（判据三问已填：数据丢失属质量/红线级、操作前三步二元可判、全局范围）—— PR #6
 - [x] 2026-12-07 Git Data API 后备推送脚本化 —— 落位 checks/github_api_push.js（PR #5）—— 满足完成标准全部条款：-f 撞 32K 上限改 --input、force=false 确认 ff、与第 10 条关系（API 通道非 git 包装，门禁另识别）、红绿（E2E 双验 + 门禁 38/38）。触发条件达成当日（github.com 连续冷 20 分钟+，预热三轮超时）即实施
 - [x] 2026-12-03 HARD_BLOCK 翻转：Stop/commit 门禁进阻断档（含 commit_gate 开关读取源回归修复）—— 观察期零误报收束，置 true 并 commit —— 本 commit
 - [x] 2026-12-04 ADR 002 技术栈拍板 → docs/decisions/002-tech-stack.md 落盘（芋道 Java+MySQL / React+antd 6 / Electron / 原生小程序 / OpenAPI 契约同步 / 双工程结构；同步引擎自研简化版细节留 000-scaffolding spec）+ constitution v1.1.0 Tech Stack 填充、LAST_AMENDED_DATE 更新 —— 本 commit（12-04 成果批）

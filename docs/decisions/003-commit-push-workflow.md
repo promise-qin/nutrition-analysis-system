@@ -58,14 +58,14 @@ main（只接受 PR squash 合入）
 
 | 命令 | 规则 | 档位 |
 |---|---|---|
-| `git commit` | 消息格式（已有，观察期）+ doc_consistency（已有） | — |
+| `git commit` | 消息格式（`MSG_ENFORCE=true`，deny）+ doc_consistency（已有） | — |
 | `git commit` | subject `wip:` 且当前分支 main | deny |
 | `git push` | 目标 main（非 `--delete`） | deny："main 只接受 PR 合入" |
 | `git push` | 含 `--force`/`-f` 且目标 main | deny（独立规则） |
 | `git push` | 目标特性分支 | 跑 doc_consistency，红则 deny |
 | `git merge` | 在 main 上非 ff merge | deny："用 PR squash" |
 
-push/merge 新规则先观察期 warn，零误报后翻 deny（沿用 HARD_BLOCK / 消息校验的节奏）。
+push/merge/wip 新规则于 2026-12-07 翻 deny（`GIT_ENFORCE=true`：观察期自 `22e037d` 起 PR #1-#5 五周期零误报；同批 `COMMIT_RE` 补 `wip`——此前规范允许、门禁禁止的死条文，且"main 上 wip"规则被消息门禁前置拦截不可达）。误报回退=开关改回 false + pitfalls 登记 + 告知用户。
 
 ### 5. 粒度参考（不设硬门禁）
 
@@ -90,3 +90,4 @@ push/merge 新规则先观察期 warn，零误报后翻 deny（沿用 HARD_BLOCK
 - `commit_gate` 新规则红绿：push 到 main → warn/deny；push 特性分支 + 文档绿 → 放行；push 特性分支 + 文档红 → deny；`push --force` main → deny；main 上 `wip:` commit → deny；main 上非 ff merge → deny
 - 首个 PR（本 ADR 所在）走通全流程：标题规范格式、Squash 后 main 一个 commit、远程分支自动删除
 - `.gitignore` 新规则 `git check-ignore -v` 命中，`.vscode/settings.json` 不命中
+- 2026-12-07 翻 deny 红绿（PR #6，49/49 全绿、RED 档 17 例 flip 用例先行记录）：三条 deny 分支可达（push main 11 形态 / main merge 2 / main wip 2）；链式/`-c`/`+refspec`/heredoc/API 脚本/混合 force 全穿透；合规 push 放行；恒 deny 与消息门禁回归零退化；真实主题 13/13；崩溃注入例（catch exit 0 放行 + stderr 诊断含堆栈）与漂移注入例（deny→复原放行）；逐例断言 stderr 无 `[commit_gate] ERROR`
