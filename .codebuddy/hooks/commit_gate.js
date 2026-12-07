@@ -298,10 +298,20 @@ try {
 
   // ---- push 规则 ----
   if (isPush) {
-    const pushSeg = segs.filter(isGitPush).pop();
-    const { target, isDelete, isForce } = pushTarget(pushSeg);
+    // 遍历全部 push 片段（链式/包装/合成段可能并存）：任一 force→main 恒 deny；
+    // 解析目标取第一个真实片段（合成段 `git push` 无 refspec，落在 currentBranch——API 脚本语义正确）。
+    // 2026-12-07 复核发现：`.pop()` 取最后片段会被合成段顶掉真实 force 段（`api_push && git push -f origin main` 降级 warn）。
+    const pushSegs = segs.filter(isGitPush);
+    for (const seg of pushSegs) {
+      const { target, isForce: segForce, isDelete: segDelete } = pushTarget(seg);
+      if (target === PROTECTED && !segDelete && segForce) {
+        denyGit(`拒绝：force push 到 ${PROTECTED}（ADR 003，无合法场景）。\n  → 本地重做后 push 到特性分支走 PR`);
+      }
+    }
+    const pushSeg = pushSegs.find(s => !/^git push$/.test(s.trim())) || pushSegs[0] || 'git push';
+    const { target, isDelete } = pushTarget(pushSeg);
     if (target === PROTECTED && !isDelete) {
-      if (isForce) denyGit(`拒绝：force push 到 ${PROTECTED}（ADR 003，无合法场景）。\n  → 本地重做后 push 到特性分支走 PR`);
+      // force 检测已在上方片段遍历完成（任一 force→main 恒 deny）——此处只走 push main 的 warn/deny 档
       enforceOrWarn(false, `直接 push 到 ${PROTECTED}`, HINT_MAIN);
     } else if (!isDelete) {
       // 特性分支 push：跑文档门禁（与 commit 同检查——commit 与 push 之间工作区可能有新变化）

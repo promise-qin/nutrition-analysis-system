@@ -109,3 +109,8 @@
 - 现象：PR #3 合并、本地收尾完成，登记一个待办时顺手 `git commit`——**在 main 上**。ADR 003 规定 main 只接受 PR squash 合入。门禁未拦：push main 是 `GIT_ENFORCE=false` 观察期（warn），而 commit 规则只查 wip 与消息格式，**不查当前分支**。发现时 commit 尚未 push，远程未污染。
 - 根因：①收尾阶段的"顺手"——任务主体已完成，心理上已切出"分支上工作"的状态，但当前分支正是刚切回的 main；②门禁对"main 上 commit"这个动作**完全没有覆盖**——它只拦 main 上 push 和 main 上 wip，普通 commit 在 main 上是 ALLOW；③刚合并完的分支收尾流程（switch main → pull → 删分支）天然把人留在 main 上。
 - 规避法：①**收尾登记类改动也要先 `git branch --show-current`**——一个字符的检查，比事后搬 commit 便宜得多；②修正法（commit 未 push 时）：`git switch -c agent/<slug>` 把 commit 带到分支 → `git branch -f main origin/main` 把指针退回（不碰工作树，非 `reset --hard`）；③`GIT_ENFORCE` 翻 deny 时红绿须含"**main 上普通 commit**"用例——这是当前门禁的真实盲区，push main deny 只能挡住"推上去"，挡不住"在 main 上攒 commit 再 force push 绕路"的组合。
+## 2026-12-07 门禁自身故障静默放行（isForce 未定义被 catch 吞掉）
+
+- 现象：合并前独立复核中修改 push 分支后，13 个 push main 用例**全部静默变 pass**——无崩溃报错、无 stderr。根因：解构里删了 isForce 但下方仍在用，'use strict' 下读未定义变量抛 ReferenceError → 进最外层 catch（崩溃安全：exit 0 不阻塞提交）→ **整个门禁静默失效**。
+- 根因：**崩溃安全设计与静默失效的组合风险**——catch 里 exit(0) 的初衷是'门禁自身故障不阻塞工作流'，但它同时意味着任何 JS 运行时错误都会无声地关掉全部防线。本次若有任何一个 push main 用例是真实场景，就直接放进 main 了。
+- 规避法：①门禁类文件的改动，**任何一行改动后必须全量回归**（本次 39/41 的 FAIL 若被忽略，13 例静默失效就被带进 PR）；②崩溃安全 catch 应输出诊断行再放行（至少 stderr 留痕——现有代码有 [commit_gate] ERROR 输出，但测试断言只看 deny JSON，没断言 stderr 无 ERROR——以后测试要加'stderr 不含 ERROR'断言）；③strict 模式下变量引用错误是真实风险，改解构时 grep 旧变量名的残留引用。
