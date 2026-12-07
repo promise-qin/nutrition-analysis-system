@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 文档一致性检查（C1-C4）——治理层漂移的机械守卫。
+ * 文档一致性检查（C1-C6）——治理层漂移的机械守卫。
  * 用途：1) 日常手动运行；2) Stop hook 完成契约调用（--hook 模式）。
  * 设计原则（ADR 001 增补五）：宁可漏报不误报——二元确定性检查设 error，
  * 启发式检查（新鲜度阈值）设 warn；零依赖（Node 标准库），与 hooks 同构。
@@ -179,7 +179,10 @@ function execGit(args) {
   }
 }
 
-// ---------- C4 新鲜度：治理文档日期距今 >90 天 → warn ----------
+// ---------- C4 新鲜度：活文档缺 last_reviewed → error；日期距今 >90 天 → warn ----------
+// 2026-12-07 重构（ADR 001 增补九）：此前 5 个文件逐一手写检查（枚举=散文事实镜像，漏了 19 个活文档
+// 全绿照样过时）。改为统一活文档集（与 C6 共用 collectLiveDocs）+ 缺失即 error。
+// 日期锚兼容三种位置：Markdown 引用行 / YAML frontmatter / `#` 注释（.env.example）。
 function parseDate(str) {
   if (!str) return null;
   const m = String(str).match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -188,55 +191,47 @@ function parseDate(str) {
 function daysSince(d) {
   return Math.floor((Date.now() - d.getTime()) / 86400000);
 }
+const FRESHNESS_DAYS = 90;
+const REVIEWED_RE = /^[^A-Za-z]*last_reviewed:?\s*\**\s*(\d{4}-\d{2}-\d{2})/im;
+// C4 活文档集：C6 的 collectLiveDocs() + 两份纯知识活文档
+function freshnessDocs() {
+  return [...collectLiveDocs(), 'memory/open-facts.md', 'docs/ecosystem-index.md'];
+}
 
 function checkFreshness() {
-  // 1) 注入说明 last_reviewed
-  const injectDoc = readLines('docs/context-injection.md');
-  if (injectDoc) {
-    const line = injectDoc.find((t) => t.includes('last_reviewed'));
-    const d = parseDate(line);
-    if (d && daysSince(d) > 90) {
-      warn('docs/context-injection.md', 1, 'C4', `last_reviewed 距今 ${daysSince(d)} 天（>90），需复审`);
+  // 1) 活文档集：缺 last_reviewed → error；>FRESHNESS_DAYS → warn
+  for (const doc of freshnessDocs()) {
+    const lines = readLines(doc);
+    if (!lines) continue; // C1 已报缺失
+    const text = lines.join('\n');
+    const m = text.match(REVIEWED_RE);
+    if (!m) {
+      err(doc, 1, 'C4', `活文档缺 last_reviewed（活文档集=${freshnessDocs().length} 个，统一要求）——补一行 \`last_reviewed: YYYY-MM-DD\`（Markdown 用引用行/blockquote，规则用 frontmatter，.env.example 用 # 注释）`);
+      continue;
+    }
+    const d = parseDate(m[1]);
+    if (d && daysSince(d) > FRESHNESS_DAYS) {
+      warn(doc, 1, 'C4', `last_reviewed 距今 ${daysSince(d)} 天（>${FRESHNESS_DAYS}），需复审`);
     }
   }
-  // 2) 宪法 LAST_AMENDED_DATE
+  // 2) 宪法 LAST_AMENDED_DATE（独立日期锚，不在活文档集）
   const con = readLines('constitution.md');
   if (con) {
     const line = con.find((t) => t.startsWith('**LAST_AMENDED_DATE**'));
     const d = parseDate(line);
-    if (d && daysSince(d) > 90) {
-      warn('constitution.md', 1, 'C4', `LAST_AMENDED_DATE 距今 ${daysSince(d)} 天（>90），需复审`);
+    if (d && daysSince(d) > FRESHNESS_DAYS) {
+      warn('constitution.md', 1, 'C4', `LAST_AMENDED_DATE 距今 ${daysSince(d)} 天（>${FRESHNESS_DAYS}），需复审`);
     }
   }
-  // 3) README 当前状态节日期
-  const rm = readLines('README.md');
-  if (rm) {
-    const idx = rm.findIndex((t) => t.includes('当前状态'));
-    if (idx >= 0) {
-      const d = parseDate(rm.slice(idx, idx + 4).join(' '));
-      if (d && daysSince(d) > 90) {
-        warn('README.md', idx + 1, 'C4', `当前状态日期距今 ${daysSince(d)} 天（>90），需更新`);
-      }
-    }
-  }
-  // 5) 生态资源索引（防 awesome 式 rot 的针对性守卫——外部 URL 多，不加 C1 只做新鲜度）
-  const eco = readLines('docs/ecosystem-index.md');
-  if (eco) {
-    const line = eco.find((t) => t.includes('last_reviewed'));
-    const d = parseDate(line);
-    if (d && daysSince(d) > 90) {
-      warn('docs/ecosystem-index.md', 1, 'C4', `last_reviewed 距今 ${daysSince(d)} 天（>90），需复审（生态工具迭代快）`);
-    }
-  }
-  // 4) CHANGELOG 最新日期
+  // 3) CHANGELOG 最新日期（append-only，只看最新条目）
   const ch = readLines('CHANGELOG.md');
   if (ch) {
     const dates = ch.map(parseDate).filter(Boolean);
     if (dates.length) {
       const latest = Math.max(...dates.map((d) => d.getTime()));
       const days = daysSince(new Date(latest));
-      if (days > 90) {
-        warn('CHANGELOG.md', 1, 'C4', `最新条目距今 ${days} 天（>90），需补记`);
+      if (days > FRESHNESS_DAYS) {
+        warn('CHANGELOG.md', 1, 'C4', `最新条目距今 ${days} 天（>${FRESHNESS_DAYS}），需补记`);
       }
     }
   }
@@ -266,6 +261,68 @@ function checkFactMirrors() {
   }
 }
 
+// ---------- C6 事实引用一致性：[fact:id] 标记 ↔ memory/open-facts.md 登记表 ----------
+// 机制（ADR 001 增补九）：文档引用待定事实一律写标记，不写"待 X 后 Y"散文；决策落地时本检查
+// 顺标记找出所有引用者。两条确定性规则：①标记 id 不在登记表 → error；②标记所在行含悬空词
+// 而登记表状态为 decided → error（决策已落地但引用者仍说"待拍板"）。
+const OPEN_FACTS_FILE = 'memory/open-facts.md';
+// 悬空词：标记行含"待"即悬空（"待 X 实建/填/启动/拍板…"都是挂起态承诺——首版只匹配"待定/待拍板"
+// 漏掉了"待 000-scaffolding 实建"这一真实用法，探针用"待拍板"恰好命中而掩盖，2026-12-07 实战模拟抓到）。
+// decided 事实的合规引用是"见 ADR-002 [fact:x]"，不含"待"字，故宽匹配不误报。
+const DANGLING_RE = /待/;
+function collectLiveDocs() {
+  const docs = [...new Set([...C1_DOCS, '.env.example'])];
+  const rulesDir = path.join(PROJECT_DIR, '.codebuddy', 'rules');
+  if (fs.existsSync(rulesDir)) {
+    for (const f of fs.readdirSync(rulesDir).filter((x) => x.endsWith('.md')).sort()) docs.push(`.codebuddy/rules/${f}`);
+  }
+  const tplDir = path.join(PROJECT_DIR, 'specs', '_templates');
+  if (fs.existsSync(tplDir)) {
+    for (const f of fs.readdirSync(tplDir).filter((x) => x.endsWith('.md')).sort()) docs.push(`specs/_templates/${f}`);
+  }
+  return docs;
+}
+function parseOpenFacts() {
+  const lines = readLines(OPEN_FACTS_FILE);
+  if (!lines) return null;
+  const facts = new Map();
+  for (const t of lines) {
+    const m = t.match(/^\|\s*([a-z0-9\-]+)\s*\|\s*[^|]+\|\s*(open|decided)\s*\|/);
+    if (m) facts.set(m[1], m[2]);
+  }
+  return facts;
+}
+function checkFactRefs() {
+  const facts = parseOpenFacts();
+  if (!facts) {
+    err(OPEN_FACTS_FILE, 0, 'C6', '待定事实登记表缺失（memory/open-facts.md）——[fact:id] 标记无锚点');
+    return;
+  }
+  const docs = collectLiveDocs();
+  let refCount = 0;
+  for (const doc of docs) {
+    const lines = readLines(doc);
+    if (!lines) continue;
+    lines.forEach((text, i) => {
+      const re = /\[fact:([a-z0-9\-]+)\]/g;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        refCount++;
+        const id = m[1];
+        if (id === 'id') continue; // 语法示例字面量 [fact:id]（文档解释标记语法时出现），非真实引用
+        if (!facts.has(id)) {
+          err(doc, i + 1, 'C6', `[fact:${id}] 不在登记表——到 memory/open-facts.md 登记，或修正 id`);
+          continue;
+        }
+        if (facts.get(id) === 'decided' && DANGLING_RE.test(text)) {
+          err(doc, i + 1, 'C6', `[fact:${id}] 已 decided，但本行仍含悬空词（待拍板/未定…）——改为指向决策落点`);
+        }
+      }
+    });
+  }
+  return refCount;
+}
+
 // ---------- 汇总输出 ----------
 function main() {
   checkDeadPaths();
@@ -273,6 +330,7 @@ function main() {
   checkAssertions();
   checkFreshness();
   checkFactMirrors();
+  checkFactRefs();
 
   const nErr = errors.length;
   const nWarn = warnings.length;

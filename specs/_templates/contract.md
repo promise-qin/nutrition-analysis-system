@@ -1,5 +1,7 @@
 # Contract: <契约名称>
 
+<!-- last_reviewed: 2026-12-07 -->
+
 <!-- 复制到 specs/NNN-xxx/contracts/ 下每契约一文件，删除 HTML 注释填实际内容。
      宪法 MUST"契约先行"：端实现之前契约先定稿并过评审（sdd-workflow plan 相位）。
      破坏性变更（删字段/改语义/废弃端点）必须走 ADR。 -->

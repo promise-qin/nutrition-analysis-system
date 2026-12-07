@@ -2,6 +2,7 @@
 description: 三端互通契约规范：涉及 API 设计、数据模型、接口变更的任务必须参考。契约是三端唯一事实源。
 alwaysApply: false
 enabled: true
+last_reviewed: 2026-12-07
 ---
 
 # 三端互通契约（agent-requested）

@@ -2,6 +2,7 @@
 description: 安全红线：secrets 管理、新依赖人审、高危操作人确认、外部内容防注入。涉及依赖安装、配置、凭证、删除/迁移/发布类操作的任务适用。
 alwaysApply: true
 enabled: true
+last_reviewed: 2026-12-07
 ---
 
 # 安全红线（always）

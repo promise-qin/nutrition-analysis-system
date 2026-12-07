@@ -1,0 +1,20 @@
+# 待定事实登记处（open-facts.md）
+
+> 用途：登记"尚未定案、定案后需传播到所有引用者"的事实。文档中引用待定事实一律写 `[fact:<id>]` 标记，**禁写"待 X 后 Y"散文承诺**——决策落地时 C6 检查顺标记找出全部引用者，不再靠记性。
+> 与 pending-rules 分工：本表记"事实的状态"（某事定了没有、定在哪）；pending-rules 记"要做的事"。
+> 机制：`checks/doc_consistency.js` C6 读本表——`[fact:id]` 标记所在句含悬空词（待/未定/拍板）而本表状态为 `decided` → error；`id` 不在本表 → error。
+> 决策落地标准动作：①本表状态改 `decided` + 填决策落点/日期 ②跑 `node checks/doc_consistency.js` ③C6 红出所有引用者，逐个改为指向决策落点。
+
+<!-- 表格式固定（C6 解析）：| id | 事实 | 状态 | 决策落点 | 决策日期 |；状态仅限 open / decided -->
+
+| id | 事实 | 状态 | 决策落点 | 决策日期 |
+|---|---|---|---|---|
+| tech-stack | 技术栈选型（后端/前端/桌面/小程序） | decided | docs/decisions/002-tech-stack.md | 2026-12-04 |
+| scaffolding-000 | 000-scaffolding 脚手架是否已实建（业务工程命令/端级规则正文/lint 入口/hooks 代码维度均挂此事实） | open | — | — |
+| data-source | 营养数据源（开发期占位数据 + 目标数据源字段结构） | open | — | — |
+| data-license | 营养数据商用授权路径 | open | — | — |
+| mini-program-scheme | 小程序扫码看报告功能点级方案（鉴权/医疗类目/同意/审计） | open | — | — |
+| body-composition-iface | 体成分程序厂商接口形态与集成方案 | open | — | — |
+| mini-program-multi-platform | 小程序双端架构（原生双写 vs 迁 Taro） | open | — | — |
+
+<!-- last_reviewed: 2026-12-07 -->

@@ -2,12 +2,14 @@
 
 > 用途：tasks.md 的 verify 步骤引用这里；Stop hook 完成契约调用这里。
 > 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
-> 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口待 000-scaffolding 实建（技术栈已定 ADR 002）。
+> 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口待 000-scaffolding 实建（技术栈已定 ADR 002） [fact:scaffolding-000]。
+
+> **last_reviewed: 2026-12-07**（活文档集统一要求，C4 守护；改内容时同步更新）
 
 ## 总入口：run_all.js（ADR 001 增补七，双引擎）
 
 - 引擎 1（通用面）：@agentwares/agentsmd-lint（npx 零安装）——dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分；--min-score 60 门槛；豁免项（000-scaffolding 实建前的预期空位）：dev-env/test 指令。不可用时降级警告不失败。
-- 引擎 2（项目事实面）：doc_consistency.js（C1-C5，零依赖 Node）。
+- 引擎 2（项目事实面）：doc_consistency.js（C1-C6，零依赖 Node）。
 - 调用：`node checks/run_all.js`（日常）/ Stop hook 与 PreToolUse commit_gate 已改挂此入口（--hook 模式跑自研层）。
 
 ## 事实镜像生成：render_facts.js
@@ -24,8 +26,10 @@
 |---|---|---|
 | C1 死路径 | 8 个核心治理文档反引号路径引用逐一存在性验证 | error |
 | C2 清单一致性 | memory/ 实际 .md 文件 ↔ README 清单双向差集 | error |
-| C3 关键声明 | always 规则 frontmatter、双 hook 文件、settings.json 三事件、temp/.gitkeep 跟踪态、local 不跟踪、secrets/ 不存在 | error |
-| C4 新鲜度 | 注入说明/宪法/README/CHANGELOG 日期 >90 天 | warn |
+| C3 关键声明 | always 规则 frontmatter、hook 文件、settings.json 五事件、temp/.gitkeep 跟踪态、local 不跟踪、secrets/ 不存在、session-close skill 存在 | error |
+| C4 新鲜度 | 活文档集（25 个，与 C6 共用 collectLiveDocs）缺 `last_reviewed` → error；日期 >90 天 → warn；宪法 LAST_AMENDED_DATE / CHANGELOG 最新条目 >90 天 → warn | error / warn |
+| C5 事实镜像 | README GOV-FACTS / 注入说明 HOOK-FACTS 标记块与 render_facts 干跑一致（结构化事实变了忘更新即红） | error |
+| C6 事实引用 | 活文档中 `[fact:id]` 标记 ↔ memory/open-facts.md 登记表：id 未登记 → error；登记表 `decided` 但标记行仍含"待"字 → error（决策落地时顺标记找出所有引用者） | error |
 
 设计原则：宁可漏报不误报（二元确定性→error；启发式→warn）。升级路径已完成：观察期 exit 2（agent 自观察）零误报收束 → **2026-12-04 HARD_BLOCK=true 阻断档**——commit 门禁 deny JSON 阻断、Stop exit 2 强制处理；误报回退=开关改回 false + pitfalls 登记 + 告知用户。Stop hook 同档（单开关，doc_consistency.js 头部）。检查项来源与决策依据见 ADR 001 增补五/六。
 

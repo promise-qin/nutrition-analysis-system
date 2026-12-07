@@ -21,15 +21,16 @@
 
 **设计取向**：每任务都需要的纪律 → L2 常驻（且严控配额）；低频高量知识 → 引用式（AI 需要时自己读）；可机械验证的规则 → 升 L3 或 checks/；一次性 → temp/ 即焚。
 
-**治理文档段落四分法（写入前先分类——防过时文本的结构性纪律，ADR 001 增补七）**：
+**治理文档段落五分法（写入前先分类——防过时文本的结构性纪律，ADR 001 增补七/增补九）**：
 | 段落类型 | 判据 | 守卫 |
 |---|---|---|
 | **事实镜像** | 状态/清单/计数/能力描述——随结构自动变化 | 标记块生成（render_facts）+ C5 货币性检查（忘更新即红即被 commit 门禁拦） |
 | **时点快照** | CHANGELOG 式记录、"当时如何" | 天然免校验（append-only，不追改） |
-| **语义叙事** | 设计理由/职责说明/"为什么" | 人写 + SYNC-DUTY 信号提醒 |
+| **语义叙事** | 设计理由/职责说明/"为什么" | 人写 + SYNC-DUTY 信号提醒 + C4 新鲜度（活文档 last_reviewed 缺失即 error） |
 | **外部引用** | 指向仓库内文件/路径 | C1 存在性检查 |
+| **挂起态承诺** | "待 X 后做 Y"——X 发生时所有引用者同时过时（2026-12-07 事故形态：15 处"待技术栈"在 C1-C5 全绿下漏网） | 登记表 memory/open-facts.md + 行内 `[fact:id]` 标记 + C6（decided 后标记行仍含悬空词即 error） |
 
-> 4 次过时文本的共同根因 = 事实镜像写成了人工散文。四分法对应 Q00/ouroboros 的 verify（C1/C3/成熟引擎）/generate（render_facts+C5）/trigger（SYNC-DUTY；代码级 doc-map 待 000-scaffolding 工程落地）/quarantine（specs 归档+CHANGELOG）。
+> 4 次过时文本的共同根因 = 事实镜像写成了人工散文；2026-12-07 的 15 处 = 四分法没有"挂起态承诺"这一类（事件→批量失效模型，与按段落性质分类正交）。五分法对应 Q00/ouroboros 的 verify（C1/C3/成熟引擎）/generate（render_facts+C5）/trigger（SYNC-DUTY；代码级 doc-map 待 000-scaffolding 工程落地）/quarantine（specs 归档+CHANGELOG）。
 
 ---
 
@@ -37,7 +38,7 @@
 
 ### CODEBUDDY.md（主事实源，65 行）
 
-- **职责**：项目定位、三端架构形态、构建/测试命令（治理层已实装；业务工程命令待 000-scaffolding 实建）、目录地图（含 memory/）、工作纪律索引（§4.1-§4.6：上下文分工/SDD/文档纪律+渐进规范/文档维护触发/指令优先级）、全局例外约定。每次对话自动全文注入（规则页：项目级主文件，从工作目录向上逐级查找加载）。
+- **职责**：项目定位、三端架构形态、构建/测试命令（治理层已实装；业务工程命令待 000-scaffolding 实建 [fact:scaffolding-000]）、目录地图（含 memory/）、工作纪律索引（§4.1-§4.6：上下文分工/SDD/文档纪律+渐进规范/文档维护触发/指令优先级）、全局例外约定。每次对话自动全文注入（规则页：项目级主文件，从工作目录向上逐级查找加载）。
 - **注入机制**：对话启动时由外到内加载（用户级先、项目级后，项目级可覆盖个人偏好）；`@路径` 导入会在加载时**全量展开**（最多 5 层），因此本文件刻意不用 @ 导入——需要时 AI 按目录地图自行读取。
 - **互作要点**：本文件存在时 **AGENTS.md 不被读取**（官方明确）。子目录 CODEBUDDY.md 在 AI 处理该目录文件时动态加载（就近原则）——三端代码目录各自建 CODEBUDDY.md 可实现端级就近上下文。
 - **触发条件**：无需触发，每次对话自动加载。
@@ -80,7 +81,7 @@
 |---|---|---|
 | coding-examples.md | 写代码/评审 diff 需要正反例参照 | 原版 EXAMPLES.md 九例译编+反模式速查表 |
 | sdd-workflow.md | 启动新功能开发/收到功能需求 | 四相位+评审门+收敛检查已定稿 |
-| frontend-web.md / desktop.md / mobile.md | 编写/修改对应端代码 | 占位骨架，技术栈已定（ADR 002：React+antd / Electron / 原生微信），正文待 000-scaffolding 以真实命令填充 |
+| frontend-web.md / desktop.md / mobile.md | 编写/修改对应端代码 | 占位骨架，技术栈已定（ADR 002：React+antd / Electron / 原生微信），正文待 000-scaffolding 以真实命令填充 [fact:scaffolding-000] |
 | api-contracts.md | API 设计/数据模型/接口变更 | 占位，契约是三端唯一事实源 |
 
 - **注入机制**：每次对话注入全部 9 个文件的元数据（标题+描述，约百字级）；AI 判断与当前任务相关时读取正文（对 token 友好）。**修改规则需新建对话才生效**（官方 FAQ：当前对话不加载变更）。
@@ -98,11 +99,11 @@
 
 - **实态（2026-12-03，信号层补齐后）**：
   - **双注入 hook（软送达）**：`SessionStart → inject_context.js`（会话级规范索引+**治理待办行**：pending-rules 规范暂存/任务待办计数+HARD_BLOCK 状态，动态读、读失败兜底）；`UserPromptSubmit → remind_core.js`（每条消息注入 [CORE-REMINDER] <300 字符）。边界标签 [SESSION-CONTEXT]/[CORE-REMINDER]；崩溃安全。
-  - **信号层（2026-12-03 新增，ADR 001 增补六）**：`PostToolUse → post_tool_duty.js`（matcher Write|Edit）——治理文件被改的瞬间注入 [SYNC-DUTY] 同步义务提醒（<200 字符，未命中静默零噪音）。解决"条件触发型义务无机械对应物"：改治理文件→核对 §4.5 同步四项+记录义务，不再靠模型记得。
+  - **信号层（2026-12-03 新增，ADR 001 增补六）**：`PostToolUse → post_tool_duty.js`（matcher Write|Edit）——治理文件被改的瞬间注入 [SYNC-DUTY] 同步义务提醒（指向 doc_consistency 按红项修 + open-facts 登记核对，不枚举同步对象——2026-12-07 去枚举化；未命中静默零噪音）。解决"条件触发型义务无机械对应物"：改治理文件→核对 §4.5 同步四项+记录义务，不再靠模型记得。
   - **门禁层（HARD_BLOCK=true 阻断档，2026-12-04 翻转）**：`PreToolUse → commit_gate.js`（matcher Bash）——git commit 前跑检查链（run_all --gate：自研层普通模式）；漂移未清时 permissionDecision:"deny" JSON 阻断（含下一步修复指引）。**HARD_BLOCK 开关与 Stop hook 共用（单一事实源在 doc_consistency.js 头部，commit_gate 经 SWITCH_FILE 直读）。**
   - **Stop 完成契约**：`checks/doc_consistency.js --hook`，漂移未清时 exit 2 强制会话继续处理（2026-12-04 起阻断档）。
   - **permissions 段（硬生效）**：deny 7 条/ask 3 条不变。注：`Edit(.codebuddy/**)` deny 两次实测未拦截 Edit 工具（IDE 5.0 权限走安全中心，settings.json permissions 为 CLI 式语法——待验证的根因假设），自保护改走 PreToolUse hook 的待办见 pending-rules。
-- **待 000-scaffolding 实装（D1 升级版，ADR 001 待办）**：PreToolUse 危险命令拦截（位置匹配不整串 grep）+ Stop 完成契约扩展至代码维度（lint/test；文档维度已由 doc_consistency.js 落地，见 §四 checks/）。
+- **待 000-scaffolding 实装（D1 升级版，ADR 001 待办）** [fact:scaffolding-000]：PreToolUse 危险命令拦截（位置匹配不整串 grep）+ Stop 完成契约扩展至代码维度（lint/test；文档维度已由 doc_consistency.js 落地，见 §四 checks/）。
 - **相互影响**：项目级 settings.json **覆盖**用户级；PreToolUse 结构化决策可短路常规权限规则；hooks 与 permissions 独立共存。
 - **hook 事件事实表**（render_facts.js 从 settings.json 生成，C5 货币性检查守护）：
 
@@ -135,7 +136,7 @@
 
 - **职责**：lint/typecheck/test 入口脚本，供 tasks.md verify 步骤引用、Stop hook 完成契约调用。命名小写下划线、退出码 0/1。
 - **已实装**：`doc_consistency.js`（纯 Node 零依赖）——治理层漂移守卫：C1 死路径（8 个核心治理文档）/ C2 memory 清单双向一致性 / C3 关键声明断言（always 规则、hook 文件、settings 三事件、.gitkeep 跟踪态等）/ C4 新鲜度（>90 天 warn）。挂 Stop hook（--hook 模式，HARD_BLOCK=true 阻断档，2026-12-04 观察期零误报后翻转）。决策依据 ADR 001 增补五。
-- **待 000-scaffolding 实建**：端级 lint/test 入口脚本（按真实工程定语言与命名），Stop 完成契约扩展至代码维度。
+- **待 000-scaffolding 实建** [fact:scaffolding-000]：端级 lint/test 入口脚本（按真实工程定语言与命名），Stop 完成契约扩展至代码维度。
 
 ---
 
@@ -192,7 +193,7 @@
 | 11 | **UserPromptSubmit 注入** | [CORE-REMINDER] 核心提醒（四原则+红线一行版） | hooks：remind_core.js（**每条消息**，已实测生效） |
 | 12 | **PostToolUse 注入** | [SYNC-DUTY] 同步义务提醒（治理文件被修改时，条件触发） | hooks：post_tool_duty.js（matcher Write\|Edit） |
 
-**另有四层非注入但程序化生效**：permissions deny/ask（工具调用边界硬拦截/强制人审，先于模型判断）；**PreToolUse commit 门禁**（git commit 前跑 doc_consistency，HARD_BLOCK 联动）；**Stop hook 完成契约（文档维度已实装）**——会话收尾自动跑 `checks/doc_consistency.js --hook`；PostToolUse SYNC-DUTY 信号（上表第 12 行）；PreToolUse 危险命令拦截待 000-scaffolding 扩展。
+**另有四层非注入但程序化生效**：permissions deny/ask（工具调用边界硬拦截/强制人审，先于模型判断）；**PreToolUse commit 门禁**（git commit 前跑 doc_consistency，HARD_BLOCK 联动）；**Stop hook 完成契约（文档维度已实装）**——会话收尾自动跑 `checks/doc_consistency.js --hook`；PostToolUse SYNC-DUTY 信号（上表第 12 行）；PreToolUse 危险命令拦截待 000-scaffolding 扩展 [fact:scaffolding-000]。
 
 **条件性自动（满足条件时注入，无需用户操作）：**
 
@@ -240,4 +241,4 @@
 | checks 脚本 | checks/（按真实工程定命名） | lint/typecheck/test 入口（pnpm 工程为 JS/TS，Maven 侧走 mvn 命令） |
 | 硬生效 hooks | .codebuddy/hooks/ + settings.json | PreToolUse 危险命令拦截 + Stop 完成契约扩展至代码维度（文档维度与 commit 门禁已实装；实施标准见 ADR 001 增补三） |
 | 契约细则 | .codebuddy/rules/api-contracts.md + specs/*/contracts/ | 三端数据模型与变更流程 |
-| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | 待启动（前置：营养数据源技术决策） |
+| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | 待启动（前置：营养数据源技术决策） [fact:scaffolding-000] |

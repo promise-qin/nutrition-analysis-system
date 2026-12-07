@@ -2,6 +2,7 @@
 description: 编码纪律正反例库：Karpathy 四原则的"错误做法 vs 正确做法"对照案例（导出功能/搜索提速/折扣计算/保存偏好/修bug/加日志/修认证/限流/排序bug）。写代码或评审 diff 需要具体参照什么是过度工程、附带伤害时读取。
 alwaysApply: false
 enabled: true
+last_reviewed: 2026-12-07
 ---
 
 # 编码纪律正反例库（agent-requested）

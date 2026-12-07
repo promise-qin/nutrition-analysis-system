@@ -32,10 +32,13 @@ function isGovernanceFile(filePath) {
   return GOV_PREFIXES.some((p) => rel.startsWith(p) || norm.startsWith(p));
 }
 
+// 文案不枚举同步对象（枚举清单=散文事实镜像，2026-12-07 事故实证：固定四项漏了 15 个文件）——
+// 改为指向机械检查：C1 死路径/C2 清单/C4 新鲜度/C5 事实镜像/C6 事实引用，按红项修即可。
 const DUTY = [
   '[SYNC-DUTY]',
-  '刚修改了治理文件——收尾前核对：CODEBUDDY §4.5 同步四项（README/目录地图/注入说明/memory README）',
-  '与记录义务（该进 decisions/pitfalls 的进档，CHANGELOG 增补；该进待办的进 pending-rules 任务待办区）。[/SYNC-DUTY]',
+  '改了治理文件——收尾前跑 `node checks/doc_consistency.js` 按红项修（C1/C4/C5/C6）。',
+  '记录：决策/踩坑进 decisions/pitfalls + CHANGELOG；待办进 pending-rules；',
+  '"待 X 后 Y"承诺→登记 memory/open-facts.md + [fact:id] 标记，不写散文。[/SYNC-DUTY]',
 ].join('\n');
 
 function emit(context) {

@@ -3,6 +3,8 @@
 > 本文件是 AI 的主事实源：每次对话自动加载。目标 ≤200 行，只放"每任务都需要"的内容。
 > 注：本文件存在时 AGENTS.md 不被读取；@导入最多 5 层。
 
+> **last_reviewed: 2026-12-07**（活文档集统一要求，C4 守护；改内容时同步更新）
+
 ## 1. 项目定位
 
 专业膳食营养分析系统——**先 B 端、后 C 端**；B 端覆盖医院临床营养、营养咨询机构、学校/企业食堂、健身/减脂四类。因果链：四类机构痛点（口径不统一致结果不可复现 / 筛查-评估-干预-随访闭环靠人工传递 / 数据源分散授权不清 / 健康数据敏感需隔离审计）→ 三端分工（Web 机构管理与报告；桌面离线全功能本地计算联网同步；手机=浏览器响应式 Web 全功能+微信小程序扫码看报告）→ 11 项能力域（8 项用户勾选 + 3 项调研补全：筛查与 GLIM 诊断 / 系统集成 / 合规与数据安全）→ 约束（数据口径版本化、DRIs/指南/成分表授权、敏感信息与多租户合规）。
@@ -17,7 +19,7 @@
 | .codebuddy/hooks/ + settings.json | 4 hooks：双注入（SessionStart/UserPromptSubmit）+ 信号（PostToolUse SYNC-DUTY）+ 门禁（PreToolUse commit/Stop 收尾，HARD_BLOCK=true 阻断） | 程序化生效 |
 | specs/ | SDD 活工件（每功能 NNN-目录：spec/plan/tasks） | 否，相位时读 |
 | plans/ | 轻量计划（小任务） | 否 |
-| checks/ | 可机械验证检查脚本（run_all 双引擎总入口：成熟 agentsmd-lint+自研 C1-C5；render_facts 事实镜像生成） | 否，verify 步骤引用 |
+| checks/ | 可机械验证检查脚本（run_all 双引擎总入口：成熟 agentsmd-lint+自研 C1-C6；render_facts 事实镜像生成） | 否，verify 步骤引用 |
 | memory/ | 仓库级知识流水（决策/踩坑/术语） | 否，按需查档 |
 | docs/decisions/ | ADR 架构决策（团队共享） | 否 |
 | docs/research/ | 研究报告归档 | 否 |
@@ -27,8 +29,8 @@
 | temp/ | 一次性产物，收尾即删 | 否 | -->
 
 ## 3. 构建与测试命令
-<!-- 技术栈已定（ADR 002：芋道 Java 后端+React 前端+Electron+原生小程序）；具体 build/dev/lint/test 命令待 000-scaffolding 实建后填入（不预写未验证命令，防幽灵命令） -->
-<!-- 已实装（治理层，零依赖）：node checks/run_all.js —— 双引擎检查链（成熟 agentsmd-lint+自研 doc_consistency C1-C5，详见 checks/README.md） -->
+<!-- 技术栈已定（ADR 002：芋道 Java 后端+React 前端+Electron+原生小程序）；具体 build/dev/lint/test 命令待 000-scaffolding 实建后填入 [fact:scaffolding-000]（不预写未验证命令，防幽灵命令） -->
+<!-- 已实装（治理层，零依赖）：node checks/run_all.js —— 双引擎检查链（成熟 agentsmd-lint+自研 doc_consistency C1-C6，详见 checks/README.md） -->
 <!-- 事实镜像维护：node checks/render_facts.js --write —— README 状态段/注入说明 hook 表标记块再生成（C5 货币性检查守护） -->
 <!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；HARD_BLOCK=true 阻断档（漂移未清 exit 2 强制处理），2026-12-04 观察期零误报后翻转 -->
 
@@ -44,15 +46,19 @@
      4.5 文档维护触发：同一错误第二次出现→提议加规则一行；约定/结构变更→当次更新受影响文档；
          季度审查删除过时内容（宪法 §文档即活工件为锚点）；
          规则/宪法变更→当次核对 .codebuddy/hooks/ 注入内容一致性（双 hook 为正文的摘录）；
-         结构性变化同步对象（枚举，不靠记忆）：①README ②本文件目录地图
+         同步对象不靠枚举（2026-12-07 事故：固定四项漏了 15 个文件）→ 跑 `node checks/doc_consistency.js` 按红项修：
+         C1 死路径 / C2 清单 / C4 活文档 last_reviewed / C5 事实镜像 / C6 事实引用
          （另：收尾两清单见 coding-discipline 第 9 条——Left undone/Decisions for you，承诺落 pending-rules 任务待办区）
-         ③docs/context-injection.md（项目结构与上下文注入说明） ④memory/README
+     4.7 文档与事实冲突：文档与代码/ADR/登记表冲突时，以代码和 ADR 为准，并在回复中列出发现的不一致——
+         不改代码迁就文档（agent 对过时指令的盲从是实证风险，arXiv 2610.30571）
+     4.8 挂起态承诺："待 X 后做 Y" 不写散文，登记 memory/open-facts.md + 行内 [fact:id] 标记；
+         决策落地 = 登记表改 decided → 跑 doc_consistency → C6 红出所有引用者逐个修
      4.6 指令优先级（冲突时从高到低）：constitution §Must Never > 用户当次指令 > 特性 spec >
          agent-requested 规则/SKILL > always 规则与本文件其余 > 既有代码模式 > 框架默认 -->
 
 ## 5. 编码约定（仅"与默认习惯不同"的部分）
 <!-- 语言级细则下放 agent-requested 规则（frontend-web/desktop/mobile/api-contracts）；
-     此处只留全局例外，例如：提交信息格式、错误处理风格等，待 000-scaffolding 实建后按真实工程定 -->
+     此处只留全局例外，例如：提交信息格式、错误处理风格等，待 000-scaffolding 实建后按真实工程定 [fact:scaffolding-000] -->
 <!-- 命名规范（结构评审后成文，2026-12-03）：
      文件/目录：kebab-case；路径一律 ASCII（中文进内容不进路径——quotepath 乱码/NFD-NFC/agent glob 跨平台风险）
      specs 功能目录：NNN-kebab-case 三位递增（000 留脚手架）；ADR：NNN-kebab，编号永不复用

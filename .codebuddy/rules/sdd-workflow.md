@@ -2,6 +2,7 @@
 description: SDD 工作流：功能级开发的相位流程（specify→plan→tasks→implement），每相位有产出物与评审门。启动新功能开发或收到功能需求时使用。
 alwaysApply: false
 enabled: true
+last_reviewed: 2026-12-07
 ---
 
 # SDD 工作流（agent-requested）

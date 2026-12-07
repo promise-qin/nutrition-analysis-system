@@ -2,6 +2,7 @@
 description: 编码纪律：以 Karpathy 原版四原则为主体（忠实原版结构与措辞），附 7 条 agent 工作流补充准则（参考衍生版）。任何写代码、改代码任务适用。
 alwaysApply: true
 enabled: true
+last_reviewed: 2026-12-07
 ---
 
 # 编码纪律（always）

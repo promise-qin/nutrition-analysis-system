@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-07 挂起态承诺根治（ADR 001 增补九）
+- 根因：ADR 002 定案后 15 处"待技术栈"在 C1-C5 全绿下漏网——四分法没有"挂起态承诺"（"待 X 后 Y"，X 发生时所有引用者同时过时）这一类；SYNC-DUTY 固定枚举四项漏了全部 15 文件；"待定事实"与"引用者"之间无链接
+- `memory/open-facts.md` 待定事实登记表（id/状态/决策落点）+ 文档行内 `[fact:id]` 标记；**C6 事实引用检查**：id 未登记→error，登记表 decided 但标记行仍含"待"字→error。决策落地=登记表改 decided→C6 红出全部引用者
+- **C4 重构**：5 文件手写逐检 → 统一活文档集 25 个（与 C6 共用 collectLiveDocs），缺 `last_reviewed` → error；21 个活文档批量补日期
+- SYNC-DUTY / CODEBUDDY §4.5 去枚举化：提醒改为指向 `doc_consistency` 按红项修，不再手写同步对象清单
+- CODEBUDDY §4.7 一句话护栏（文档与代码/ADR 冲突以后者为准，回复中列不一致，不改代码迁就文档）；§4.8 挂起态承诺写入纪律；注入说明四分法→五分法
+- 存量实战：16 处"待 000-scaffolding 实建"全部打 `[fact:scaffolding-000]` 标记——建成那天 C6 一次性红出
+- 验证：C6 探针 9 例 / C4 探针 5 例 / 门禁联动直驱 deny / 落地模拟 16 处精确到行
+
 ### Added — 2026-12-07 GitHub 远程建立
 - promise-qin/nutrition-analysis-system（私有）：HTTPS + Git Credential Manager 认证（本机 GCM 2.7.3 就位，不装 gh / 不生成 SSH 密钥——最短路径）
 - 首推 29 commit 全量上云，origin/main 与本地 HEAD 一致；单盘零备份风险解除
