@@ -2,6 +2,8 @@
 
 三端互通（Web / Windows 桌面联网+离线 / 移动端）的膳食营养分析软件。以 VibeCoding（agentic engineering）方式开发，SDD 全链流程，主力工具 CodeBuddy。
 
+远程：`https://github.com/promise-qin/nutrition-analysis-system`（私有；HTTPS + Git Credential Manager 认证）
+
 ## 规范结构
 
 ```

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-07 GitHub 远程建立
+- promise-qin/nutrition-analysis-system（私有）：HTTPS + Git Credential Manager 认证（本机 GCM 2.7.3 就位，不装 gh / 不生成 SSH 密钥——最短路径）
+- 首推 29 commit 全量上云，origin/main 与本地 HEAD 一致；单盘零备份风险解除
+- 积压文件按新规范拆为 5 个原子 commit（12-04 批 / 过时同步 / 提交规范 / gitignore / pitfalls），每个独立检出检查链全绿
+
 ### Added — 2026-12-07 提交规范（Conventional Commits 折衷版）
 - CODEBUDDY §5 commit 规范：type 英文+描述中文 ≤50 字符；固定 scope 词表 13 个（gov/docs/checks/hooks/adr/specs/memory/prd/web/desktop/mobile/api/scaffolding）；原子性（一个 commit 一个逻辑变更，按路径暂存禁 add -A）；heredoc 多行提交；footer Refs: ADR-NNN
 - AI 贡献标注：agent 参与的 commit 加 `Co-authored-by: CodeBuddy (<model>) <codebuddy@users.noreply.github.com>`——CodeBuddy 无自动署名机制（官方文档核实），靠规则保证；人类始终 author
