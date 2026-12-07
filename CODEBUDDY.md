@@ -39,7 +39,7 @@
         个人偏好→记忆（本机，不随仓库）；一次性任务要求→对话内直接说
      4.2 SDD 流程：功能级开发必须走 specs/ 相位（见 .codebuddy/rules/sdd-workflow.md）；
         进入相位前先读根目录 constitution.md（不用 @ 导入，避免每次注入）；
-        编码纪律现为 12 条准则结构（Karpathy 四原则 + agent 工作流 8 条）
+        编码纪律现为 13 条准则结构（Karpathy 四原则 + agent 工作流 9 条）
      4.3 temp/ 纪律：脚本与中间产物放 temp/，任务收尾当场删除
      4.4 文档纪律：结构性变化（新增目录/功能）当次同步 README.md；
          渐进式规范：发现新要求→memory/pending-rules.md 暂存→判据三问分流→批量定稿（头部有流程说明）
