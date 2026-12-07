@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added — ADR 002 技术栈定案（2026-12-04）
+- docs/decisions/002-tech-stack.md：十二轮调研+两次反转全量决策链；芋道 Java+MySQL 后端、React+antd 6 前端、Electron、原生小程序（含双端可移植约束：平台 API adapter 层+双端共用账号/报告后端，支付宝扩展后置专项待办）、OpenAPI 契约同步、双工程结构；风险全量入档（软隔离五条缓解/类型同步三坑/适配层五类/回退路径存档）
+- constitution v1.1.0（Tech Stack 节填充）；CODEBUDDY §3/规划文档/PRD 待决项同步标已决；glossary 四词条（芋道若依关系/AntD 双版本/OpenAPI 契约同步等）；pending-rules 两新待办（体成分接口确认/端级规则填充）
+
+### Added — PRD 需求全景（2026-12-04）
+- docs/prd.md：B 端产品需求文档 v0.4（11 能力域→FR-xx-xx 功能点编号体系 94 项，P0-P3 优先级+四机构标记；第二轮调研 5 主题 40 来源+需求方 docx 对照；SaaS 首期=租户+机构后台，计费/渠道后置；小程序扫码看报告含合规前置条件、方案待决；v0.2 审查修订：FR 编号/术语声明/NFR 占位/待决项 8；v0.3 需求方文档对照：12+1 功能点、待决项 9/10、宣教恢复 P2（推翻删除拍板）、内容库数量为目标值；v0.4 自定义与模板化：§2 最大化可配置原则+对象清单、模板三层作用域、FR-04-16/17+FR-01-16 新增；1.0 定稿（2026-12-04 冻结，含 §1 变更管理口径）
+- 治理同步：README/CODEBUDDY §2/context-injection §五 补 prd.md 条目
+
+### Added — 需求层启动（2026-12-04）
+- docs/research/nutrition-system-planning.md：全面规划调研草案（需求因果链 / 11 项能力域=8 勾选+3 补全 / 四类机构映射矩阵 / 数据口径与合规约束 / 分期建议 / 6 项待决；2026-12-04 二次收敛：能力域 18→11、手机端定位拍板为响应式 Web+小程序扫码）
+- CODEBUDDY §1 与 constitution Identity：因果链摘要落位（宪法 PATCH 至 v1.0.2）；技术栈仍留 ADR 002
+
 ### Added
 - 项目规范结构骨架：CODEBUDDY.md、constitution.md、.codebuddy/rules（3 always + 5 agent-requested）、specs/plans/checks/docs 体系、hooks 占位（2026-12-02）
 - ADR 001：项目规范结构选型

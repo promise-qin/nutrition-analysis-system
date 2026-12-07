@@ -4,15 +4,17 @@
 > 性质：跨功能的不可变原则；具体操作化在三条 always 规则里，本文件避免重复（单一事实源）。
 > 只写跨功能原则，不提任何具体功能（Spec Kit 特性）；修改需走 ADR 并按下方版本规则。
 
-**VERSION**: 1.0.0
+**VERSION**: 1.1.0
 **RATIFIED_DATE**: 2026-12-03
-**LAST_AMENDED_DATE**: 2026-12-03
+**LAST_AMENDED_DATE**: 2026-12-04
 
 分级语义：**MUST** = 硬性违反即缺陷；**SHOULD** = 默认遵守，偏离需说明理由；**MAY** = 可选。
 
 ## Identity
 
-膳食营养分析系统——三端互通（Web / Windows 桌面联网+离线 / 移动端）的膳食营养分析软件，VibeCoding（agentic engineering）方式开发，SDD 全链流程，主力工具 CodeBuddy。
+专业膳食营养分析系统：先 B 端（医院临床营养 / 营养咨询 / 学校企业食堂 / 健身减脂四类）后 C 端，三端互通（Web 机构管理与报告，手机浏览器响应式全功能使用 / Windows 桌面离线全功能+联网同步 / 微信小程序扫码查看报告）。VibeCoding（agentic engineering）方式开发，SDD 全链流程，主力工具 CodeBuddy。
+
+需求因果链与能力域全景见 `docs/research/nutrition-system-planning.md`；本文件只承载跨功能原则，不重复需求细节。
 
 ## Must Always
 
@@ -36,7 +38,7 @@
 
 ## Tech Stack
 
-**[待 ADR 002 拍板]**（三端各自选型；本节填充后触发 LAST_AMENDED_DATE 更新与关联文件检查）。
+已定（ADR 002，2026-12-04）：后端芋道 RuoYi-Vue-Pro（Java，MIT）+MySQL；前端 React+antd 6+Vite SPA；桌面 Electron（差分更新+境内私有更新服务器）；小程序原生微信；部署境内云+Docker Compose；API 契约=OpenAPI 构建期落盘→前端类型生成+CI 强制同步；工程=芋道 Maven 原生+前端 pnpm 独立（OpenAPI 串联）。完整决策链（两次反转）、依据分层与风险缓解纪律见 `docs/decisions/002-tech-stack.md`。
 
 ## 文档即活工件
 

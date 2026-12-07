@@ -17,6 +17,7 @@ checks/                   # 可机械验证检查脚本（doc_consistency.js + c
 docs/
   decisions/              # ADR 架构决策记录
   research/               # 调研报告（VibeCoding 规范研究等）
+  prd.md                  # B 端产品需求文档（功能全景 PRD）
   ecosystem-index.md      # 生态资源索引（带评估结论，C4 新鲜度监控）
   archive/specs/          # 已完成功能 spec 归档
 temp/                     # 一次性产物（收尾即删，gitignore）
