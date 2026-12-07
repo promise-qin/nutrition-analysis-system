@@ -18,14 +18,17 @@
 - 事实源：settings.json/rules frontmatter/checks 清单/HARD_BLOCK/memory 清单——结构化可读，非散文。
 - C5 货币性检查：干跑比对现文件，事实变了忘更新即 error（被 commit 门禁拦）。
 
-## 网络预热：github_warmup.sh（不是检查脚本，是 agent 工具）
+## API 后备推送：github_api_push.js（不是检查脚本，是 agent 工具）
 
-- `bash checks/github_warmup.sh`：等待 `github.com` 的 git 传输链路进入稳定窗口再退出 0——沙箱出网经 LiteSandbox 代理 → 系统代理 → GitHub，`github.com` **阵发不可用**（可用性窗口阵发出现，冷窗口可持续 3 分钟以上），`api.github.com` 无此问题。详见 memory/pitfalls.md。
-- 信号：对 `info/refs?service=git-upload-pack` 发无凭据请求，**返回 401 = 该次请求通**（不是错误）；**连续 2 次 401** 才算热（实测单次 401 后下一请求约半数失败，连续 2 次后 14/14 成功）。上限 24 次、间隔 4 秒（≈5 分钟）；超时 exit 1 并给出下一步。
-- **只预热，不执行任何 git 网络操作**：commit_gate 只看外层命令文本，脚本内调 git 等于绕过"禁止 push main"门禁。用法固定为 `bash checks/github_warmup.sh && git push`（coding-discipline 第 10 条）。
-- 零依赖：`bash` / `curl` / `git remote get-url`（仅取 URL）。不改代理配置、不碰凭据、不写死端口。
-- 退出码：0 = 链路已热；1 = 超时未热 / 非 git 仓库 / 无 origin（2 保留给 hook 阻断，本脚本不用）。
+- `node checks/github_api_push.js`（**无参数**，只操作当前分支）：`git push` 因 `github.com` 冷窗口失败（502/schannel/Empty reply）时用——走恒稳的 `api.github.com` 逐对象推送（blob → tree → commit → ref）。pull 不适用（等窗口或稍后重试）。详见 memory/pitfalls.md。
+- 用法（coding-discipline 第 10 条）：先正常 `git push`，网络失败才转本脚本；不盲目重试。
+- **SHA 一致性**：GitHub API 原样保留 author/committer 时区偏移与 message 字节（含尾换行）——脚本按本地 commit 精确字节重建，逐级比对 SHA，**远程 commit 与本地 SHA 完全一致，无需本地对齐**。任何不一致立即 fail-closed 中止（远端 ref 不动）。
+- **防绕过"禁止 push main"三层**：脚本内 fail-closed 拒 main（ADR 003：main 只接受 PR squash）；commit_gate 显式识别本脚本调用（视同 push，main 上照走 push-main 规则）；规则层第 10 条。
+- blob 上传走 `gh api --input` JSON body（`-f` 撞 Windows 命令行 32K 上限）；API 抖动自动重试 2 次；`force:false`（服务端拒非 ff，等价 git push 的 ff 检查）；新分支时校验首个 commit 的父在远程（stacked 分支须基分支先合并）。
+- token 全程由 `gh` 从 keyring 注入，脚本不经手。
+- 退出码：0 成功/无领先 commit；1 拒绝或失败（stderr 说明下一步）。
 
+（2026-12-07 移除 `github_warmup.sh` 预热脚本——只能等窗口不能创造窗口，长冷窗口 20 分钟+ 失效；演进史见 pitfalls/CHANGELOG）
 ## 已实装：doc_consistency.js（治理层漂移守卫）
 
 运行：`node checks/doc_consistency.js`（日常）/ `--hook`（Stop hook 模式，HARD_BLOCK 开关在脚本头）。

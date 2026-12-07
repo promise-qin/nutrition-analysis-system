@@ -257,8 +257,13 @@ try {
   // 解析（pushTarget / isForce）也必须用检出为 push 的那个片段，不能用整条 command——
   // 否则 `warmup.sh && git push` 会把 warmup.sh 当 refspec、`-c "git push -f"` 的 -f 被剥引号吞掉。
   const segs = expandForCheck(command);
+  // API 后备推送脚本（checks/github_api_push.js）视同 push：它不经 git 传输（commit_gate 看不到其内部），
+  // 故在 hook 层显式识别——即使脚本被篡改，main 防线仍在此层生效（纵深防御，脚本内另拒 main）。
+  // 合成片段 `git push` 使 pushTarget 落到 currentBranch；该脚本无参数，无 refspec 注入面。
+  const isApiPush = /github_api_push\.js/.test(stripHeredocs(command));
+  if (isApiPush) segs.push('git push');
   const isCommit = segs.some(isGitCommit);
-  const isPush = segs.some(isGitPush);
+  const isPush = isApiPush || segs.some(isGitPush);
   const isMerge = segs.some(isGitMerge);
   if (!isCommit && !isPush && !isMerge) process.exit(0); // 廉价退出
 
@@ -293,10 +298,20 @@ try {
 
   // ---- push 规则 ----
   if (isPush) {
-    const pushSeg = segs.filter(isGitPush).pop();
-    const { target, isDelete, isForce } = pushTarget(pushSeg);
+    // 遍历全部 push 片段（链式/包装/合成段可能并存）：任一 force→main 恒 deny；
+    // 解析目标取第一个真实片段（合成段 `git push` 无 refspec，落在 currentBranch——API 脚本语义正确）。
+    // 2026-12-07 复核发现：`.pop()` 取最后片段会被合成段顶掉真实 force 段（`api_push && git push -f origin main` 降级 warn）。
+    const pushSegs = segs.filter(isGitPush);
+    for (const seg of pushSegs) {
+      const { target, isForce: segForce, isDelete: segDelete } = pushTarget(seg);
+      if (target === PROTECTED && !segDelete && segForce) {
+        denyGit(`拒绝：force push 到 ${PROTECTED}（ADR 003，无合法场景）。\n  → 本地重做后 push 到特性分支走 PR`);
+      }
+    }
+    const pushSeg = pushSegs.find(s => !/^git push$/.test(s.trim())) || pushSegs[0] || 'git push';
+    const { target, isDelete } = pushTarget(pushSeg);
     if (target === PROTECTED && !isDelete) {
-      if (isForce) denyGit(`拒绝：force push 到 ${PROTECTED}（ADR 003，无合法场景）。\n  → 本地重做后 push 到特性分支走 PR`);
+      // force 检测已在上方片段遍历完成（任一 force→main 恒 deny）——此处只走 push main 的 warn/deny 档
       enforceOrWarn(false, `直接 push 到 ${PROTECTED}`, HINT_MAIN);
     } else if (!isDelete) {
       // 特性分支 push：跑文档门禁（与 commit 同检查——commit 与 push 之间工作区可能有新变化）
