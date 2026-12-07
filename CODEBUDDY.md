@@ -53,6 +53,10 @@
          不改代码迁就文档（agent 对过时指令的盲从是实证风险，arXiv 2610.30571）
      4.8 挂起态承诺："待 X 后做 Y" 不写散文，登记 memory/open-facts.md + 行内 [fact:id] 标记；
          决策落地 = 登记表改 decided → 跑 doc_consistency → C6 红出所有引用者逐个修
+     4.9 提交触发（任一命中即 commit，ADR 003）：一个逻辑变更完成且检查链绿 / 改了 3+ 文件 /
+         危险操作前（git checkout/stash/reset、批量脚本、依赖升级）/ 会话收尾前 / 用户要求；
+         回退未提交改动会丢失 >50 行有意义工作 = 早该 commit。commit 后立即 push 当前分支；
+         切换上下文前（任务/分支/会话结束）必须 push——commit 是本地的，push 才是异地备份
      4.6 指令优先级（冲突时从高到低）：constitution §Must Never > 用户当次指令 > 特性 spec >
          agent-requested 规则/SKILL > always 规则与本文件其余 > 既有代码模式 > 框架默认 -->
 
@@ -72,8 +76,18 @@
        body 只写"为什么"（改了什么 diff 已有），72 列换行；多行提交用 heredoc（git commit -F -），禁多个 -m
        footer：实现/推翻决策写 Refs: ADR-NNN；agent 参与的 commit 加 Co-authored-by: CodeBuddy (<model>) <codebuddy@users.noreply.github.com>
          （CodeBuddy 无自动署名机制，须靠本条保证；人类始终是 author；amend/rebase 保留已有 trailer）
-       禁止：--no-verify / reset --hard / clean -f / push --force；结构/规范变更注明动机或指向 ADR/计划 -->
-<!-- 行为机制：PostToolUse 改治理文件自动注入 [SYNC-DUTY]；PreToolUse 拦 git commit 跑文档一致性检查（HARD_BLOCK=true：漂移未清 deny 阻断，2026-12-04 翻转）——义务三级落位法见 ADR 001 增补六 -->
+       禁止：--no-verify / reset --hard / clean -f / push --force；结构/规范变更注明动机或指向 ADR/计划
+     提交内容（ADR 003）：Git 只放"重建项目所需且不能被重建的东西"——源码/测试/文档/ADR/配置模板
+       .env.example/依赖声明+锁文件/迁移脚本/AI 指令文件（.codebuddy/ 与本文件，CodeBuddy 官方建议提交）；
+       绝不提交：密钥 .env *.pem/构建产物 dist target/依赖目录 node_modules/编译二进制/日志缓存/*.local.*
+       （CODEBUDDY.local.md settings.local.json）/IDE 本地状态；>100MiB 硬拒，安装包走 Releases
+     分支与 PR（ADR 003，全部走 PR）：main 只接受 PR squash 合入，禁直接 push、禁 force push（commit_gate 拦）；
+       特性分支 agent/<slug>，短命 ≤1 会话，可多个 commit（wip(scope): 存档点，合并前整理，wip 永不进 main）；
+       流程：git switch -c agent/<slug> → 小 commit + push 分支 → 自审（git diff --stat origin/main...HEAD、
+       先读删除行、grep 自造 skip/disable/TODO、单看规则文件改动、跑 run_all）→ gh pr create --base main
+       --title "<type>(<scope>): <描述>"（= squash 后的 commit subject）→ 网页看一眼 → gh pr merge --squash
+       --delete-branch → git switch main && git pull --ff-only；PR 正文按 .github/PULL_REQUEST_TEMPLATE.md -->
+<!-- 行为机制：PostToolUse 改治理文件自动注入 [SYNC-DUTY]；PreToolUse 拦 git commit/push/merge 跑文档一致性检查（HARD_BLOCK=true：漂移未清 deny 阻断，2026-12-04 翻转）——义务三级落位法见 ADR 001 增补六；git 操作门禁见 ADR 003 -->
 
 ## 6. 边界与安全
 <!-- 指向 .codebuddy/rules/safety.md（always）；此处只写项目特定红线 -->

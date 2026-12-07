@@ -17,3 +17,16 @@ temp/*
 # 通用
 .DS_Store
 Thumbs.db
+
+# 日志
+*.log
+
+# IDE 本地状态（github/gitignore 模板模式：整目录忽略，反向排除团队共享的 4 个文件）
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+# 工程产物（target/ node_modules/ dist/ 等）000-scaffolding 实建时按真实产物补——不预写幽灵规则 [fact:scaffolding-000]

@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-07 提交与推送规范（ADR 003）
+- 根因：26 文件裸奔 3 天 + 拆分时两次数据险情——§5 只定了 commit 格式，提交内容/时机/分支/推送全空白
+- 三轮检索定稿【官方 GitHub/Anthropic/Google/npm/CodeBuddy】：提交内容判据（重建所需且不可重建）、AI 指令文件逐项裁决（`.codebuddy/` 提交、`*.local.*` 不提交）、锁文件必提交、>100MiB 硬拒
+- 提交触发清单入 CODEBUDDY §4.9（3+ 文件 / 危险操作前 / 会话收尾前 / 逻辑变更绿——Anthropic harness 研究：commit 是 agent 的 undo）
+- **全部走 PR + squash only**：特性分支 `agent/<slug>`，PR 标题 = Conventional Commits，正文 = 信任摘要模板；单人 PR 是自审仪式，用清单变成检查点；风险分级方案保留为退路
+- `commit_gate.js` 扩展为 git 操作门禁：push main → warn/deny，force push main 恒 deny，push 特性分支跑文档检查，main 上 merge/wip → warn/deny；红绿 24 例
+- `.gitignore` 补通用项（`*.log` `.idea/` `.vscode/*` 反向排除 4 文件）；`.github/PULL_REQUEST_TEMPLATE.md`；git 全局配置 3 条（init.defaultBranch / fetch.prune / push.autoSetupRemote）
+- 约束：GitHub Free 私有仓无分支保护——强制性靠 agent 侧门禁，Pro 可加真保护
+
 ### Added — 2026-12-07 挂起态承诺根治（ADR 001 增补九）
 - 根因：ADR 002 定案后 15 处"待技术栈"在 C1-C5 全绿下漏网——四分法没有"挂起态承诺"（"待 X 后 Y"，X 发生时所有引用者同时过时）这一类；SYNC-DUTY 固定枚举四项漏了全部 15 文件；"待定事实"与"引用者"之间无链接
 - `memory/open-facts.md` 待定事实登记表（id/状态/决策落点）+ 文档行内 `[fact:id]` 标记；**C6 事实引用检查**：id 未登记→error，登记表 decided 但标记行仍含"待"字→error。决策落地=登记表改 decided→C6 红出全部引用者
