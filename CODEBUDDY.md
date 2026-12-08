@@ -81,7 +81,7 @@
        .env.example/依赖声明+锁文件/迁移脚本/AI 指令文件（.codebuddy/ 与本文件，CodeBuddy 官方建议提交）；
        绝不提交：密钥 .env *.pem/构建产物 dist target/依赖目录 node_modules/编译二进制/日志缓存/*.local.*
        （CODEBUDDY.local.md settings.local.json）/IDE 本地状态；>100MiB 硬拒，安装包走 Releases
-     分支与 PR（ADR 003，全部走 PR）：main 只接受 PR squash 合入，禁直接 push、禁 force push（commit_gate 拦）；
+     分支与 PR（ADR 003，全部走 PR）：main 只接受 PR squash 合入，禁直接 push、禁 force push、禁 main 上任何 commit（三均 commit_gate deny——main 上 commit 属第四规则，2026-12-07 加固）；
        特性分支 agent/<slug>，短命 ≤1 会话，可多个 commit（wip(scope): 存档点，合并前整理，wip 永不进 main）；
        流程：git switch -c agent/<slug> → 小 commit + push 分支（push 网络失败→node checks/github_api_push.js，见 coding-discipline 第 10 条）
        → 自审（git diff --stat origin/main...HEAD、

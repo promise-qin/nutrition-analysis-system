@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-07 治理加固收尾：第四门禁规则 + agent 自保护 hook（PR #7）
+- **commit_gate 第四规则**："main 上任何 commit → deny"（用户拍板）——补齐"本地攒 commit 再绕路"盲区（pitfalls"分支盲区"条：push main/force push 已拦但 commit 动作放行）；main 从此只在 PR 合并时前进。RED 21/0（main 普通提交 4 形态 allow=盲区事实）→ GREEN 21/21（三既有规则、特性分支放行、文档门禁、崩溃注入、真实主题 13/13 零退化）
+- **self_guard.js 实装**（PreToolUse matcher Write|Edit，ADR 001 增补三落地）：agent 自保护——保护集 `.codebuddy/hooks/`、`.codebuddy/settings.json`、`.git/`（执行底），`rules/` `skills/` 刻意放行（治理演进高频路径，已有 SYNC-DUTY+commit 门禁链，全目录 deny 卡死演进）。红绿 22/22：保护集 10 形态 deny（绝对/反斜杠/正斜杠/大小写/相对变体）、例外与业务文件放行、边界输入（无 file_path/非 JSON/无 stdin）放行、崩溃注入可观测（exit 0+stderr 堆栈）
+- **防线实弹验证（意外实证）**：settings.json `_comment` 文字更新被刚注册的 self_guard 真实拦截——PreToolUse Write|Edit hook 会话中途注册即生效（超官方 FAQ"需新会话"口径，与 PostToolUse 即时生效实证同型）；`_comment` 更新改走补丁流程（temp/patch 由用户确认）
+- settings.json 注册 self_guard（第六条 hook 条目）；C3 断言加 self_guard.js 存在；HOOK-FACTS 镜像再生成；ADR 001 增补三/ADR 003 决策 4/CODEBUDDY §5 同步
+
 ### Changed — 2026-12-07 治理收尾：git 门禁翻 deny + wip 词表 + 崩溃安全可观测（PR #6）
 - **`GIT_ENFORCE=true`**：push main / main 上 merge / main 上 wip 三规则翻 deny——观察期自 `22e037d` 经 PR #1-#5 五周期零误报（pending-rules 触发条件达成）；force push main 恒 deny 不变；误报回退=改回 false + pitfalls 登记 + 告知用户
 - **`COMMIT_RE` type 词表补 `wip`**：ADR 003 决策 2 死条文修复——规范允许 `wip(scope):` 存档点、消息门禁自 `f8f3cdc` 起全拒（与"句末无句号"同构失效、方向相反）；wip 特性分支放行、main 上走 wip 规则（翻 deny 后该规则首次可达）
