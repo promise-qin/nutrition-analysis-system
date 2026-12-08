@@ -26,7 +26,7 @@
 ## 需讨论区
 
 <!-- 跨类别/需要用户拍板的：- YYYY-MM-DD 要求描述 —— 疑问点 -->
-（空）
+- 2026-12-08 commit_gate 链式命令分支误判（PR #12 归档时实证：`git switch -c agent/x && git commit ...` 整串被解析——switch 尚未执行，当前分支仍 main → "main 上 commit" deny）—— 疑问点：三选一 a) 只记 pitfalls 一行规避法（拆开执行，零代码成本）b) 修 commit_gate 解析逻辑（`git switch` 段前置短路，成本中）c) 不动。agent 倾向 a（工具局限如实记录，与"任意 .sh 包装"已知局限同型）
 
 ## 已定稿归档区
 
