@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-08 000 spec 评审确认：严格审视修 4 处后 Approved（SDD specify 相位闭合）
+- **审视**（用户指令"以成熟规范为主严格完整审视，没问题则确认"）：官方骨架逐项对照通过（结构/优先级/GWT/SC/WHAT-HOW 分界全绿）；发现 4 处纪律执行瑕疵——①FR-002/003/004 一行两"系统应"（违反自定 EARS 可测性纪律"一行一 SHALL"，拆为编号下子行；FR-003 被动句"产物系统应被 gitignore"改主动句式）②Feature Branch 头指向 agent/scaffolding-spec 已删分支（squash 合并后死引用——时新性教训复发形态，改 PR #15→#18 演进链）③故事 2 Independent Test"本地命令与 CI 断言均红"与 Why"不依赖 CI 扩展"矛盾（P2 独立性修复：CI 场景归故事 3）④FR-006 行内 walking skeleton 整段论证瘦身（依据由 decisions.md 流水行承载，spec 行内留指针）
+- **评审门闭合**：Status: Draft → Approved（2026-12-08 用户评审确认）——spec 全部开放项与纪律问题清零；specs/README 状态行同步"已过评审门"；待办 #1 更新（spec 过门 ✓，下一节点=plan 相位每相位新会话）
+- 验证：node checks/run_all.js 全绿；修复后逐 FR 行"系统应"计数 ≤1 核对通过
+- 下一相位：plan（specs/000-scaffolding/plan.md 复制 _templates 新骨架）——大决策项=芋道引入形态；新会话执行（每任务新开会话纪律）
+
 ### Fixed — 2026-12-08 壳取舍收口：000 spec 最后开放项拍板（壳不进 000，随切片 3 竖切）
 - **调研**（用户问"成熟规范怎么说"，四路）：Walking Skeleton/Tracer Bullet 原典（骨架只碰交付路径的层；垂直切片判据=用户可见/可演示——空壳不满足；"agent 放任会横向堆砌"反模式警示）+ Electron 工程实践（壳 ~60 行级极薄、共享靠前端标准实践而非预建适配层）+ spec-kit 生态对架构问题沉默（回答来自 walking skeleton 一系）+ 切片 3 计划原文本就含壳与离线
 - **拍板落地**：spec FR-006 NEEDS CLARIFICATION 解除（壳不进 000、随切片 3；desktop/mobile 端级规则填充显式改挂切片 3）+ 非目标节定语 + 待办 #6 触发条件拆分（frontend-web+§3 回填=000 实建时；desktop/mobile=切片 3）——**000 spec 全部开放项至此收口，评审门实质完备**
