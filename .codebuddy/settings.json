@@ -73,6 +73,16 @@
             "timeout": 20
           }
         ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CODEBUDDY_PROJECT_DIR/.codebuddy/hooks/self_guard.js\"",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }

@@ -6,7 +6,7 @@
  *   - commit + 检查通过 → exit 0 静默放行
  *   - commit + 有 error + HARD_BLOCK=false（观察期）→ exit 2：stderr 传给 agent（agent 自观察——见漂移详情修复后重试，误报即观察信号）
  *   - commit + 有 error + HARD_BLOCK=true → JSON permissionDecision:"deny"（deny 消息含下一步动作）
- *   - push 到 main / main 上 merge / main 上 wip commit → deny（GIT_ENFORCE=true，2026-12-07 翻转：观察期经 PR #1-#5 零误报；false=观察期回退档）；force push main 恒 deny
+ *   - push 到 main / main 上 merge / main 上 wip commit / main 上任何 commit（第四规则，2026-12-07） → deny（GIT_ENFORCE=true；false=观察期回退档）；force push main 恒 deny
  *   - push 特性分支 → 跑 doc_consistency（commit 与 push 之间工作区可能有新变化）
  * HARD_BLOCK 开关从 checks/doc_consistency.js 头部读取（单一事实源，与 Stop hook 同步升级）。
  * 词法级剥引号防误杀：-m "fix git commit bug" 不算 commit 命令。
@@ -339,14 +339,18 @@ try {
     process.exit(0);
   }
 
-  // ---- commit 规则（现有 + wip 在 main）----
+  // ---- commit 规则（main 上 commit 一律 deny：普通提交 + wip 存档点）----
   // 解析用检出为 commit 的片段（非整条 command）——`bash -c "git commit -m \"x\""` 的 -m 在整条命令里
   // 因嵌套引号匹配不上而被跳过校验（2026-12-07 复核发现）。展开后的片段已剥一层引号，可直接解析。
+  // 第四规则（2026-12-07 用户拍板）：main 只接受 PR squash 合入——commit 动作本身即拒，不再依赖
+  // "push 时才拦"（本地攒 commit 的绕路组合在源头被堵，pitfalls 2026-12-07"分支盲区"条根治）。
   const commitSeg = segs.filter(isGitCommit).pop() || command;
   if (branch === PROTECTED) {
     const subj = extractSubject(commitSeg);
     if (subj !== null && /^wip(\(|:)/i.test(subj)) {
       enforceOrWarn(false, `在 ${PROTECTED} 上提交 wip: 存档点`, `wip 只在特性分支：先 git switch -c agent/<slug>`);
+    } else {
+      enforceOrWarn(false, `在 ${PROTECTED} 上直接 commit`, `${PROTECTED} 只接受 PR squash 合入（ADR 003）：git switch -c agent/<slug> → commit → push 分支 → gh pr create --base main`);
     }
   }
 

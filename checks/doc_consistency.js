@@ -134,8 +134,8 @@ function checkAssertions() {
   if (!fs.existsSync(path.join(D, 'skills', 'session-close', 'SKILL.md'))) {
     err('.codebuddy/skills/session-close', 0, 'C3', 'session-close SKILL.md 缺失（收尾两清单与交接的承载件）');
   }
-  // 注入/门禁 hook 文件存在（双注入 + 信号 + 门禁）
-  for (const h of ['inject_context.js', 'remind_core.js', 'post_tool_duty.js', 'commit_gate.js']) {
+  // 注入/门禁 hook 文件存在（双注入 + 信号 + 门禁 + 自保护）
+  for (const h of ['inject_context.js', 'remind_core.js', 'post_tool_duty.js', 'commit_gate.js', 'self_guard.js']) {
     if (!fs.existsSync(path.join(D, 'hooks', h))) {
       err('.codebuddy/hooks', 0, 'C3', `hook 文件缺失: ${h}`);
     }
