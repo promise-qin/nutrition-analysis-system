@@ -4,7 +4,7 @@
 > 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
 > 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口待 000-scaffolding 实建（技术栈已定 ADR 002） [fact:scaffolding-000]。
 
-> **last_reviewed: 2026-12-07**（活文档集统一要求，C4 守护；改内容时同步更新）
+> **last_reviewed: 2026-12-08**（活文档集统一要求，C4 守护；改内容时同步更新）
 
 ## 总入口：run_all.js（ADR 001 增补七，双引擎）
 
@@ -38,7 +38,7 @@
 | C1 死路径 | 8 个核心治理文档反引号路径引用逐一存在性验证 | error |
 | C2 清单一致性 | memory/ 实际 .md 文件 ↔ README 清单双向差集 | error |
 | C3 关键声明 | always 规则 frontmatter、hook 文件、settings.json 五事件、temp/.gitkeep 跟踪态、local 不跟踪、secrets/ 不存在、session-close skill 存在 | error |
-| C4 新鲜度 | 活文档集（25 个，与 C6 共用 collectLiveDocs）缺 `last_reviewed` → error；日期 >90 天 → warn；宪法 LAST_AMENDED_DATE / CHANGELOG 最新条目 >90 天 → warn | error / warn |
+| C4 新鲜度 | 活文档集（与 C6 共用 collectLiveDocs，动态计数不手写——2026-12-08 审计"25 个"漂移后去数字）缺 `last_reviewed` → error；日期 >90 天 → warn；宪法 LAST_AMENDED_DATE / CHANGELOG 最新条目 >90 天 → warn | error / warn |
 | C5 事实镜像 | README GOV-FACTS / 注入说明 HOOK-FACTS 标记块与 render_facts 干跑一致（结构化事实变了忘更新即红） | error |
 | C6 事实引用 | 活文档中 `[fact:id]` 标记 ↔ memory/open-facts.md 登记表：id 未登记 → error；登记表 `decided` 但标记行仍含"待"字 → error（决策落地时顺标记找出所有引用者） | error |
 

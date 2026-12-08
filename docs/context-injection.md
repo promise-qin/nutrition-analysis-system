@@ -1,6 +1,6 @@
 # 项目结构与上下文注入说明
 
-> **last_reviewed: 2026-12-07**（结构性变化时按 CODEBUDDY.md §4.5 同步对象清单当次更新本文档）
+> **last_reviewed: 2026-12-08**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档）
 > 本文是《VibeCoding 规范与最佳实践研究报告》（docs/research/）与 ADR 001 在本项目的操作手册：
 > 谁在什么时候被自动注入、谁需要显式触发、各目录职责与相互影响。
 > 机制依据：CodeBuddy 官方文档《规则》《记忆》《Skills》《Hooks》《上下文》五页 + CLI《权限规则》《安全中心》两页。
@@ -36,9 +36,9 @@
 
 ## 二、根目录文件
 
-### CODEBUDDY.md（主事实源，65 行）
+### CODEBUDDY.md（主事实源）
 
-- **职责**：项目定位、三端架构形态、构建/测试命令（治理层已实装；业务工程命令待 000-scaffolding 实建 [fact:scaffolding-000]）、目录地图（含 memory/）、工作纪律索引（§4.1-§4.6：上下文分工/SDD/文档纪律+渐进规范/文档维护触发/指令优先级）、全局例外约定。每次对话自动全文注入（规则页：项目级主文件，从工作目录向上逐级查找加载）。
+- **职责**：项目定位、三端架构形态、构建/测试命令（治理层已实装；业务工程命令待 000-scaffolding 实建 [fact:scaffolding-000]）、目录地图（含 memory/）、工作纪律索引（§4.1-§4.9：上下文分工/SDD/文档纪律+渐进规范/文档维护触发/指令优先级/文档与事实冲突/挂起态承诺/提交触发）、全局例外约定。每次对话自动全文注入（规则页：项目级主文件，从工作目录向上逐级查找加载）。
 - **注入机制**：对话启动时由外到内加载（用户级先、项目级后，项目级可覆盖个人偏好）；`@路径` 导入会在加载时**全量展开**（最多 5 层），因此本文件刻意不用 @ 导入——需要时 AI 按目录地图自行读取。
 - **互作要点**：本文件存在时 **AGENTS.md 不被读取**（官方明确）。子目录 CODEBUDDY.md 在 AI 处理该目录文件时动态加载（就近原则）——三端代码目录各自建 CODEBUDDY.md 可实现端级就近上下文。
 - **触发条件**：无需触发，每次对话自动加载。
@@ -220,7 +220,7 @@
 5. **always 配额纪律**：新增 always 需极强理由；默认走 agent-requested。单条 >1 万字符或 always 合计 >10 万字符触发官方告警线。
 6. **CODEBUDDY.md 有无的连锁**：存在时 AGENTS.md 失效；将来跨工具协作建薄 AGENTS.md 指针即可（切换成本 ≈ 1 文件，ADR 001 决策）。
 7. **约束四层分工**：判断型→规则（ceiling）；必达文本→双 hook 注入（软送达）；人审→ask；硬红线→deny/未来 PreToolUse+Stop（floor）。"enforce the floor, instruct the ceiling"。
-8. **同步对象清单（§4.5）**：结构性变化（规则/hooks/permissions/目录增删）当次同步四项——①README ②CODEBUDDY.md 目录地图 ③本注入说明文档 ④memory/README。防"靠记忆执行同步"的失效（ADR 001 增补四教训）。
+8. **同步义务（§4.5）**：结构性变化（规则/hooks/permissions/目录增删）当次同步受影响文档——同步对象不靠枚举（2026-12-07 事故：固定四项漏了 15 个文件），跑 `node checks/doc_consistency.js` 按红项修（C1 死路径/C2 清单/C4 活文档/C5 事实镜像/C6 事实引用）。防"靠记忆执行同步"的失效（ADR 001 增补四/增补九教训）。
 9. **渐进式规范**（§4.4）：新要求发现→memory/pending-rules.md 暂存→判据三问分流→批量定稿；分界口诀：要 agent 做或不做→规范要求；仅记录知识→文档。
 
 ---
@@ -242,4 +242,4 @@
 | checks 脚本 | checks/（按真实工程定命名） | lint/typecheck/test 入口（pnpm 工程为 JS/TS，Maven 侧走 mvn 命令） |
 | 硬生效 hooks | .codebuddy/hooks/ + settings.json | PreToolUse 危险命令拦截 + Stop 完成契约扩展至代码维度（文档维度与 commit 门禁已实装；实施标准见 ADR 001 增补三） |
 | 契约细则 | .codebuddy/rules/api-contracts.md + specs/*/contracts/ | 三端数据模型与变更流程 |
-| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | 待启动（前置：营养数据源技术决策） [fact:scaffolding-000] |
+| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | 已启动：spec 至评审门（PR #15 起草、PR #16 官方骨架重写+EARS）；实建（命令回填/规则填充）仍挂 [fact:scaffolding-000] |

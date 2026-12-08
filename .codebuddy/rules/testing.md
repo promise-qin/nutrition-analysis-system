@@ -2,7 +2,7 @@
 description: 测试纪律：verify 先行、复现测试、真实可运行的验收命令、测试验证意图。涉及测试编写、bug 修复、功能验收的任务适用。
 alwaysApply: true
 enabled: true
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-08
 ---
 
 # 测试纪律（always）
