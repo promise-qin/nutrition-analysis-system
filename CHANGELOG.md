@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-08 SessionStart 治理待办行计数修复 + 本地陈旧跟踪引用清理（PR #9）
+- **根因**：`inject_context.js` governanceTodo() 用全文正则把"已定稿归档区"6 条已完成 `[x]` 项一并计入任务待办数——每个会话注入"任务待办 13 条"（实际未完成 7 条），信号层系统性虚报；发现于 2026-12-08 全项目完整分析（探索代理定位计数逻辑）
+- **修复**：任务待办计数改分节匹配（`## 任务待办区` 区内、仅 `[ ]` 未完成项）——与相邻暂存计数同型，不引入新模式。红绿实跑：RED 13 → GREEN 7；补丁脚本幂等二跑正确拒绝（目标行 0 处即中止，文件不动）
+- **补丁通道**：self_guard 拦 Write|Edit 于 `.codebuddy/hooks/` 属设计行为——用户当轮授权（路线 C 拍板），走 Bash node 一次性脚本（精确单行替换 + 回读校验 + 失败即中止，`settings.json _comment` 先例）；脚本用后即删（temp/ 纪律）
+- **陈旧跟踪引用**：`origin/agent/docs-sync-semantics` 系本地缓存残留非远程残留——API 权威核实（`gh api branches`：远程只剩 main，PR #8 合并时分支已删），`git branch -rd` 本地删除零网络操作；期间 `git push --delete` / `git fetch --prune` 均撞 github.com 冷窗口（已知路由层问题），按纪律第 10 条不盲目重试、转 API 定案
+- 验证：run_all 双引擎全绿；doc_consistency 0 error 0 warning
+
 ### Fixed — 2026-12-07 语义漂移清理：12 处时态性散文对齐实态（PR #8）
 - **根因**：C4 只看日期、C5 只比结构化镜像——时态性散文（计数/"待办见…"/"观察期"档位/枚举清单）无事实锚点，机器抓不到；PR #6/#7 的同步聚焦主行，周边行漏跟（pitfalls"状态描述型文本四次过时"结构性盲区再现）
 - **修复 12 处**：testing.md（always 规则内"Stop 观察期 warn-only/挂 run_all"→阻断档+doc_consistency——每次会话注入的过时表述）；CODEBUDDY §4.2 准则计数 13→14（四原则+10 条）；目录地图"4 hooks"→6 个 hook 条目（含 self_guard）；行为机制行补第四规则与自保护；context-injection 五处（准则计数与第 10 条新标题、self_guard 待办→已实装、ADR 枚举补 003、C3 五事件+C4 error 档、四层→五层程序化生效）；README skills"预留"→session-close、hooks 行补两门禁；render_facts GOV-FACTS 模板补 self_guard+镜像再生成
