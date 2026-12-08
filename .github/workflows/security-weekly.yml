@@ -1,0 +1,31 @@
+# 每周全历史秘密扫描：gitleaks 规则更新后能识别旧泄露，PR 增量扫不到的补层
+# 触发：每周一 18:30 UTC（成熟项目惯例错峰时间，如 JupyterLab 18:34）
+name: Security Weekly
+
+on:
+  schedule:
+    - cron: '30 18 * * 1'
+  workflow_dispatch: # 支持手动触发，供规则升级或事件响应时即时重扫
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-weekly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gitleaks-full-history:
+    name: 全历史秘密扫描
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          fetch-depth: 0 # 全历史
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'false' # 红绿可见即用，不刷 PR 评论

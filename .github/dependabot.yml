@@ -1,0 +1,20 @@
+# 依赖治理：仅 github-actions 生态（仓库现存唯一依赖生态——workflow 里的 action 引用）。
+# 刻意不配 npm/maven：无 package.json/pom.xml，配置了会导致 Dependabot 任务持续失败
+# （文档实证的坑——"只声明仓库里真实存在的包生态"）。000-scaffolding 实建后按工程补配。
+version: 2
+updates:
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      timezone: 'Asia/Shanghai'
+    groups:
+      actions-dependencies:
+        patterns:
+          - '*'
+    commit-message:
+      prefix: 'ci'
+      scope: 'github-actions'
+    labels:
+      - 'dependencies'

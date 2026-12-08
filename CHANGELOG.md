@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-08 CI 全面骨架：GitHub Actions 四类机器检查 + 成熟规范引入（ADR 003 增补一）
+- **动机**：PR 模板"run_all 全绿"此前是 agent 自证勾选（自己报告跑了）——CI 把它变成远程机器判据；调研两轮 15 项（GitHub 官方/OpenSSF/芋道/spec-kit/成熟仓库实态）后按用户拍板"永久免费档 + 全面骨架"落地
+- **workflow**：`ci.yml`（push main + PR，三 job——checks 跑 run_all 双引擎 / audit 用 actionlint+zizmor 自审全部 workflow"CI 审 CI" / gitleaks 秘密扫描）+ `security-weekly.yml`（每周一 schedule 全历史 gitleaks，规则更新后能识别旧泄露）；供应链三支柱全应用：`permissions: contents: read` 顶层显式、全部第三方 action 钉完整 SHA+版本注释（`gh api` 现取）、concurrency 取消旧跑
+- **依赖治理**：`dependabot.yml` 仅 github-actions 生态 weekly 分组 PR——只声明仓库真实存在的生态（无 package.json 配 npm 会持续失败，文档实证的坑）；npm/maven 挂 000-scaffolding
+- **社区文件**：`SECURITY.md`（GitHub 安全政策标准结构：私有安全公告报告渠道、处置流程"先轮转后清理"与 safety 红线一致）+ `CODEOWNERS`（官方语法：默认 @promise-qin + 治理执行底/检查链/.github/根级宪法敏感路径；免费档不能强制 review 但触碰时自动请求）；CONTRIBUTING/CODE_OF_CONDUCT 暂缓（服务对象为外部贡献者，等价内容已由 CODEBUDDY/README/sdd-workflow 承载）
+- **钉版本**：run_all.js 引擎 1 `@agentwares/agentsmd-lint@0.1.2`——本地与 CI 同版本可复现；本地复跑全绿（评分 75/B 基线不变，两 error 均为 000-scaffolding 豁免项）
+- **免费档口径**（用户拍板永久免费档）：个人私有仓无 rulesets（API 实证 403）无 secret scanning（Pro 亦无）——远程 CI 定位红绿可见，合并阻断强制仍由本地三层防线承担（commit_gate/PR 纪律/squash 流程），架构自洽
+- 验证：本地 run_all 全绿；PR `gh pr checks` 三 job 全绿（audit 全绿 = workflow 通过自己引入的成熟标准）；ADR 003 增补一/后果②/CODEBUDDY §3/README/decisions 同步
+
 ### Fixed — 2026-12-08 commit_gate 只读误杀收窄 + 规划文档待决项 6 收口（PR #10）
 - **根因**：isApiPush 用文件名宽匹配 `/github_api_push\.js/`——设计意图是"API 推送脚本视同 push"（纵深防御），但 `head -30 checks/github_api_push.js` 等只读命令同样命中；合成段 `git push` 落到 `currentBranch()`（当时 main）→ 误判"直接 push 到 main"→ deny。发现于 2026-12-08 ask 模式全项目审计（探索代理实跑撞上），属项目已两次踩过的"规范写了/实现过宽/探针没测到反例"同构失效——原红绿 38 例只测正例（执行形态视同 push），未钉"只读提及"反例边界
 - **修复**：识别锚定 node 直调段首（segs 片段级匹配，heredoc 剥离与 `-c` 一层展开自动继承）；识别探针 11/11（只读 4 放行 + 直调 5 deny + 对照 + heredoc 守卫），全量回归 17/17 零退化（push main 四形态/包装穿透/merge/wip/第四规则/消息门禁/廉价退出）；补遗假阳性守卫（`grep -n node <file>` 段首锚定）与引号/绝对路径直调支持。补丁走 self_guard 授权通道（Bash node 一次性脚本+回读校验+幂等拒绝）

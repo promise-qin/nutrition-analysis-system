@@ -33,6 +33,8 @@
 <!-- 已实装（治理层，零依赖）：node checks/run_all.js —— 双引擎检查链（成熟 agentsmd-lint+自研 doc_consistency C1-C6，详见 checks/README.md） -->
 <!-- 事实镜像维护：node checks/render_facts.js --write —— README 状态段/注入说明 hook 表标记块再生成（C5 货币性检查守护） -->
 <!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；HARD_BLOCK=true 阻断档（漂移未清 exit 2 强制处理），2026-12-04 观察期零误报后翻转 -->
+<!-- 远程 CI（GitHub Actions，2026-12-08 实装，ADR 003 增补一）：push/PR 触发四类检查——治理（run_all）/工作流自审（actionlint+zizmor）/秘密扫描（gitleaks）/依赖治理（Dependabot github-actions 生态）；
+     永久免费档口径：远程为红绿可见无合并阻断（个人私有仓无 rulesets），强制仍靠本地三层防线；引擎 1 已钉版本 @0.1.2 与 CI 同源 -->
 
 ## 4. 工作纪律索引
 <!-- 4.1 上下文分工：团队约定→本文件+rules；团队决策→ADR(docs/decisions/)；
