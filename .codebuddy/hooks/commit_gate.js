@@ -10,6 +10,9 @@
  *   - push 特性分支 → 跑 doc_consistency（commit 与 push 之间工作区可能有新变化）
  * HARD_BLOCK 开关从 checks/doc_consistency.js 头部读取（单一事实源，与 Stop hook 同步升级）。
  * 词法级剥引号防误杀：-m "fix git commit bug" 不算 commit 命令。
+ * 链式分支推断（2026-12-08，PR #12 误判根治）：git switch/checkout -b 经 && 链到达的动作段，
+ * 按命令文本推断"将切至"分支判定（PreToolUse 时 git switch 尚未执行，磁盘 .git/HEAD 还是旧分支）；
+ * 非 && 到达（; || & |）或无切换段 → 回退磁盘分支（fail-closed 宁可误拦不漏拦）。
  */
 'use strict';
 const fs = require('fs');
@@ -69,6 +72,39 @@ function splitSegments(cmd) {
   return out;
 }
 
+// splitSegs：与 splitSegments 同规则切片，但保留每片段的前置连接符（sep ∈ && || ; & |；首段 sep 为空串）。
+// 用途：链式分支推断需要"到达方式"语义——&& = 前段成功才执行（git switch 成功 ⟺ 分支已切，可推断）；
+// 其余（; || & |）= 无条件到达或失败路径也到达（switch 可能未执行，推断不安全，须回退磁盘分支）。
+function splitSegs(cmd) {
+  const s = String(cmd);
+  const out = [];
+  let cur = '';
+  let sep = '';
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === "'" || c === '"') {
+      const q = c;
+      let j = i + 1;
+      while (j < s.length && s[j] !== q) j += (q === '"' && s[j] === '\\') ? 2 : 1;
+      cur += s.slice(i, j + 1);
+      i = j + 1;
+      continue;
+    }
+    if (c === '&' || c === '|' || c === ';') {
+      if (cur.trim()) out.push({ text: cur, sep });
+      cur = '';
+      if (s[i + 1] === c) { sep = c + c; i += 2; } // && / ||（; 不会连续两个）
+      else { sep = c; i += 1; }
+      continue;
+    }
+    cur += c;
+    i += 1;
+  }
+  if (cur.trim()) out.push({ text: cur, sep });
+  return out;
+}
+
 // 取 `sh -c '<...>'` / `bash -c "<...>"` 的 -c 引号内容；无匹配返回 ''（只展开一层，不递归）
 function shDashCInner(seg) {
   // 双引号分支须越过 \" 转义（`bash -c "git commit -m \"x\""`），否则在首个 \" 处截断取到残缺命令
@@ -115,10 +151,21 @@ function expandForCheck(cmd) {
   return segs;
 }
 
+// gitSubcommand：判定 cmd 是否以 git SUBCMD 形态调用（子命令位 token 匹配——参数里的同形词不算）。
+// 2026-12-08 第二误报族根治：宽正则 `\bgit\b[^;&|]*\bcommit\b` 把分支名/文件名里的 commit-
+// 当子命令（`git switch -c agent/commit-gate-branch-infer` 被 deny"main 上 commit"实测）。
+// 子命令位定义：git [单 token 全局 flag]* SUBCMD（-C dir 属单 token 形态；多 flag 链后置场景
+// 覆盖由 token 遍历天然支持——SUBCMD 只要出现在 flag 区之后的首个非 flag token 位即算）。
+function gitSubcommand(cmd, sub) {
+  const toks = stripQuoted(cmd).trim().split(/\s+/).filter(Boolean);
+  if (toks[0] !== 'git') return false;
+  let i = 1;
+  while (i < toks.length && toks[i].startsWith('-') && toks[i] !== sub) i += 1; // 跳过全局 flag
+  return toks[i] === sub;
+}
 function isGitCommit(cmd) {
-  const bare = stripQuoted(cmd);
-  // git commit（含 -C 子目录、多 flag 后置；不含 git log --grep commit 等查询）
-  return /\bgit\b[^;&|]*\bcommit\b/.test(bare) && !/\bgit\b[^;&|]*\b(log|show|reflog)\b/.test(bare);
+  // 子命令位是 commit 且非查询形态（log --grep commit 的 commit 在参数位，天然不命中）
+  return gitSubcommand(cmd, 'commit') || gitSubcommand(cmd, 'c');
 }
 
 // ---------- commit-msg 校验（CODEBUDDY §5 规范；MSG_ENFORCE 控制 warn / deny） ----------
@@ -183,8 +230,66 @@ function currentBranch() {
   } catch (_) { return ''; }
 }
 
-function isGitPush(cmd) { return /\bgit\b[^;&|]*\bpush\b/.test(stripQuoted(cmd)); }
-function isGitMerge(cmd) { return /\bgit\b[^;&|]*\bmerge\b/.test(stripQuoted(cmd)); }
+// ---------- 链式分支推断（2026-12-08，PR #12 误判根治） ----------
+// 根因：PreToolUse 在 git switch 执行前运行，currentBranch() 读磁盘 .git/HEAD 仍是旧分支——
+// `git switch -c X && git commit` 的 commit 落判在旧分支（main）上被误 deny（PR #12 实录）；
+// 对偶面 D1/D3：从特性分支 `git switch main && git commit` 的真实 main 提交被漏放（反向盲区）。
+// 根治：解析命令文本，模拟片段序列的分支状态——git switch X / git checkout -b|-B X 之后、
+// 且后续动作段全部经 && 到达 → 动作按"将切至 X"判定。推断不成立 → 磁盘分支（fail-closed）。
+
+// 从片段解析分支切换意图，返回目标分支名或 null。从严识别：
+// 段首 token 必须是 git（防 `echo git switch -c X` 伪装）；switch --detach 不推断（无分支状态）；
+// checkout 仅 -b/-B 全推断；裸 `git checkout X` 仅 X === main 时推断（X 可能是文件——任意推断会在
+// 「X 是文件且磁盘 main」象限 fail-open；限定 main 三象限全 fail-closed：分支 main 拦真提交、
+// 文件 main+磁盘 main 本就该 deny、磁盘 feature+文件 main 误 deny 属安全方向）。
+// switch 直切已存在分支（如 `git switch main`）同样推断：分支存在则拦真 main 提交（D1），
+// 不存在则 && 短路后续不执行（deny 一个不会执行的命令是安全方向，无伤害）。
+function switchTarget(seg) {
+  const bare = stripQuoted(String(seg)).trim();
+  const toks = bare.split(/\s+/).filter(Boolean);
+  if (toks[0] !== 'git') return null;
+  let i = 1;
+  while (i < toks.length && toks[i].startsWith('-') && toks[i] !== '-c' && toks[i] !== '-b' && toks[i] !== '-B' && toks[i] !== '--create') i += 1; // 跳过单 token 全局 flag
+  const sub = toks[i];
+  if (sub === 'switch') {
+    if (/(^|\s)--detach(\s|$)/.test(bare)) return null;
+    const flagIdx = toks.findIndex((t, k) => k > i && (t === '-c' || t === '--create'));
+    if (flagIdx >= 0) { const t = toks[flagIdx + 1]; if (t && !t.startsWith('-')) return t; }
+    const operands = toks.slice(i + 1).filter((t) => !t.startsWith('-'));
+    if (operands.length >= 1) return operands[0];
+    return null;
+  }
+  if (sub === 'checkout') {
+    const flagIdx = toks.findIndex((t, k) => k > i && (t === '-b' || t === '-B'));
+    if (flagIdx >= 0) { const t = toks[flagIdx + 1]; if (t && !t.startsWith('-')) return t; }
+    const first = toks[i + 1];
+    if (first && !first.startsWith('-') && first === PROTECTED) return first;
+    return null;
+  }
+  return null;
+}
+
+// 有效分支：门禁判定的分支。规则（fail-closed）：
+//   顺序扫 segPairs（含 sep）；switch/checkout -b 段更新 inferred；
+//   动作段（commit/push/merge）非 && 到达 → 立即回退磁盘分支；&& 到达且 inferred 非 null → 标记已用。
+//   推断被实际使用 → inferred；否则磁盘分支。sh -c 内层不参与（不可见内部，从严按磁盘）。
+function effectiveBranch(diskBranch, segPairs) {
+  let inferred = null;
+  let used = false;
+  for (const p of segPairs) {
+    const st = switchTarget(p.text);
+    if (st !== null) { inferred = st; continue; }
+    if (isGitCommit(p.text) || isGitPush(p.text) || isGitMerge(p.text)) {
+      if (p.sep !== '&&') return diskBranch;
+      if (inferred !== null) used = true;
+    }
+  }
+  return used && inferred !== null ? inferred : diskBranch;
+}
+
+
+function isGitPush(cmd) { return gitSubcommand(cmd, 'push') || gitSubcommand(cmd, 'pu'); }
+function isGitMerge(cmd) { return gitSubcommand(cmd, 'merge'); }
 
 // 解析 push 的目标分支与 force 标志。
 // refspec 形态（任一指向 PROTECTED 即算 push main）：`main` / `origin main` / `HEAD:main` / `+main`（+ = force）
@@ -269,7 +374,11 @@ try {
   const isMerge = segs.some(isGitMerge);
   if (!isCommit && !isPush && !isMerge) process.exit(0); // 廉价退出
 
-  const branch = currentBranch();
+  const branch = effectiveBranch(currentBranch(), splitSegs(stripHeredocs(command)));
+  // pushTarget 内部 currentBranch() 兜底（无 refspec/HEAD 解析）须用推断分支——A4：`git switch -c X && git push`
+  // 按磁盘旧分支误判目标为 main。经 override 通道注入（与红绿探针同通道；hook 进程短生命周期 env 不外泄；
+  // 无推断时 branch=disk，赋值无语义变化）。
+  process.env.COMMIT_GATE_BRANCH_OVERRIDE = branch;
 
   // ---- commit-msg 校验（纯解析、无 IO）——置于 push/merge 分支之前 ----
   // 否则 `git commit -m "x" && git push` 会被 push 分支的 exit 短路，消息门禁失效（2026-12-07 复核发现）。
