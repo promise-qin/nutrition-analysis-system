@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-08 壳取舍收口：000 spec 最后开放项拍板（壳不进 000，随切片 3 竖切）
+- **调研**（用户问"成熟规范怎么说"，四路）：Walking Skeleton/Tracer Bullet 原典（骨架只碰交付路径的层；垂直切片判据=用户可见/可演示——空壳不满足；"agent 放任会横向堆砌"反模式警示）+ Electron 工程实践（壳 ~60 行级极薄、共享靠前端标准实践而非预建适配层）+ spec-kit 生态对架构问题沉默（回答来自 walking skeleton 一系）+ 切片 3 计划原文本就含壳与离线
+- **拍板落地**：spec FR-006 NEEDS CLARIFICATION 解除（壳不进 000、随切片 3；desktop/mobile 端级规则填充显式改挂切片 3）+ 非目标节定语 + 待办 #6 触发条件拆分（frontend-web+§3 回填=000 实建时；desktop/mobile=切片 3）——**000 spec 全部开放项至此收口，评审门实质完备**
+- **配套决策**：数据访问单点集中留 plan 相位 FR-002 技术约束（切片 3 包壳返工量控制点），不预建能力抽象层（YAGNI）
+- 验证：node checks/run_all.js 全绿；spec 内 NEEDS CLARIFICATION 零残留（grep 核对）；待办 #6 与 FR-006 口径一致
+
 ### Fixed — 2026-12-08 文档时新性修复：全仓审计 15 处 C1-C6 盲区过时点 + lint 选型拍板收口
 - **审计**（用户诉求"工作区不存在过时性"）：机械检查全绿下人工比对 git 历史发现 15 处过时——5 处 last_reviewed 落后于实际改动（sdd-workflow/testing/context-injection/CODEBUDDY/ecosystem-index，C4 只查存在+90 天不比对提交日期）、7 处时态散文（最重：context-injection "specs 待启动/前置数据源决策"三重过时；"同步对象四项"与 §4.5 去枚举化矛盾；"65 行"行数漂移）、3 处计数漂移（"25 个活文档"实为 24）
 - **修复**：A 类 5 处日期对齐；B 类 7 处改写（specs 首号行改"已启动至评审门"、去枚举化口径、§4.1-§4.9 补齐、规划文档 §7-1 触发条件新口径+USDA 占位注记、ADR 002 待办行补注同步引擎推迟）；C 类根治=去数字（checks/README C4 行数手写计数移除，动态计数）；ADR 001:97 与 CHANGELOG:111 按时点快照不追改

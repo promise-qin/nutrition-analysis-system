@@ -5,7 +5,7 @@
 **Feature Branch**: agent/scaffolding-spec（PR #15 起草；本文为官方骨架对齐重写）
 **Input**: 里程碑决策——工程骨架先行，数据源决策后移至切片 0 schema 前（2026-12-08 用户拍板）
 
-<!-- last_reviewed: 2026-12-08 -->
+<!-- last_reviewed: 2026-12-08（壳取舍收口：全部 NEEDS CLARIFICATION 清零，评审门实质完备） -->
 
 ## 用户故事与测试
 
@@ -66,8 +66,7 @@ PR 上的 CI 能构建双工程并断言契约同步；治理文档的反事实�
 - **FR-003**（契约管线）：**若**后端接口变更后未重新生成前端类型，**系统应**在契约同步断言中失败（非零退出）；生成产物**系统应**被 gitignore 且挂构建依赖。三坑预防（date-time 统一 string / springdoc 强制 required / 禁改名注解）按 ADR 002 决策 6 落地为断言
 - **FR-004**（lint 入口）：**当**代码含风格或格式违规时，**系统应**以非零退出报告具体违规位置；干净骨架上**系统应**通过。选型（2026-12-08 拍板，依据归 plan 相位）：后端 Spotless（格式化+检查）+ Checkstyle（P3C 规则集精简版）；前端 ESLint flat + Prettier。SpotBugs 缺陷检查为切片 1 前置任务（业务代码出现时引入），SonarQube 不引入
 - **FR-005**（本地环境）：**当** `docker compose up` 启动依赖服务且后端启动后，**系统应**通过健康检查端点返回正常
-- **FR-006**（治理回填）：**当** implement 收尾时，**系统应**完成 CODEBUDDY §3 真实命令回填、agentsmd-lint dev-env/test 豁免解除、端级规则正文填充触发（frontend-web 必做；desktop/mobile 范围视下条 NEEDS CLARIFICATION）
-  [NEEDS CLARIFICATION: Electron/小程序壳是否进 000——倾向不进（随切片 3），代价是 desktop/mobile 规则填充失去代码锚需改挂切片 3]
+- **FR-006**（治理回填）：**当** implement 收尾时，**系统应**完成 CODEBUDDY §3 真实命令回填、agentsmd-lint dev-env/test 豁免解除、端级规则正文填充（frontend-web 必做——desktop/mobile 壳不进 000、随切片 3 竖切落地，其规则填充同步改挂切片 3 触发；2026-12-08 拍板，依据 walking skeleton 原则：空壳无用户可见行为不满足切片判据，壳+离线层应作为切片 3 竖切一起到达）
 - **FR-007**（CI 扩展）：**若** PR 引入破坏性契约变更或构建失败，**系统应**在 CI job 中以红状态呈现（免费档口径：远程红绿可见，强制靠本地门禁）
 - **FR-008**（同步引擎占位）：**系统应**为同步引擎保留接口占位（不实装，实装在切片 3）——细节推迟已由 ADR 002 待办行补注收口（2026-12-08 拍板）
 
@@ -88,7 +87,7 @@ PR 上的 CI 能构建双工程并断言契约同步；治理文档的反事实�
 ## 非目标
 
 - 任何业务功能与数据模型——含营养数据源、成分库 schema（切片 0；本相位禁止建模，防占位数据结构先入为主导致换源返工）
-- Electron 壳与小程序壳（倾向随切片 3 三端落地——见 FR-006 NEEDS CLARIFICATION）
+- Electron 壳与小程序壳（不进 000，随切片 3 三端落地竖切到达——2026-12-08 拍板；desktop/mobile 端级规则填充同步挂切片 3）
 - 同步引擎实装（切片 3；FR-008 仅留占位）
 - 芋道管理屏（租户/角色/菜单）React 重建（切片 2，ADR 002 后果④）
 - 生产部署与境内云（compose 仅为本地开发环境）
