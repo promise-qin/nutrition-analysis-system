@@ -32,7 +32,7 @@ function main() {
 
   // --- 引擎 1：成熟基座（非 --hook/--gate 模式才跑；慢链且豁免项在门禁语境是噪音）---
   if (!HOOK_MODE && !GATE_MODE) {
-    const e1 = runEngine('agentsmd-lint', 'npx', ['-y', '@agentwares/agentsmd-lint', '.',
+    const e1 = runEngine('agentsmd-lint', 'npx', ['-y', '@agentwares/agentsmd-lint@0.1.2', '.',
       '--file', 'CODEBUDDY.md', '--min-score', String(MIN_SCORE)]);
     if (e1.code === 0 || (e1.code !== null && !/timed out|ENOENT|not recognized|fetch failed|ETARGET|E404/i.test(e1.out))) {
       // 工具真实运行：npx 退出码反映 --min-score/--no-fail 语义。我们传了 --min-score 60：

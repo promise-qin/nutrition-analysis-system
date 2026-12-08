@@ -2,7 +2,7 @@
 
 三端互通（Web / Windows 桌面联网+离线 / 移动端）的膳食营养分析软件。以 VibeCoding（agentic engineering）方式开发，SDD 全链流程，主力工具 CodeBuddy。
 
-> **last_reviewed: 2026-12-07**（活文档集统一要求，C4 守护；改内容时同步更新）
+> **last_reviewed: 2026-12-08**（活文档集统一要求，C4 守护；改内容时同步更新）
 
 远程：`https://github.com/promise-qin/nutrition-analysis-system`（私有；HTTPS + Git Credential Manager 认证）
 
@@ -18,6 +18,7 @@ constitution.md           # 项目宪法（SDD 相位前读）
 specs/                    # SDD 活工件（每功能 NNN-目录，完成后归档 docs/archive/specs/）
 plans/                    # 轻量计划（小任务双轨）
 checks/                   # 可机械验证检查脚本（doc_consistency.js + commit 门禁联动）
+.github/                  # CI 工作流（治理检查/自审/秘密扫描）+ Dependabot + SECURITY/CODEOWNERS + PR 模板
 docs/
   decisions/              # ADR 架构决策记录
   research/               # 调研报告（VibeCoding 规范研究等）
@@ -45,3 +46,4 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 - 功能级：走 `specs/` SDD 相位（specify→plan→tasks→implement），见 `.codebuddy/rules/sdd-workflow.md`
 - 小任务：走 `plans/` 轻量计划
 - 纪律：编码四原则 / 测试 verify 先行 / 安全红线（三条 always 规则自动生效）
+- CI：push/PR 触发 GitHub Actions 四类机器检查（治理/自审/秘密扫描/依赖）；永久免费档口径下远程为红绿可见，合并强制靠本地门禁（ADR 003 增补一）

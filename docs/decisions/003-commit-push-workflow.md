@@ -76,7 +76,7 @@ push/merge/wip 新规则于 2026-12-07 翻 deny（`GIT_ENFORCE=true`：观察期
 
 - **正面**：agent 每次 run 有独立分支，坏 run 可整段丢弃；main 历史线性且每个 commit 对应一个 PR，`git log --oneline` 即变更清单；commit 时机有触发清单，不再靠记性；push 有门禁。
 - **①PR 在单人是自审仪式，不是协作**——搜索结论直言"单人无 reviewer，PR 的审是空的"。本方案用"自审清单 + PR 模板"把仪式变成检查点；若实战发现纯摩擦，退路是风险分级（低风险直推、agent 任务级 run 走分支）——这是被否方案 B。
-- **②无平台强制**：Free 私有仓无分支保护，agent 可绕过门禁（`git push origin HEAD:main` 变体、改 hooks 路径）。门禁是"提高命中率"不是"不可能"。GitHub Pro（$4/月）可加真分支保护——等有第二人协作或需 CI 强制时再升。**包装绕过的现状（2026-12-07 修补后）**：链式（`&&` / `||` / `|`）与 `sh -c` 包装已堵（commit_gate 按引号感知分片检测，解析同用片段）；**任意 `.sh` 文件包装无法静态看穿**——如实记为已知局限，靠 coding-discipline 第 10 条规则层禁止，不假装堵住。**API 推送路径的防绕过**（`checks/github_api_push.js`，2026-12-07 实装）：脚本不经 git 传输，门禁看不见其内部——三层防线：脚本内 fail-closed 拒 main + commit_gate 显式识别脚本调用（视同 push，红绿 6 形态；**2026-12-08 识别收窄**：锚定 `node` 直调段首，文件名宽匹配误杀只读提及 `head`/`grep`/`cat`——只读放行、直调/链式/`-c` 展开仍视同 push，识别探针 11 例 + 全量回归 17 例零退化）+ 规则层；E2E 双验（新分支 4 commit、已有分支 1 commit，SHA 全一致）。
+- **②无平台强制**：Free 私有仓无分支保护，agent 可绕过门禁（`git push origin HEAD:main` 变体、改 hooks 路径）。门禁是"提高命中率"不是"不可能"。GitHub Pro（$4/月）可加真分支保护——~~等有第二人协作或需 CI 强制时再升~~（用户 2026-12-08 拍板**永久免费档**，见增补一：远程侧定位红绿可见，不靠升档买强制）。**包装绕过的现状（2026-12-07 修补后）**：链式（`&&` / `||` / `|`）与 `sh -c` 包装已堵（commit_gate 按引号感知分片检测，解析同用片段）；**任意 `.sh` 文件包装无法静态看穿**——如实记为已知局限，靠 coding-discipline 第 10 条规则层禁止，不假装堵住。**API 推送路径的防绕过**（`checks/github_api_push.js`，2026-12-07 实装）：脚本不经 git 传输，门禁看不见其内部——三层防线：脚本内 fail-closed 拒 main + commit_gate 显式识别脚本调用（视同 push，红绿 6 形态；**2026-12-08 识别收窄**：锚定 `node` 直调段首，文件名宽匹配误杀只读提及 `head`/`grep`/`cat`——只读放行、直调/链式/`-c` 展开仍视同 push，识别探针 11 例 + 全量回归 17 例零退化）+ 规则层；E2E 双验（新分支 4 commit、已有分支 1 commit，SHA 全一致）。
 - **③每条 PR 多 2-3 步**（开分支 / 建 PR / 合并）——装 `gh` 后 agent 全程自动，人只需网页看一眼。
 - **④ `.gitignore` 只补与工程栈无关的通用项**（`*.log` `.idea/` `.vscode/*` 反向排除）；`target/` `node_modules/` `dist/` 等 000-scaffolding 按真实产物补，防幽灵规则。
 
@@ -92,3 +92,16 @@ push/merge/wip 新规则于 2026-12-07 翻 deny（`GIT_ENFORCE=true`：观察期
 - 首个 PR（本 ADR 所在）走通全流程：标题规范格式、Squash 后 main 一个 commit、远程分支自动删除
 - `.gitignore` 新规则 `git check-ignore -v` 命中，`.vscode/settings.json` 不命中
 - 2026-12-07 翻 deny 红绿（PR #6，49/49 全绿、RED 档 17 例 flip 用例先行记录）：三条 deny 分支可达（push main 11 形态 / main merge 2 / main wip 2）；链式/`-c`/`+refspec`/heredoc/API 脚本/混合 force 全穿透；合规 push 放行；恒 deny 与消息门禁回归零退化；真实主题 13/13；崩溃注入例（catch exit 0 放行 + stderr 诊断含堆栈）与漂移注入例（deny→复原放行）；逐例断言 stderr 无 `[commit_gate] ERROR`
+
+## 增补一：远程 CI 层（永久免费档，2026-12-08）
+
+**背景**：PR 模板要求"run_all 全绿"此前是 agent 自证勾选（自己报告跑了）；GitHub Actions 让它变成远程机器判据。调研（2026-12-08，官方文档 + 实测口径）确认免费档私有仓能力边界：无分支保护/rulesets（API 实证 403）、无 secret scanning/push protection（Pro 个人仓亦无，需组织版 GHAS）、auto-merge 静默不生效。
+
+**决策**（用户拍板：永久免费档 + 全面 CI 骨架）：
+1. **CI 定位 = 红绿可见，不是远程强制**。合并阻断强制仍由本地三层防线承担（commit_gate PreToolUse / PR 纪律 / squash 流程）——三层防线架构自洽，CI 是第四层"远程镜像"，防止 PR 自证漂移。
+2. **全面骨架 = 四类机器检查**（成熟项目的四支柱一次立起，构建面挂 000-scaffolding）：治理检查（run_all 双引擎）+ 工作流自审（actionlint 语法/语义 + zizmor 安全审计——"CI 审 CI"）+ 秘密扫描（gitleaks 官方 action，PR 增量 + 每周一全历史 schedule）+ 依赖治理（Dependabot 仅 github-actions 生态——只声明真实存在的生态，npm/maven 挂 000）。
+3. **供应链加固三支柱**全应用：`permissions: contents: read` 顶层显式声明（默认只读）+ 第三方 action 钉完整 commit SHA + 版本注释（`gh api` 现取，禁抄旧值）+ 不可信输入不进 `run:` 脚本。
+4. **`checks/run_all.js` 引擎 1 钉版本**：`@agentwares/agentsmd-lint@0.1.2`——本地与 CI 同版本可复现（与 `--min-score 60` 基线口径一致）。
+5. **社区文件按成熟规范完整引入**：SECURITY.md（GitHub 安全政策标准结构；报告渠道 = 私有安全公告，处置流程"先轮转后清理"与 safety 红线一致）+ CODEOWNERS（官方语法；免费档不能强制 code owner review 但 PR 触碰敏感路径时自动请求 review——可用层）。CONTRIBUTING.md / CODE_OF_CONDUCT.md 暂缓：服务对象为外部贡献者，等价内容已由 CODEBUDDY/README/sdd-workflow 承载，重复引入违反单一事实源。
+
+**验证**：PR `gh pr checks` 三 job 全绿（checks/audit/gitleaks）——audit job 全绿 = workflow 通过它自己引入的成熟标准（自审闭环）；合并后 main push 触发同一 workflow；下周一 schedule 首跑全历史扫描；gitleaks-action"个人仓免费"由首跑实证。

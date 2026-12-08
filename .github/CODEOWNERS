@@ -1,0 +1,19 @@
+# CODEOWNERS——GitHub 官方语法（https://docs.github.com/zh/repositories/managing-your-repositories-settings-and-features/customizing-your-repository/about-code-owners）
+# 免费档私有仓不能强制 code owner review，但 PR 触碰以下路径时会自动请求 review（可用层）。
+# 规则按后者覆盖前者的优先级生效：越具体的路径规则优先级越高。
+
+# 默认所有者：仓库所有内容
+* @promise-qin
+
+# 治理执行底与门禁（变更需人工过目——commit_gate/self_guard/settings 的改动直接影响防线）
+/.codebuddy/hooks/ @promise-qin
+/.codebuddy/settings.json @promise-qin
+/.git/ @promise-qin
+
+# 检查链与 CI 自身（检查器被改坏 = 全部下游判断失效）
+/checks/ @promise-qin
+/.github/ @promise-qin
+
+# 主事实源与宪法（治理体系根文件）
+/CODEBUDDY.md @promise-qin
+/constitution.md @promise-qin
