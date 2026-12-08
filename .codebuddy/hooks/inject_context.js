@@ -57,7 +57,8 @@ function governanceTodo() {
     const stash = pr.split(/## 暂存区\n([\s\S]*?)(?=\n## )/)[1] || '';
     const n = (stash.match(/^- \d{4}-/gm) || []).length;
     if (n > 0) lines.push(`pending-rules 规范暂存 ${n} 条（≥5 触发批量定稿）`);
-    const todo = (pr.match(/^- \[[ x]\] \d{4}-/gm) || []).length;
+    const todoArea = pr.split(/## 任务待办区\n([\s\S]*?)(?=\n## )/)[1] || '';
+    const todo = (todoArea.match(/^- \[ \] \d{4}-/gm) || []).length;
     if (todo > 0) lines.push(`任务待办 ${todo} 条（收尾/开工先看）`);
   } catch (_) { /* 静默 */ }
   try {
