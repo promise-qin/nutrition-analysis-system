@@ -1,5 +1,5 @@
 {
-  "_comment": "CodeBuddy 项目级配置。permissions=硬生效层（官方 Claude Code 式语法，deny>ask>allow，deny 全作用域合并；来源官方权限规则文档）。deny 依据宪法 Must Never 可判定子集+agent 自保护（执行底必须是 agent 改不到的地方）；ask=新依赖人审（宪法 Must Always 的 ask 化）。hooks=双注入 hook（软送达）+信号（PostToolUse）+门禁（PreToolUse commit/Stop 收尾，HARD_BLOCK 阻断档），方案与摘录源见 CODEBUDDY.md §4.5。待 000-scaffolding：Stop 完成契约扩展至代码维度（lint/test）+ CI gitleaks（ADR 001 待办）。注：Edit(.codebuddy/**) deny 实测未拦截 Edit 工具，自保护改走 PreToolUse hook 的待办见 memory/pending-rules.md。",
+  "_comment": "CodeBuddy 项目级配置。permissions=硬生效层（官方 Claude Code 式语法，deny>ask>allow，deny 全作用域合并；来源官方权限规则文档）。deny 依据宪法 Must Never 可判定子集；ask=新依赖人审（宪法 Must Always 的 ask 化）。注：Edit(.codebuddy/**) deny 实测不拦截 IDE Edit 工具（IDE 5.0 权限在安全中心），agent 自保护已改走 PreToolUse self_guard hook（2026-12-07 实装，保护 hooks//settings.json/.git/ 执行底；rules/skills/ 走 SYNC-DUTY+commit 门禁）。hooks=双注入 hook（软送达）+信号（PostToolUse）+门禁（PreToolUse commit/self_guard + Stop 收尾，HARD_BLOCK 阻断档），方案与摘录源见 CODEBUDDY.md §4.5。待 000-scaffolding：Stop 完成契约扩展至代码维度（lint/test）+ CI gitleaks（ADR 001 待办）。",
   "permissions": {
     "deny": [
       "Read(./.env)",

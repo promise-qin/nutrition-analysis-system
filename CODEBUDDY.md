@@ -16,7 +16,7 @@
 | 路径 | 用途 | 自动注入? |
 | .codebuddy/rules/ | 行为规则（3 always + agent-requested） | always 全文 / 其余仅元数据 |
 | .codebuddy/skills/ | session-close 收尾交接（HANDOFF 五节格式+悬空待办核对） | 元数据常驻，正文按需 |
-| .codebuddy/hooks/ + settings.json | 4 hooks：双注入（SessionStart/UserPromptSubmit）+ 信号（PostToolUse SYNC-DUTY）+ 门禁（PreToolUse commit/Stop 收尾，HARD_BLOCK=true 阻断） | 程序化生效 |
+| .codebuddy/hooks/ + settings.json | 6 个 hook 条目：双注入（SessionStart/UserPromptSubmit）+ 信号（PostToolUse SYNC-DUTY）+ 门禁（PreToolUse commit/git 操作门禁 + Write\|Edit 自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断） | 程序化生效 |
 | specs/ | SDD 活工件（每功能 NNN-目录：spec/plan/tasks） | 否，相位时读 |
 | plans/ | 轻量计划（小任务） | 否 |
 | checks/ | 可机械验证检查脚本（run_all 双引擎总入口：成熟 agentsmd-lint+自研 C1-C6；render_facts 事实镜像生成） | 否，verify 步骤引用 |
@@ -39,7 +39,7 @@
         个人偏好→记忆（本机，不随仓库）；一次性任务要求→对话内直接说
      4.2 SDD 流程：功能级开发必须走 specs/ 相位（见 .codebuddy/rules/sdd-workflow.md）；
         进入相位前先读根目录 constitution.md（不用 @ 导入，避免每次注入）；
-        编码纪律现为 13 条准则结构（Karpathy 四原则 + agent 工作流 9 条）
+        编码纪律现为 14 条准则结构（Karpathy 四原则 + agent 工作流 10 条）
      4.3 temp/ 纪律：脚本与中间产物放 temp/，任务收尾当场删除
      4.4 文档纪律：结构性变化（新增目录/功能）当次同步 README.md；
          渐进式规范：发现新要求→memory/pending-rules.md 暂存→判据三问分流→批量定稿（头部有流程说明）
@@ -89,7 +89,7 @@
        --title "<type>(<scope>): <描述>"（= squash 后的 commit subject）→ 网页看一眼 → gh pr merge --squash
        --delete-branch → git switch main && git pull --ff-only → 本地分支 git branch -D（squash 后祖先关系断，-d 会拒；
        先比对 git rev-parse <branch>^{tree} 与 main^{tree} 一致再删）；PR 正文按 .github/PULL_REQUEST_TEMPLATE.md -->
-<!-- 行为机制：PostToolUse 改治理文件自动注入 [SYNC-DUTY]；PreToolUse 拦 git commit/push/merge 跑文档一致性检查（HARD_BLOCK=true：漂移未清 deny 阻断，2026-12-04 翻转）——义务三级落位法见 ADR 001 增补六；git 操作门禁见 ADR 003 -->
+<!-- 行为机制：PostToolUse 改治理文件自动注入 [SYNC-DUTY]；PreToolUse 拦 git commit/push/merge（含 main 上任何 commit 的第四规则）跑文档一致性检查（HARD_BLOCK=true：漂移未清 deny 阻断，2026-12-04 翻转）+ Write|Edit 拦自改执行底（self_guard，hooks/settings.json/.git/）——义务三级落位法见 ADR 001 增补六；git 操作门禁见 ADR 003 -->
 
 ## 6. 边界与安全
 <!-- 指向 .codebuddy/rules/safety.md（always）；此处只写项目特定红线 -->

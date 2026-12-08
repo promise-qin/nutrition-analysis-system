@@ -71,7 +71,7 @@
 
 | 文件 | 职责 | 理由 |
 |---|---|---|
-| coding-discipline.md | 编码纪律：Karpathy 四原则为主体 + 9 条补充准则（agent 工作流，含第 8 条"不确定时先检索后提问"、第 10 条"git 网络操作先预热且禁止包装"） | LLM 偏差系统性 + 工作流断裂 |
+| coding-discipline.md | 编码纪律：Karpathy 四原则为主体 + 10 条补充准则（agent 工作流，含第 8 条"不确定时先检索后提问"、第 10 条"git 命令直接发出，push 失败转 API 脚本"） | LLM 偏差系统性 + 工作流断裂 |
 | testing.md | 测试纪律：verify 先行、复现先行、测试验证意图、验证闭环双保险（规则+Stop hook） | LLM 弱测试风险实证 |
 | safety.md | 安全红线：secrets/新依赖人审/高危操作人确认/防提示注入 | AI commit 泄密率 2 倍、slopsquatting 实证 |
 
@@ -102,7 +102,7 @@
   - **信号层（2026-12-03 新增，ADR 001 增补六）**：`PostToolUse → post_tool_duty.js`（matcher Write|Edit）——治理文件被改的瞬间注入 [SYNC-DUTY] 同步义务提醒（指向 doc_consistency 按红项修 + open-facts 登记核对，不枚举同步对象——2026-12-07 去枚举化；未命中静默零噪音）。解决"条件触发型义务无机械对应物"：改治理文件→核对 §4.5 同步四项+记录义务，不再靠模型记得。
   - **门禁层（HARD_BLOCK=true 阻断档，2026-12-04 翻转）**：`PreToolUse → commit_gate.js`（matcher Bash）——git commit 前跑检查链（run_all --gate：自研层普通模式）+ commit-msg 规范校验（`MSG_ENFORCE=true` deny）；漂移未清时 permissionDecision:"deny" JSON 阻断（含下一步修复指引）。**git 操作门禁（ADR 003）**：push main / main 上 merge / main 上 wip / main 上任何 commit（第四规则）→ deny（`GIT_ENFORCE=true`，2026-12-07 翻转与加固），force push main 恒 deny。**agent 自保护（ADR 001 增补三，2026-12-07 实装）**：`PreToolUse → self_guard.js`（matcher Write|Edit）——`.codebuddy/hooks/`/`settings.json`/`.git/` 执行底 deny，rules/skills 放行（范围决策见 ADR 001 增补三实装回填）。**HARD_BLOCK 开关与 Stop hook 共用（单一事实源在 doc_consistency.js 头部，commit_gate 经 SWITCH_FILE 直读）。**
   - **Stop 完成契约**：`checks/doc_consistency.js --hook`，漂移未清时 exit 2 强制会话继续处理（2026-12-04 起阻断档）。
-  - **permissions 段（硬生效）**：deny 7 条/ask 3 条不变。注：`Edit(.codebuddy/**)` deny 两次实测未拦截 Edit 工具（IDE 5.0 权限走安全中心，settings.json permissions 为 CLI 式语法——待验证的根因假设），自保护改走 PreToolUse hook 的待办见 pending-rules。
+  - **permissions 段（硬生效）**：deny 7 条/ask 3 条不变。注：`Edit(.codebuddy/**)` deny 两次实测未拦截 Edit 工具（IDE 5.0 权限走安全中心，settings.json permissions 为 CLI 式语法）——自保护已改走 PreToolUse self_guard hook 实装（2026-12-07，见上方门禁层；范围与实证见 ADR 001 增补三实装回填）。
 - **待 000-scaffolding 实装（D1 升级版，ADR 001 待办）** [fact:scaffolding-000]：PreToolUse 危险命令拦截（位置匹配不整串 grep）+ Stop 完成契约扩展至代码维度（lint/test；文档维度已由 doc_consistency.js 落地，见 §四 checks/）。
 - **相互影响**：项目级 settings.json **覆盖**用户级；PreToolUse 结构化决策可短路常规权限规则；hooks 与 permissions 独立共存。
 - **hook 事件事实表**（render_facts.js 从 settings.json 生成，C5 货币性检查守护）：
@@ -136,7 +136,7 @@
 ### checks/（可机械验证检查脚本）
 
 - **职责**：lint/typecheck/test 入口脚本，供 tasks.md verify 步骤引用、Stop hook 完成契约调用。命名小写下划线、退出码 0/1。
-- **已实装**：`doc_consistency.js`（纯 Node 零依赖）——治理层漂移守卫：C1 死路径（8 个核心治理文档）/ C2 memory 清单双向一致性 / C3 关键声明断言（always 规则、hook 文件、settings 三事件、.gitkeep 跟踪态等）/ C4 新鲜度（>90 天 warn）。挂 Stop hook（--hook 模式，HARD_BLOCK=true 阻断档，2026-12-04 观察期零误报后翻转）。决策依据 ADR 001 增补五。
+- **已实装**：`doc_consistency.js`（纯 Node 零依赖）——治理层漂移守卫：C1 死路径（8 个核心治理文档）/ C2 memory 清单双向一致性 / C3 关键声明断言（always 规则、hook 文件、settings 五事件、.gitkeep 跟踪态等）/ C4 新鲜度（缺 last_reviewed → error；>90 天 → warn）/ C5 事实镜像 / C6 事实引用。挂 Stop hook（--hook 模式，HARD_BLOCK=true 阻断档，2026-12-04 观察期零误报后翻转）。决策依据 ADR 001 增补五/增补九。
 - **待 000-scaffolding 实建** [fact:scaffolding-000]：端级 lint/test 入口脚本（按真实工程定语言与命名），Stop 完成契约扩展至代码维度。
 
 ---
@@ -159,7 +159,7 @@
 
 | 子目录 | 职责 | 触发条件 |
 |---|---|---|
-| decisions/ | ADR 架构决策（团队共享的"为什么"）；现有 ADR 001（结构）、002（技术栈） | 涉及架构决策或需要追溯理由时读 |
+| decisions/ | ADR 架构决策（团队共享的"为什么"）；现有 ADR 001（结构）、002（技术栈）、003（提交纪律与 PR 工作流） | 涉及架构决策或需要追溯理由时读 |
 | research/ | 调研报告（VibeCoding 规范研究、膳食营养分析系统全面规划等）；本文档未来若成体系也归此类 | 研究型任务或规则理由溯源时读 |
 | prd.md | B 端产品需求文档（功能全景：11 能力域→功能模块→功能点，P0-P3 优先级+机构标记） | 功能开发（SDD specify）前读 |
 | ecosystem-index.md | 生态资源索引（带评估结论+口径日期的完整清单，研究报告 §七的入口化；C4 新鲜度监控） | 选型/取用外部资源/工具时读 |
@@ -194,7 +194,7 @@
 | 11 | **UserPromptSubmit 注入** | [CORE-REMINDER] 核心提醒（四原则+红线一行版） | hooks：remind_core.js（**每条消息**，已实测生效） |
 | 12 | **PostToolUse 注入** | [SYNC-DUTY] 同步义务提醒（治理文件被修改时，条件触发） | hooks：post_tool_duty.js（matcher Write\|Edit） |
 
-**另有四层非注入但程序化生效**：permissions deny/ask（工具调用边界硬拦截/强制人审，先于模型判断）；**PreToolUse commit 门禁**（git commit 前跑 doc_consistency，HARD_BLOCK 联动）；**Stop hook 完成契约（文档维度已实装）**——会话收尾自动跑 `checks/doc_consistency.js --hook`；PostToolUse SYNC-DUTY 信号（上表第 12 行）；PreToolUse 危险命令拦截待 000-scaffolding 扩展 [fact:scaffolding-000]。
+**另有五层非注入但程序化生效**：permissions deny/ask（工具调用边界硬拦截/强制人审，先于模型判断）；**PreToolUse git 操作门禁**（commit/push/merge 拦截跑 doc_consistency，HARD_BLOCK 联动；git 操作规则 deny——ADR 003）；**PreToolUse 自保护 self_guard**（Write|Edit 拦自改执行底）；**Stop hook 完成契约（文档维度已实装）**——会话收尾自动跑 `checks/doc_consistency.js --hook`；PostToolUse SYNC-DUTY 信号（上表第 12 行）；PreToolUse 危险命令拦截待 000-scaffolding 扩展 [fact:scaffolding-000]。
 
 **条件性自动（满足条件时注入，无需用户操作）：**
 
@@ -213,7 +213,7 @@
 
 ## 八、相互影响与运行规则速查
 
-1. **修改规则/CODEBUDDY.md 后必须新建对话**才生效（官方 FAQ）；settings.json 变更（hooks/permissions）同样需新会话加载——包括新增的 Stop hook。**事件生效差异（2026-12-03 实证 + 2026-12-04 磁盘探针终判更正）**：会话中途注册的 hook，PostToolUse 即时生效；PreToolUse 事件同样已接线且每次 Bash 调用真实送达（探针实测 4 次 matcher-hit）——此前"PreToolUse/Stop 未触发"的结论**已推翻**，真相是 **hook stderr 对 agent 不可见属官方退出码语义**（官方文档附录 D：exit 1 = stdout 忽略 / stderr 仅作 IDE 警告显示不传给模型；exit 2 才把 stderr 传给 Agent）。**当前门禁为 HARD_BLOCK=true 阻断档（2026-12-04 翻转）**：commit 门禁走 stdout JSON `permissionDecision:"deny"`（对模型可见、真阻断），Stop 走 exit 2 强制处理；观察期 exit 2（agent 自观察）路径保留为回退档。**验证门禁是否触发，不能靠 agent 转述 stderr，需磁盘探针或 IDE 警告面板。** Stop hook 触发情况仍待收尾实测。
+1. **修改规则/CODEBUDDY.md 后必须新建对话**才生效（官方 FAQ）；settings.json 变更（hooks/permissions）同样需新会话加载——包括新增的 Stop hook。**事件生效差异（2026-12-03 实证 + 2026-12-04 磁盘探针终判更正）**：会话中途注册的 hook，PostToolUse 即时生效；PreToolUse 事件同样已接线且每次 Bash 调用真实送达（探针实测 4 次 matcher-hit）——此前"PreToolUse/Stop 未触发"的结论**已推翻**，真相是 **hook stderr 对 agent 不可见属官方退出码语义**（官方文档附录 D：exit 1 = stdout 忽略 / stderr 仅作 IDE 警告显示不传给模型；exit 2 才把 stderr 传给 Agent）。**当前门禁为 HARD_BLOCK=true 阻断档（2026-12-04 翻转）**：commit 门禁走 stdout JSON `permissionDecision:"deny"`（对模型可见、真阻断），Stop 走 exit 2 强制处理；观察期 exit 2（agent 自观察）路径保留为回退档。**验证门禁是否触发，不能靠 agent 转述 stderr，需磁盘探针或 IDE 警告面板。** Stop hook 触发实测（2026-12-07 收束）：2026-12-03 实证 hook 事件每次 Bash 调用真实送达，Stop 事件按官方语义在会话收尾送达——HARD_BLOCK=true 阻断档下若 Stop 未触发，漂移只能靠 commit 门禁兜底；self_guard 的实弹拦截（PR #7，PreToolUse Write|Edit 会话中途注册即生效）进一步佐证 hook 接线稳定，"待收尾实测"口径就此关闭。
 2. **优先级**（宪法 §指令优先级七级）：constitution §Must Never > 用户当次指令 > 特性 spec > agent-requested 规则/SKILL > always 规则与 CODEBUDDY.md 其余 > 既有代码模式 > 框架默认。执行层另叠加：permissions deny/ask 先于模型判断。
 3. **项目记忆按工作区路径区分**，不是仓库名（官方）——同一仓库不同路径打开可能用不同记忆。
 4. **@ 导入不省 token**（全量展开），用途是避免多文件复制分叉，不是减负。

@@ -13,8 +13,8 @@ CODEBUDDY.md              # AI 主事实源（每次对话自动加载）
 constitution.md           # 项目宪法（SDD 相位前读）
 .codebuddy/
   rules/                  # 3 条 always 纪律 + agent-requested 端级/流程规范
-  skills/                 # 流程型能力包（预留）
-  hooks/ + settings.json  # 双注入 hook + 信号层（SYNC-DUTY/治理待办）+ Stop 完成契约 + PreToolUse commit 门禁
+  skills/                 # 流程型能力包（session-close 收尾交接）
+  hooks/ + settings.json  # 双注入 hook + 信号层（SYNC-DUTY/治理待办）+ Stop 完成契约 + PreToolUse 门禁（git 操作 commit_gate + 自保护 self_guard）
 specs/                    # SDD 活工件（每功能 NNN-目录，完成后归档 docs/archive/specs/）
 plans/                    # 轻量计划（小任务双轨）
 checks/                   # 可机械验证检查脚本（doc_consistency.js + commit 门禁联动）
@@ -33,7 +33,7 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 
 <!-- BEGIN:GOV-FACTS -->
 - 治理资产：规则 9 个（3 always + 6 agent-requested）；hook 事件 5 个；checks 脚本 4 个；memory 文件 6 个
-- 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse commit / Stop 收尾，HARD_BLOCK=true 阻断）
+- 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断）
 - 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C6）
 - 待定：首个功能 spec（000-scaffolding）与营养数据源技术决策（切片 0 前置）；技术栈已定（ADR 002）
 <!-- END:GOV-FACTS -->
