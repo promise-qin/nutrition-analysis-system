@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-08 spec 规范对齐：000 spec 官方骨架重写 + 模板升级 + EARS 中文句式引入
+- **调研**（用户质疑 000 草稿规范后网络+GitHub 双源调研）：spec-kit 官方 spec-template.md 全文（P1-P3 用户故事带 Why/Independent Test、GWT 场景、FR-001 三位、SC 可测量、Assumptions、Edge Cases）+ free-kiro EARS lint 实证（可测性纪律：触发词可观测/响应可测量/一行一 SHALL/句型多样性）+ 三工具对比（Spec Kit 绿地/Kiro EARS/OpenSpec 棕地——已选骨架无需换轨）+ 官方 dogfooding 反例（其脚手架 spec 合并前清理——场景不同不构成对本项目 000 的否定：我们的 000 是真业务工程骨架）
+- **用户三拍板**：①完整对齐官方骨架 ②同批升级 _templates ③完整 EARS + 未来 lint
+- **重写**：specs/000-scaffolding/spec.md——3 用户故事（P1 双工程可构建/P2 契约管线+lint/P3 CI+治理回填）带 Why+Independent Test+9 条 GWT 场景；Edge Cases 4 条（版本不匹配/端口占用/连库失败/拉依赖超时）；FR-001~008 改 EARS 中文定式（3 个 NEEDS CLARIFICATION 内嵌需求行，Q2 芋道引入形态按 WHAT/HOW 分界归位 plan 相位）；SC-001~004；Assumptions；非目标节保留（本地化优点）
+- **模板升级**：specs/_templates/spec.md 同构官方骨架 + EARS 中文六句型速查表嵌注释（供 001+ 业务功能与未来 lint 共用）；保留非目标节与 last_reviewed
+- **规则同步**：sdd-workflow specify 产物描述更新（EARS/P 优先级/GWT）；EARS lint 机器验证入暂存待办（触发=000 implement 完成或第二个 spec）；decisions 流水两行
+- 验证：node checks/run_all.js 全绿；GWT 场景可转 verify 命令逐条自检通过（每条含可观测断言）
+
 ### Added — 2026-12-08 000-scaffolding spec 起草至评审门 + 里程碑顺序修订
 - **顺序修订**（用户拍板"数据源决策不影响脚手架"）：工程骨架零依赖数据源（开发期占位 USDA CC0 已定），真硬门=切片 0 数据模型 schema 建模——pending-rules 待办 #1 顺序改为"000-scaffolding spec 评审门 → 切片 0 启动前数据源决策"（按 #3 触发条件口径理顺登记内部张力，显式修订不静默偏离）；render_facts GOV-FACTS 模板"待定"行同步、README 镜像再生成
 - **spec 成文**：specs/000-scaffolding/spec.md（SDD specify 相位，到评审门停）——7 FR（芋道后端骨架 / React+antd 6 前端骨架 / OpenAPI 契约管线含三坑预防 / lint 入口红绿验证 / compose 本地环境 / 治理回填解锁 [fact:scaffolding-000] / CI 扩展）；非目标显式锁数据模型（防 USDA 占位结构先入为主导致切片 0 换源返工）；4 开放问题待评审拍板（Electron 与小程序壳是否进 000 / 芋道引入形态 / 后端 lint 选型 / 同步引擎细节推迟至切片 3）

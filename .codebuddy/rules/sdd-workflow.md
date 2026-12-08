@@ -19,7 +19,7 @@ last_reviewed: 2026-12-07
 
 ## 1. specify 相位
 
-产出 `specs/NNN-kebab/spec.md`（从 `specs/_templates/` 复制起始骨架）：要建什么、为什么。用户故事 + 功能需求（FR 编号+验收标准）；模糊处标 `[NEEDS CLARIFICATION]`（不静默假设）；可并行项标 `[P]`。
+产出 `specs/NNN-kebab/spec.md`（从 `specs/_templates/` 复制起始骨架，官方对齐版）：要建什么、为什么。用户故事按 P1/P2/P3 优先级排序（每条带 Why + Independent Test + Given/When/Then 场景）+ Edge Cases + 功能需求（FR 三位编号，验收标准用 EARS 中文句式——六句型速查在模板注释内）+ 成功标准（SC 可测量）+ 假设 + 非目标；模糊处标 `[NEEDS CLARIFICATION]`（内嵌需求行）；可并行项标 `[P]`；技术选型不写 spec（HOW 归 plan/ADR）。
 **评审门**：产出后停下，用户确认 spec 才进 plan。**防**：方向错误上全速前进。
 
 ## 2. plan 相位
