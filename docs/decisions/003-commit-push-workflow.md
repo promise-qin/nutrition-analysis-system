@@ -60,12 +60,13 @@ main（只接受 PR squash 合入）
 |---|---|---|
 | `git commit` | 消息格式（`MSG_ENFORCE=true`，deny）+ doc_consistency（已有） | — |
 | `git commit` | subject `wip:` 且当前分支 main | deny |
+| `git commit` | 任何 commit 且当前分支 main（第四规则） | deny："main 只接受 PR" |
 | `git push` | 目标 main（非 `--delete`） | deny："main 只接受 PR 合入" |
 | `git push` | 含 `--force`/`-f` 且目标 main | deny（独立规则） |
 | `git push` | 目标特性分支 | 跑 doc_consistency，红则 deny |
 | `git merge` | 在 main 上非 ff merge | deny："用 PR squash" |
 
-push/merge/wip 新规则于 2026-12-07 翻 deny（`GIT_ENFORCE=true`：观察期自 `22e037d` 起 PR #1-#5 五周期零误报；同批 `COMMIT_RE` 补 `wip`——此前规范允许、门禁禁止的死条文，且"main 上 wip"规则被消息门禁前置拦截不可达）。误报回退=开关改回 false + pitfalls 登记 + 告知用户。
+push/merge/wip 新规则于 2026-12-07 翻 deny（`GIT_ENFORCE=true`：观察期自 `22e037d` 起 PR #1-#5 五周期零误报；同批 `COMMIT_RE` 补 `wip`——此前规范允许、门禁禁止的死条文，且"main 上 wip"规则被消息门禁前置拦截不可达）。误报回退=开关改回 false + pitfalls 登记 + 告知用户。第四规则"main 上任何 commit → deny"由用户拍板于 2026-12-07 加固（PR #7）——补齐"本地攒 commit 再绕路"盲区（pitfalls"分支盲区"条），main 从此只在 PR 合并时前进。
 
 ### 5. 粒度参考（不设硬门禁）
 

@@ -40,6 +40,7 @@
 - **刻意不做**：curl|bash 模式拦截（IDE 沙箱+网络规则已覆盖）；克制型规则外置（先观察 CORE-REMINDER 软送达效果，不够再升级 ask——"同一错误第二次"原则）。
 - **待实测**（新对话）：读 .env 应被拒、install 应触发询问卡片。Stop 完成契约+CI gitleaks 仍待技术栈（实施标准：位置匹配不整串 grep/onFailure block/拒绝消息给替代动作/启用前重放会话历史校准）。
 - **现状（2026-12-07）**：`Edit(.codebuddy/**)` deny 两次独立实测（2026-12-04）未拦截 Edit 工具。官方文档核实：IDE 5.0 权限控制在"安全中心"（按路径对 read/modify/delete 设 Allow/Ask/Deny，下一轮 AI 回合生效），`settings.json` permissions 为 CLI 式 `Tool(pattern)` 语法——"配置放错执行层"为待验证根因假设（非实证）。hooks 明确支持 PreToolUse `matcher: "Write|Edit"` + `tool_input.file_path` + `permissionDecision: "deny"`。自保护改走 PreToolUse hook 路径，红绿验证后回填本节（见 pending-rules 2026-12-07 行）。
+- **实装回填（2026-12-07 同日，PR #7）**：self_guard.js 落地（PreToolUse matcher Write|Edit）——保护集收窄为 `.codebuddy/hooks/`、`.codebuddy/settings.json`、`.git/`（执行底：门禁本体/注册表/分支读取源）；`rules/`、`skills/` 刻意放行（治理演进高频路径，已有 SYNC-DUTY+commit 门禁链守护，全目录 deny 卡死治理演进——范围决策见 decisions 流水）。红绿 22/22：保护集 10 形态 deny（含绝对/反斜杠/大小写变体）、例外与业务放行、边界输入放行、崩溃注入可观测。**防线实弹验证**：settings.json 的 `_comment` 更新被 self_guard 真实拦截（注册后当会话立即生效，超官方 FAQ"需新会话"口径——与 PostToolUse 即时生效实证同型）。`settings.json` 中 permissions 的 `Edit(.codebuddy/**)` deny 行暂保留（IDE 层若未来支持则双保险），文字性 `_comment` 更新因被拦截改走补丁流程由用户确认。
 
 ## 增补四（2026-12-03）：文档同步失效审计与堵漏
 
