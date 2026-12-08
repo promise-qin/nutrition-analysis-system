@@ -76,7 +76,7 @@ push/merge/wip 新规则于 2026-12-07 翻 deny（`GIT_ENFORCE=true`：观察期
 
 - **正面**：agent 每次 run 有独立分支，坏 run 可整段丢弃；main 历史线性且每个 commit 对应一个 PR，`git log --oneline` 即变更清单；commit 时机有触发清单，不再靠记性；push 有门禁。
 - **①PR 在单人是自审仪式，不是协作**——搜索结论直言"单人无 reviewer，PR 的审是空的"。本方案用"自审清单 + PR 模板"把仪式变成检查点；若实战发现纯摩擦，退路是风险分级（低风险直推、agent 任务级 run 走分支）——这是被否方案 B。
-- **②无平台强制**：Free 私有仓无分支保护，agent 可绕过门禁（`git push origin HEAD:main` 变体、改 hooks 路径）。门禁是"提高命中率"不是"不可能"。GitHub Pro（$4/月）可加真分支保护——等有第二人协作或需 CI 强制时再升。**包装绕过的现状（2026-12-07 修补后）**：链式（`&&` / `||` / `|`）与 `sh -c` 包装已堵（commit_gate 按引号感知分片检测，解析同用片段）；**任意 `.sh` 文件包装无法静态看穿**——如实记为已知局限，靠 coding-discipline 第 10 条规则层禁止，不假装堵住。**API 推送路径的防绕过**（`checks/github_api_push.js`，2026-12-07 实装）：脚本不经 git 传输，门禁看不见其内部——三层防线：脚本内 fail-closed 拒 main + commit_gate 显式识别脚本调用（视同 push，红绿 6 形态）+ 规则层；E2E 双验（新分支 4 commit、已有分支 1 commit，SHA 全一致）。
+- **②无平台强制**：Free 私有仓无分支保护，agent 可绕过门禁（`git push origin HEAD:main` 变体、改 hooks 路径）。门禁是"提高命中率"不是"不可能"。GitHub Pro（$4/月）可加真分支保护——等有第二人协作或需 CI 强制时再升。**包装绕过的现状（2026-12-07 修补后）**：链式（`&&` / `||` / `|`）与 `sh -c` 包装已堵（commit_gate 按引号感知分片检测，解析同用片段）；**任意 `.sh` 文件包装无法静态看穿**——如实记为已知局限，靠 coding-discipline 第 10 条规则层禁止，不假装堵住。**API 推送路径的防绕过**（`checks/github_api_push.js`，2026-12-07 实装）：脚本不经 git 传输，门禁看不见其内部——三层防线：脚本内 fail-closed 拒 main + commit_gate 显式识别脚本调用（视同 push，红绿 6 形态；**2026-12-08 识别收窄**：锚定 `node` 直调段首，文件名宽匹配误杀只读提及 `head`/`grep`/`cat`——只读放行、直调/链式/`-c` 展开仍视同 push，识别探针 11 例 + 全量回归 17 例零退化）+ 规则层；E2E 双验（新分支 4 commit、已有分支 1 commit，SHA 全一致）。
 - **③每条 PR 多 2-3 步**（开分支 / 建 PR / 合并）——装 `gh` 后 agent 全程自动，人只需网页看一眼。
 - **④ `.gitignore` 只补与工程栈无关的通用项**（`*.log` `.idea/` `.vscode/*` 反向排除）；`target/` `node_modules/` `dist/` 等 000-scaffolding 按真实产物补，防幽灵规则。
 
