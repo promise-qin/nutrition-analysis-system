@@ -19,6 +19,7 @@
 ## 暂存区
 
 <!-- 格式：- YYYY-MM-DD 要求描述 —— 建议落位：xxx -->
+- 2026-12-07 计数类事实机器化（准则计数/规则与 hook 条目数/ADR 现有清单/枚举清单与实态双向比对，进 C3 或 render_facts 模板扩充）—— 建议落位：checks/doc_consistency.js C3 扩展；来源 PR #8 语义漂移清理（12 处中 6 处为 PR #7 周边行同步遗漏，C4/C5 均无锚点抓不到）；触发条件：下次触碰 doc_consistency 或该类漂移再现时；判据三问待填（违反后果=质量级；可判定性=多数可二元判但枚举类需判断；范围=全局）
 - 2026-12-03 doc-map 代码级触发映射（源码 glob→治理文档映射，PR 改码未触文档时提醒）—— 建议落位：checks/ 脚本+配置；触发条件：ADR 002 技术栈落地（有源码 glob 可映射）
 - 2026-12-03 agentsmd/ctxtruth 深度引入重评估（manifest/命令校验强项）—— 建议落位：run_all 引擎 1 升级；触发条件：package.json/pyproject 落地（走依赖人审，npx 升级为锁定 devDependency）
 

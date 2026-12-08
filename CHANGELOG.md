@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-07 语义漂移清理：12 处时态性散文对齐实态（PR #8）
+- **根因**：C4 只看日期、C5 只比结构化镜像——时态性散文（计数/"待办见…"/"观察期"档位/枚举清单）无事实锚点，机器抓不到；PR #6/#7 的同步聚焦主行，周边行漏跟（pitfalls"状态描述型文本四次过时"结构性盲区再现）
+- **修复 12 处**：testing.md（always 规则内"Stop 观察期 warn-only/挂 run_all"→阻断档+doc_consistency——每次会话注入的过时表述）；CODEBUDDY §4.2 准则计数 13→14（四原则+10 条）；目录地图"4 hooks"→6 个 hook 条目（含 self_guard）；行为机制行补第四规则与自保护；context-injection 五处（准则计数与第 10 条新标题、self_guard 待办→已实装、ADR 枚举补 003、C3 五事件+C4 error 档、四层→五层程序化生效）；README skills"预留"→session-close、hooks 行补两门禁；render_facts GOV-FACTS 模板补 self_guard+镜像再生成
+- **Stop 触发句口径关闭**（context-injection §八.1 尾）："仍待收尾实测"→self_guard 实弹拦截佐证 hook 接线稳定，口径收束
+- **settings.json `_comment` 授权更新**（用户当次授权"允许修改 comment"）：self_guard 拦 Edit 是设计行为，授权路径走 Bash node 脚本（JSON 解析仅改 _comment 字段+六 hook 注册自校验）；补丁文件清空
+- **归因自查**（诚实记录）：12 处中 6 处系 PR #7 我自己的周边行同步遗漏、其余为 PR #3/#5 计数漂移与 12-04 翻转漏传——已登记"计数类事实机器化"暂存待办（准则计数/hook 条目数/ADR 现有清单是否进 C3/C5，防再犯）
+- run_all 双引擎全绿；doc_consistency/render_facts 干跑一致；grep 旧表述零残留（合法用法除外）
+
 ### Added — 2026-12-07 治理加固收尾：第四门禁规则 + agent 自保护 hook（PR #7）
 - **commit_gate 第四规则**："main 上任何 commit → deny"（用户拍板）——补齐"本地攒 commit 再绕路"盲区（pitfalls"分支盲区"条：push main/force push 已拦但 commit 动作放行）；main 从此只在 PR 合并时前进。RED 21/0（main 普通提交 4 形态 allow=盲区事实）→ GREEN 21/21（三既有规则、特性分支放行、文档门禁、崩溃注入、真实主题 13/13 零退化）
 - **self_guard.js 实装**（PreToolUse matcher Write|Edit，ADR 001 增补三落地）：agent 自保护——保护集 `.codebuddy/hooks/`、`.codebuddy/settings.json`、`.git/`（执行底），`rules/` `skills/` 刻意放行（治理演进高频路径，已有 SYNC-DUTY+commit 门禁链，全目录 deny 卡死演进）。红绿 22/22：保护集 10 形态 deny（绝对/反斜杠/正斜杠/大小写/相对变体）、例外与业务文件放行、边界输入（无 file_path/非 JSON/无 stdin）放行、崩溃注入可观测（exit 0+stderr 堆栈）
