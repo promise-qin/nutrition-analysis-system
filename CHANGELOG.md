@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-08 文档时新性修复：全仓审计 15 处 C1-C6 盲区过时点 + lint 选型拍板收口
+- **审计**（用户诉求"工作区不存在过时性"）：机械检查全绿下人工比对 git 历史发现 15 处过时——5 处 last_reviewed 落后于实际改动（sdd-workflow/testing/context-injection/CODEBUDDY/ecosystem-index，C4 只查存在+90 天不比对提交日期）、7 处时态散文（最重：context-injection "specs 待启动/前置数据源决策"三重过时；"同步对象四项"与 §4.5 去枚举化矛盾；"65 行"行数漂移）、3 处计数漂移（"25 个活文档"实为 24）
+- **修复**：A 类 5 处日期对齐；B 类 7 处改写（specs 首号行改"已启动至评审门"、去枚举化口径、§4.1-§4.9 补齐、规划文档 §7-1 触发条件新口径+USDA 占位注记、ADR 002 待办行补注同步引擎推迟）；C 类根治=去数字（checks/README C4 行数手写计数移除，动态计数）；ADR 001:97 与 CHANGELOG:111 按时点快照不追改
+- **lint 选型拍板落地**：000 spec FR-004 NEEDS CLARIFICATION 解除——后端 Spotless+Checkstyle（P3C 精简版）起步、SpotBugs 切片 1 前置、SonarQube 不引入（调研：行业一工具一职责分工+芋道 P3C 同源+SDD 框架零钦点）；FR-008 同步引擎推迟经 ADR 002 待办行补注收口——spec 剩余开放项收敛至 FR-006 一项
+- **防再犯登记**：C4 日期滞后启发式（last_reviewed < git 最后提交 → warn）与计数机器化合并登记暂存待办（本轮 15 处作再现实证）
+- 验证：node checks/run_all.js 全绿；审计"确认无过时"清单相关项复查通过
+
 ### Added — 2026-12-08 spec 规范对齐：000 spec 官方骨架重写 + 模板升级 + EARS 中文句式引入
 - **调研**（用户质疑 000 草稿规范后网络+GitHub 双源调研）：spec-kit 官方 spec-template.md 全文（P1-P3 用户故事带 Why/Independent Test、GWT 场景、FR-001 三位、SC 可测量、Assumptions、Edge Cases）+ free-kiro EARS lint 实证（可测性纪律：触发词可观测/响应可测量/一行一 SHALL/句型多样性）+ 三工具对比（Spec Kit 绿地/Kiro EARS/OpenSpec 棕地——已选骨架无需换轨）+ 官方 dogfooding 反例（其脚手架 spec 合并前清理——场景不同不构成对本项目 000 的否定：我们的 000 是真业务工程骨架）
 - **用户三拍板**：①完整对齐官方骨架 ②同批升级 _templates ③完整 EARS + 未来 lint
