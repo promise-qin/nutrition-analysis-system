@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-08 000-scaffolding spec 起草至评审门 + 里程碑顺序修订
+- **顺序修订**（用户拍板"数据源决策不影响脚手架"）：工程骨架零依赖数据源（开发期占位 USDA CC0 已定），真硬门=切片 0 数据模型 schema 建模——pending-rules 待办 #1 顺序改为"000-scaffolding spec 评审门 → 切片 0 启动前数据源决策"（按 #3 触发条件口径理顺登记内部张力，显式修订不静默偏离）；render_facts GOV-FACTS 模板"待定"行同步、README 镜像再生成
+- **spec 成文**：specs/000-scaffolding/spec.md（SDD specify 相位，到评审门停）——7 FR（芋道后端骨架 / React+antd 6 前端骨架 / OpenAPI 契约管线含三坑预防 / lint 入口红绿验证 / compose 本地环境 / 治理回填解锁 [fact:scaffolding-000] / CI 扩展）；非目标显式锁数据模型（防 USDA 占位结构先入为主导致切片 0 换源返工）；4 开放问题待评审拍板（Electron 与小程序壳是否进 000 / 芋道引入形态 / 后端 lint 选型 / 同步引擎细节推迟至切片 3）
+- 验证：node checks/run_all.js 全绿（引擎 1 评分 75 基线不变，两 error 均为既有 000-scaffolding 豁免项）；doc_consistency 0 error 0 warning
+
 ### Fixed — 2026-12-08 commit_gate 链式命令分支误判根治（effectiveBranch 推断层）
 - **根因**：PreToolUse 在 `git switch` 执行**前**运行，currentBranch() 读磁盘 .git/HEAD 仍是旧分支——`git switch -c agent/x && git commit` 整串解析后 commit 落判 main → 误 deny（PR #12 归档时实录）；同时暴露对偶盲区 D1/D3：从特性分支 `git switch main && git commit` 的**真实 main 提交被漏放**（旧门禁两方向都错——分支判定与命令时序脱节）
 - **修复**：新增推断层（`splitSegs` 连接符语义切片 + `switchTarget` 从严识别 + `effectiveBranch` 模拟片段序列分支状态）——git switch X / checkout -b X 经 **&& 链**到达的动作段按"将切至"分支判定；`;` `||` `&` `|` 到达（switch 可能未执行）→ 回退磁盘分支（fail-closed 宁可误拦不漏拦）；sh -c 包装内层不推断（不可见内部从严）；pushTarget 无 refspec 兜底经 override 通道注入推断分支（A4：`git switch -c X && git push` 同病同治）
