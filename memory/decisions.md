@@ -47,3 +47,4 @@
 - 2026-12-08 开发期占位数据拍板：USDA CC0（FoodData Central）—— 免费可程序化批量导入、零授权风险；美式食物字段与中国成分表口径的映射层正好预演目标数据源对接；公众平台数据"不得商用"不进开发环境（→ memory/pending-rules.md 营养数据源技术决策条加注；目标源结论回填规划文档 §7 待调研报告）
 - 2026-12-08 目标数据源暂缓拍板：先出对比调研报告（第 6 版/2002 版/NutriData 的字段结构+授权路径+成本）再定 —— 数据源决定 schema 口径但对比需证据支撑（→ memory/pending-rules.md 营养数据源技术决策条）
 - 2026-12-08 GitHub 档位拍板：永久免费档 + CI 全面骨架（四 job：治理检查/工作流自审/秘密扫描/依赖治理，gitleaks 用官方 action）—— 个人私有仓无 rulesets（API 实证 403）、无 secret scanning（Pro 个人仓亦无）；远程 CI 定位为红绿可见，合并强制仍靠本地三层防线（commit_gate/PR 纪律/squash 流程）（→ docs/decisions/003 增补一）
+- 2026-12-08 commit_gate 链式分支误判根治（用户拍板选 b 修解析）：新增 effectiveBranch 推断层——git switch/checkout -b 经 && 链到达的动作段按"将切至"分支判定，非 && 到达回退磁盘分支（fail-closed）；连带修复对偶盲区 D1/D3（从特性分支 switch main 提交曾被漏放）与 pushTarget 无 refspec 兜底；探针 26 例红绿（RED 8 = 5 误判 + 2 反向盲区 + 1 期望笔误）；补丁走 self_guard 授权通道（temp/patch_v4.js 四防：锚点校验/备份/自动回滚/幂等），v1→v4 四次迭代教训入 pitfalls（→ .codebuddy/hooks/commit_gate.js、memory/pitfalls.md）

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-08 commit_gate 链式命令分支误判根治（effectiveBranch 推断层）
+- **根因**：PreToolUse 在 `git switch` 执行**前**运行，currentBranch() 读磁盘 .git/HEAD 仍是旧分支——`git switch -c agent/x && git commit` 整串解析后 commit 落判 main → 误 deny（PR #12 归档时实录）；同时暴露对偶盲区 D1/D3：从特性分支 `git switch main && git commit` 的**真实 main 提交被漏放**（旧门禁两方向都错——分支判定与命令时序脱节）
+- **修复**：新增推断层（`splitSegs` 连接符语义切片 + `switchTarget` 从严识别 + `effectiveBranch` 模拟片段序列分支状态）——git switch X / checkout -b X 经 **&& 链**到达的动作段按"将切至"分支判定；`;` `||` `&` `|` 到达（switch 可能未执行）→ 回退磁盘分支（fail-closed 宁可误拦不漏拦）；sh -c 包装内层不推断（不可见内部从严）；pushTarget 无 refspec 兜底经 override 通道注入推断分支（A4：`git switch -c X && git push` 同病同治）
+- **红绿 26 例**（RED 先行 8 例 = 5 误判复现 + 2 反向盲区 + 1 期望笔误修正）：A 组 6 例修复目标全转绿；B 组 5 例 fail-closed 保守性（`;`/`||`/commit 在前/echo 伪装/`--detach` 均保持 deny 方向）；C 组 12 例核心规则回归零退化（push main/force main/wip/坏主题/API push 合成段等）；D 组 3 例（反向盲区 D1/D3 补拦 + bash -c 包装从严）
+- **第二误报族连带根治（v5，实测触发）**：提交本修复时分支名 `agent/commit-gate-branch-infer` 中的 "commit-" 被 `isGitCommit` 宽正则命中——`git switch -c` 被 deny"main 上 commit"（与 isApiPush 误杀同族：宽匹配命中参数词）。修法：三判定函数子命令化（`gitSubcommand`——commit/push/merge 必须在 git 的子命令位，参数位同形词不算；探针 E 组 8 例：分支名/文件名含 commit-/push-、`git log --grep commit`、`git -c k=v commit` 全放行）。**总探针 34/34 全绿**
+- **补丁通道**（self_guard 授权，PR #9/#10 先例）：temp/patch_v4.js + temp/patch_v5_subcmd.js 四防——写前锚点唯一性校验/备份/探针预检失败自动回滚/幂等拒绝；v1→v5 五次迭代（模板字面量转义 ×2、锚点漏收尾 `}` 致函数插进函数体——语法过但运行 ReferenceError，被探针预检拦下）全部如实入 pitfalls
+- 验证：探针 26/26 独立复跑全绿；`node --check` 通过；decisions/pending-rules（需讨论条目闭环归档）/pitfalls 同步
+
 ### Added — 2026-12-08 CI 全面骨架：GitHub Actions 四类机器检查 + 成熟规范引入（ADR 003 增补一）
 - **动机**：PR 模板"run_all 全绿"此前是 agent 自证勾选（自己报告跑了）——CI 把它变成远程机器判据；调研两轮 15 项（GitHub 官方/OpenSSF/芋道/spec-kit/成熟仓库实态）后按用户拍板"永久免费档 + 全面骨架"落地
 - **workflow**：`ci.yml`（push main + PR，三 job——checks 跑 run_all 双引擎 / audit 用 actionlint+zizmor 自审全部 workflow"CI 审 CI" / gitleaks 秘密扫描）+ `security-weekly.yml`（每周一 schedule 全历史 gitleaks，规则更新后能识别旧泄露）；供应链三支柱全应用：`permissions: contents: read` 顶层显式、全部第三方 action 钉完整 SHA+版本注释（`gh api` 现取）、concurrency 取消旧跑
