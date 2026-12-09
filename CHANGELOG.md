@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-09 000-scaffolding implement 启动：T1 subtree vendor 芋道精简版到 server/
+- **vendor 落地（plan A.1）**：特性分支 `git subtree add --prefix=server <gitee yudao-boot-mini> 9be291b… --squash`——引入 commit `Squashed 'server/' content from 9be291b`（带 `git-subtree-dir`/`git-subtree-split` trailer，未来 subtree pull 的同步点锚）；45 秒完成（gitee 直连畅通，11,502 上游提交全量 fetch 后 squash 为单 commit）；根 pom `<modules>` 实证引入 5 构建模块零杂项耦合
+- **杂项清理（用户拍板：完整正确前提下适当清理，保持仓库干净统一）**：剥离五目录 171 文件——`yudao-ui/`（plan A.2 前端独立工程）+ `.image/`（截图 ~6.5MB）+ `.gitee/`（Gitee 模板）+ `.github/`（上游 CI——GitHub 只执行根目录 workflows，KCP 实证）+ `script/`（seata/sentinel/livekit-poc 生态演示件）；保留 pom.xml/lombok.config/.gitignore/sql/LICENSE/README.md；调研结论（Chromium third_party/Google OSS/KCP DRIFT.md 三源）：subtree 模式删除成本=偶发 modify/delete 冲突 `git rm` 即解，裁剪须逐条记录（Local Modifications 同型纪律）
+- **UPSTREAM.md 溯源落盘（plan A.2 / 溯源双轨之文档轨）**：上游地址/分支/tag/SHA/引入日期/许可证（MIT）+ 本地修改摘要五条（含删除理由与冲突预期说明）+ **依赖清单（SBOM）节** 16 条关键坐标（yudao-dependencies/pom.xml 实读；mysql-connector-j 无显式声明如实记 Spring Boot BOM 传递管理；标注 advisory watch 重点坐标）——vendored 代码依赖扫描盲区的人工承载
+- **治理同步**：README 结构树加 `server/` 行；specs/README 状态行改 implement 启动；tasks.md T1 勾选+清理范围扩展注记
+- 验证：`git log --grep 'git-subtree-dir'` 命中；`ls server/` 恰好 5 文件+5 模块目录+sql；`node checks/run_all.js` 全绿
+- 下一任务：T2（compose 双服务）/T3（后端首建，blocked by T1 已解锁）——新会话执行
+
 ### Fixed — 2026-12-09 tasks.md 证伪式审计修订：P1×2 + P2×8 全修（PR #24 追加 commit）
 - **审计方法**：独立 Explore 代理证伪式审计（对照 spec/plan/模板/仓库实态四物）+ 网络规范对照（spec-kit 官方 tasks 模板 / Microsoft Learn / 实战总结）——与 plan 相位评审同款方法论，对冲作者偏差
 - **P1×2 修复**：①**T19 三坑断言落任务**（spec FR-003 子行 3 与 plan C"tasks 相位定具体形态"承接——date-time 附加断言/required 映射核验/禁改名扫描限自建代码，收敛表 FR-003 说明同步）；②**SBOM 定形态**（并入 server/UPSTREAM.md "依赖清单（SBOM）"节——markdown 人可读，CycloneDX/SPDX 机器格式无消费场景不引入；T1 verify 追加 grep 锚）

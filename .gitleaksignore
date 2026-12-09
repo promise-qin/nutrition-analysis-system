@@ -1,0 +1,83 @@
+# gitleaks commit 级白名单（gitleaks v8.19+ 原生支持，指纹格式 = 文件:规则ID:起始行）
+# 语义：仅豁免经人工判读确认为误报的发现；每条可追溯到上游公开演示值（不静默绕过——safety 红线）
+# 判读依据（2026-12-09，PR #27）：全部为芋道上游（gitee yudao-boot-mini）公开仓库挂多年的演示/测试值——
+#   ① sql/*.sql：infra_file_config 表演示行，行内备注"（示例）请换成你自己的密钥"；
+#   ② application*.yaml：微信公众号/小程序测试号（注释明示"测试号（Kongdy/牛希尧/wenhualian 提供的）"）、
+#      justauth 演示 client-secret、演示加解密 key（注释附生成网站）；
+#   ③ *.http：IDEA HTTP client 调试文件，含七牛演示 key（bucket=ruoyi-vue-pro）。
+#   本仓 T4/T5 配置时替换为本地占位值；上游真实凭证泄漏不在此列（发现即真报）。
+server/sql/dm/ruoyi-vue-pro-dm8.sql:alibaba-access-key-id:393
+server/sql/dm/ruoyi-vue-pro-dm8.sql:alibaba-access-key-id:7203
+server/sql/dm/ruoyi-vue-pro-dm8.sql:generic-api-key:391
+server/sql/dm/ruoyi-vue-pro-dm8.sql:generic-api-key:392
+server/sql/dm/ruoyi-vue-pro-dm8.sql:generic-api-key:394
+server/sql/dm/ruoyi-vue-pro-dm8.sql:generic-api-key:395
+server/sql/dm/ruoyi-vue-pro-dm8.sql:generic-api-key:399
+server/sql/highgo/ruoyi-vue-pro.sql:alibaba-access-key-id:462
+server/sql/highgo/ruoyi-vue-pro.sql:alibaba-access-key-id:7426
+server/sql/highgo/ruoyi-vue-pro.sql:generic-api-key:460
+server/sql/highgo/ruoyi-vue-pro.sql:generic-api-key:461
+server/sql/highgo/ruoyi-vue-pro.sql:generic-api-key:463
+server/sql/highgo/ruoyi-vue-pro.sql:generic-api-key:464
+server/sql/highgo/ruoyi-vue-pro.sql:generic-api-key:468
+server/sql/kingbase/ruoyi-vue-pro.sql:alibaba-access-key-id:462
+server/sql/kingbase/ruoyi-vue-pro.sql:alibaba-access-key-id:7426
+server/sql/kingbase/ruoyi-vue-pro.sql:generic-api-key:460
+server/sql/kingbase/ruoyi-vue-pro.sql:generic-api-key:461
+server/sql/kingbase/ruoyi-vue-pro.sql:generic-api-key:463
+server/sql/kingbase/ruoyi-vue-pro.sql:generic-api-key:464
+server/sql/kingbase/ruoyi-vue-pro.sql:generic-api-key:468
+server/sql/mysql/ruoyi-vue-pro.sql:alibaba-access-key-id:9805
+server/sql/oceanbase/ruoyi-vue-pro.sql:alibaba-access-key-id:6781
+server/sql/opengauss/ruoyi-vue-pro.sql:alibaba-access-key-id:462
+server/sql/opengauss/ruoyi-vue-pro.sql:alibaba-access-key-id:7426
+server/sql/opengauss/ruoyi-vue-pro.sql:generic-api-key:460
+server/sql/opengauss/ruoyi-vue-pro.sql:generic-api-key:461
+server/sql/opengauss/ruoyi-vue-pro.sql:generic-api-key:463
+server/sql/opengauss/ruoyi-vue-pro.sql:generic-api-key:464
+server/sql/opengauss/ruoyi-vue-pro.sql:generic-api-key:468
+server/sql/oracle/ruoyi-vue-pro.sql:alibaba-access-key-id:427
+server/sql/oracle/ruoyi-vue-pro.sql:alibaba-access-key-id:7329
+server/sql/oracle/ruoyi-vue-pro.sql:generic-api-key:425
+server/sql/oracle/ruoyi-vue-pro.sql:generic-api-key:426
+server/sql/oracle/ruoyi-vue-pro.sql:generic-api-key:428
+server/sql/oracle/ruoyi-vue-pro.sql:generic-api-key:429
+server/sql/oracle/ruoyi-vue-pro.sql:generic-api-key:433
+server/sql/postgresql/ruoyi-vue-pro.sql:alibaba-access-key-id:462
+server/sql/postgresql/ruoyi-vue-pro.sql:alibaba-access-key-id:7426
+server/sql/postgresql/ruoyi-vue-pro.sql:generic-api-key:460
+server/sql/postgresql/ruoyi-vue-pro.sql:generic-api-key:461
+server/sql/postgresql/ruoyi-vue-pro.sql:generic-api-key:463
+server/sql/postgresql/ruoyi-vue-pro.sql:generic-api-key:464
+server/sql/postgresql/ruoyi-vue-pro.sql:generic-api-key:468
+server/sql/sqlserver/ruoyi-vue-pro.sql:alibaba-access-key-id:1372
+server/sql/sqlserver/ruoyi-vue-pro.sql:alibaba-access-key-id:16325
+server/sql/sqlserver/ruoyi-vue-pro.sql:generic-api-key:1368
+server/sql/sqlserver/ruoyi-vue-pro.sql:generic-api-key:1370
+server/sql/sqlserver/ruoyi-vue-pro.sql:generic-api-key:1374
+server/sql/sqlserver/ruoyi-vue-pro.sql:generic-api-key:1376
+server/sql/sqlserver/ruoyi-vue-pro.sql:generic-api-key:1384
+server/yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/controller/admin/file/FileConfigController.http:generic-api-key:12
+server/yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/controller/admin/file/FileConfigController.http:generic-api-key:13
+server/yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/controller/admin/file/FileConfigController.http:generic-api-key:32
+server/yudao-module-infra/src/main/java/cn/iocoder/yudao/module/infra/controller/admin/file/FileConfigController.http:generic-api-key:33
+server/yudao-module-system/src/main/java/cn/iocoder/yudao/module/system/controller/admin/oauth2/OAuth2OpenController.http:generic-api-key:52
+server/yudao-module-system/src/main/java/cn/iocoder/yudao/module/system/controller/admin/oauth2/OAuth2OpenController.http:generic-api-key:55
+server/yudao-module-system/src/main/java/cn/iocoder/yudao/module/system/controller/admin/oauth2/OAuth2OpenController.http:generic-api-key:60
+server/yudao-server/src/main/resources/application-dev.yaml:generic-api-key:186
+server/yudao-server/src/main/resources/application-dev.yaml:generic-api-key:194
+server/yudao-server/src/main/resources/application-dev.yaml:generic-api-key:209
+server/yudao-server/src/main/resources/application-dev.yaml:generic-api-key:216
+server/yudao-server/src/main/resources/application-dev.yaml:generic-api-key:220
+server/yudao-server/src/main/resources/application-local.yaml:generic-api-key:231
+server/yudao-server/src/main/resources/application-local.yaml:generic-api-key:233
+server/yudao-server/src/main/resources/application-local.yaml:generic-api-key:235
+server/yudao-server/src/main/resources/application-local.yaml:generic-api-key:245
+server/yudao-server/src/main/resources/application-local.yaml:generic-api-key:247
+server/yudao-server/src/main/resources/application-local.yaml:generic-api-key:274
+server/yudao-server/src/main/resources/application-local.yaml:generic-api-key:281
+server/yudao-server/src/main/resources/application-local.yaml:generic-api-key:285
+server/yudao-server/src/main/resources/application.yaml:generic-api-key:345
+server/yudao-server/src/main/resources/application.yaml:generic-api-key:346
+server/yudao-server/src/main/resources/application.yaml:generic-api-key:429
+server/yudao-server/src/main/resources/application.yaml:generic-api-key:81
