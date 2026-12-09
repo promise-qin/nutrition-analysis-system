@@ -242,4 +242,4 @@
 | checks 脚本 | checks/（按真实工程定命名） | lint/typecheck/test 入口（pnpm 工程为 JS/TS，Maven 侧走 mvn 命令） |
 | 硬生效 hooks | .codebuddy/hooks/ + settings.json | PreToolUse 危险命令拦截 + Stop 完成契约扩展至代码维度（文档维度与 commit 门禁已实装；实施标准见 ADR 001 增补三） |
 | 契约细则 | .codebuddy/rules/api-contracts.md + specs/*/contracts/ | 三端数据模型与变更流程 |
-| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | spec/plan 已 Approved（PR #19/#22）；tasks.md 已起草（本 PR）待用户评审，确认后进 implement；实建状态挂 [fact:scaffolding-000] |
+| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | spec/plan/tasks 三件套已过评审门（PR #19/#22/#25）；implement 相位进行中——T1 已完成（PR #27，server/ 已 vendored），下一动作 T2/T3；实建状态挂 [fact:scaffolding-000] |

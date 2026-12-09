@@ -126,3 +126,15 @@
 - 现象：给 self_guard 保护的 commit_gate.js 打根治补丁，v1 模板字面量内 `'\\\\'` 写成 `'\\'` → 目标文件语法错；v2 引用了不存在的 `pushTargetInner`（过度设计）；v3 `String.raw` 块内 backtick 截断拼串；v-final 锚点漏 currentBranch 收尾 `}` → 函数插进函数体内（`node --check` 通过——嵌套函数声明合法，运行时 `effectiveBranch is not defined` at 362 行）。
 - 根因：**"用代码生成代码"的转义层级**（目标代码里的 `\` 在生成器的字符串里要再转义一层，模板字面量与 String.raw 各有盲区）；**锚点必须含函数收尾 `}`**——只锚 try-catch 闭合行会插进函数体；探针预检 + 自动回滚是唯一安全网（v-final 正是被它拦下，目标文件零损伤）。
 - 规避法：①生成器里的代码块一律**普通字符串数组 join**（单引号 + 显式 `\\`），禁模板字面量/String.raw；②插入锚点必须**含目标函数完整收尾**（到 `}` 闭括号），写前逐一验证出现次数=1；③`replace` 一律**函数式 replacer** `() => replacement`——字符串 replacer 里 `$&` `$'` 会静默吃内容；④补丁脚本标配：写前锚点校验 → 备份 → **探针预检失败自动回滚** → 写后回读 + `node --check`（语法过≠运行过，嵌套函数教训）→ 幂等拒绝。本条四防全部由 v4 实战验证（v-final 的运行时 ReferenceError 被"探针预检+回滚"拦下）。
+
+## 2026-12-09 epoch 时间戳手工换算错年（本地 commit 日期 2025）
+
+- 现象：冷窗口下重建本地 main commit（81d9e40）时，author/committer 日期写成 2025-12-09——比实际早一年；次日审计代理发现日期异常，误归因为"subtree squash commit 日期继承上游"，经复核纠正为换算错误。
+- 根因：凭 API 返回的 ISO 字符串（2026-12-09T04:29:40Z）心算 Unix 秒（写下 1765266580——实为 2025-12-09T07:49:40Z；正确值 1796790580），未用工具验证。一年 ≈ 31,536,000 秒，心算极易错。
+- 规避法：**任何 epoch ↔ 日期换算必经验证**——`node -e "console.log(new Date(1765266580*1000).toISOString())"` 或 `git log --format=%ai` 回读；重建 commit 后立即回读 author/committer 日期核对。连带：`git log -1 --date=short` 对"修改日期 vs last_reviewed"类机械比对（C4 日期滞后启发式）会被错年日期骗过——该启发式实装时（pending-rules 待办）应同时考虑此类异常值检测。
+
+## 2026-12-09 subtree vendor 落 CI 三连坑（gitleaks 侧）
+
+- 现象：PR #27（42MB vendored 代码首进 CI）gitleaks 三次红：①工具崩溃（扫 0 字节退出 1）②白名单加了仍报 75 处 ③字段顺序修正后仍红——三坑连环。
+- 根因：①gitleaks-action 以"PR 首 commit 的父"（`<sha>^..head`）为扫描范围，subtree 合成 squash commit 无父（root commit），git log 范围解析 fatal——工具对 root commit 无兜底；②首版 `.gitleaksignore` 指纹字段顺序写成 `文件:行号:规则ID`，实际是 `文件:规则ID:起始行`（issue #1155 官方示例核对）；③曾尝试的 `.gitleaks.toml` 顶层写成 `[[allowlists]]`（数组表）——v8 顶层是单数 `[allowlist]`，未知键被静默忽略；且 extend useDefault 的全局 allowlist 是单槽覆盖语义，自定义会冲掉官方默认豁免。
+- 规避法：vendored 大变更进 PR 前预判 gitleaks 范围解析（root commit / 无父形态）；白名单优先 `.gitleaksignore` 行级三段式（不碰规则合并语义）；误报判读走"CI 报 File/Line → 本地核行 → 判读理由入档"流程，不静默绕过（safety 红线）。SARIF artifact 是精确的发现清单来源（gh run download 拉取解析，优于日志 grep）。
