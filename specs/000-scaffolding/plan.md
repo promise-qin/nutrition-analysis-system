@@ -1,9 +1,9 @@
 # Plan: 000-scaffolding（项目脚手架）
 
-<!-- last_reviewed: 2026-12-08（深度调研修订：subtree vendor / 安全基线三态 / 二开三纪律——拍板记录见 memory/decisions.md 当日行） -->
+<!-- last_reviewed: 2026-12-08（评审门闭合：P3C 承载拍板 Checkstyle 路线——ContiNew Admin 规则集先例；P1×4+P2×6 审计修复同日完成） -->
 
-**Status**: Draft（待用户评审——plan 评审门；2026-12-08 芋道引入深度调研修订版）
-**Input**: specs/000-scaffolding/spec.md（Approved, PR #19）；ADR 002 全部约束；芋道引入深度调研（七维度网络+GitHub 证据链，含源码级安全复核）
+**Status**: Approved（2026-12-08 用户评审确认——P3C 承载 Checkstyle 路线为最后一项，此前 FR-008 文档级占位/React 18/Node 22/审计 P1+P2 全修均已拍板）
+**Input**: specs/000-scaffolding/spec.md（Approved, PR #19）；ADR 002 全部约束；芋道引入深度调研（七维度证据链+源码级安全复核）；P3C 承载专项调研（6 批检索+源码/目录级核验）
 
 ## 技术约束
 
@@ -64,12 +64,12 @@
 
 ### D. lint（→ FR-004）
 
-- 后端 **Spotless（palantir-java-format）+ PMD（maven-pmd-plugin 3.13.0 + p3c-pmd 2.1.1）**。
-- **作用域纪律（2026-12-08 审计新增，红线级）**：Spotless/PMD 仅作用于**自建代码**（exclude `server/` vendored 目录或 include 反选自建包）——对 vendored 芋道数十万行跑格式化=全量重排、与上游 diff 永久断裂、subtree pull 冲突最大化（社区二开"三不纪律"第一条"不对上游代码跑格式化工具"实证）。vendored 代码质量依赖上游+advisory watch，不做本地格式化/规约改造。
+- 后端 **Spotless（palantir-java-format，pin 显式版本）+ Checkstyle（maven-checkstyle-plugin + P3C 风格规则集）**（2026-12-08 专项调研拍板——回归 spec FR-004 字面"Checkstyle（P3C 规则集精简版）"）。
+- **规则集来源**：以 ContiNew Admin 的 `ocn-checkstyle.xml` 为基础裁剪（github.com/continew-org/continew-admin/tree/dev/style，Apache-2.0）——该规则集**明确声明遵循《阿里巴巴 Java 开发手册》黄山版（P3C）**，且 ContiNew 是与我们同型（Spring Boot 3 多租户中后台、声明遵循 P3C）的活跃开源先例，三道门禁组合（Spotless 格式+Checkstyle 规约+SpotBugs 缺陷）同构可循。取用时注明来源（UPSTREAM 溯源纪律同型）。
+- **被否选项**（本轮调研证据）：①p3c-pmd 2.1.1 + maven-pmd-plugin 3.13.0——PMD 6.x 引擎官方已停支持（6.55.0 后 unsupported，docs.pmd-code.org 生命周期文档）+ p3c 官方仓库停更（2024-08 后零提交，repocharts 实证）= 双冻结栈，插件锁死老版本；②loong95/p3c-pmd-jdk21（PMD7+JDK21 移植）——个人维护者、Maven Central 显示 0 组件使用、无社区背书，不满足新依赖人工审查红线；③官方 Checkstyle 版 P3C 规则集——p3c 仓库 rulesets/java 目录实查仅有 10 个 PMD 规则集文件，不存在 checkstyle 实现（检索中声称存在者系虚构内容）。
+- **作用域纪律（2026-12-08 审计新增，红线级）**：Spotless/Checkstyle 仅作用于**自建代码**（exclude `server/` vendored 目录或 include 反选自建包）——对 vendored 芋道数十万行跑格式化=全量重排、与上游 diff 永久断裂、subtree pull 冲突最大化（社区二开"三不纪律"第一条"不对上游代码跑格式化工具"实证）。vendored 代码质量依赖上游+advisory watch，不做本地格式化/规约改造。
 - **palantir-java-format 版本 pin（2026-12-08 审计新增）**：显式锁定版本——Spotless 在不同 JDK 上自动选择不同 palantir 版本（Java 21→2.57.0，Apache maven-parent 为此 pin 2.56.0 的实证），JDK 小版本差异会导致格式红绿不定；pin 保证本地/CI 格式确定性。
-- **事实修正（需评审确认）**：spec FR-004 写"Checkstyle（P3C 规则集精简版）"——但 P3C（阿里巴巴 Java 开发手册）的官方机器可读实现是 p3c-pmd（PMD 6 内核，54 规则），**不存在官方 Checkstyle 版 P3C 规则集**（Checkstyle 官方规则集是 sun/google 系）。按拍板意图（"芋道生态《阿里巴巴 Java 开发手册》P3C 同源"）修正承载工具为 PMD；Checkstyle 不再引入（格式化归 Spotless、规约归 PMD，避免三工具——维持"一工具一职责"拍板理由）。若坚持 Checkstyle 字面则须放弃 P3C 换 google_checks——语义偏离拍板意图更大，不推荐。
-- **版本配套暗坑**（2026-11 实测证据）：maven-pmd-plugin 3.21+ 默认 PMD7 内核，加载 p3c-pmd 2.1.1 失败；必须 3.13.x（PMD6）配套。禁止"插件最新版+规则最新版"直觉组合；`targetJdk` 保持 11（PMD6 不识别高版本号，源码语法级别由 maven.compiler.release 独立控制）。
-- 前端 ESLint flat + Prettier（维持 spec 拍板）；SpotBugs 切片 1 前置、SonarQube 不引入（维持 spec 拍板）。
+- 前端 ESLint flat + Prettier（维持 spec 拍板）；SpotBugs 缺陷检查切片 1 前置、SonarQube 不引入（维持 spec 拍板）。
 
 ### E. 本地环境（→ FR-005）
 
@@ -108,9 +108,7 @@
    - 依据：GitHub issue #1188/#1350 + master-jdk17 源码直读（2026-12-08）、阿里云漏洞库/绿盟/vulnerabilities.etecs.ru
 2. **上游单人主导（bus factor）**：YunaiV 7,582 commits vs 第二名 856，作者一人夜间维护——快照 vendor 后"作者停更不影响已拿到的代码"，风险对冲；代价是安全补丁须自己盯（advisory watch 待办已登记）+ 范围内未修 issue 可能等不到上游修复（#1350 自修）。
 3. **vendor 锁死上游升级通道**（接受，subtree 缓解）：升级 = 按需 subtree pull + 人工审读。被否：submodule（操作复杂度）、完整版裁剪（删除面大）、裸复制（无结构化 diff 通道）。
-4. **P3C 承载修正偏离 spec 字面**（需用户评审确认）：意图一致（P3C 规约同源拍板），载体修正（PMD 非 Checkstyle）——Checkstyle 无官方 P3C 规则集，此为事实修正非偏好变更（依据：p3c-pmd 官方 README + 2026-11 实测接入指南）。
 5. **OpenApiSpecTest 依赖 DB/Redis 测试上下文**：本地需 compose 先起（FR-005 本就是开发环境标配）；CI 用 service 容器（标准做法）。风险点：芋道全模块 Spring context 启动较慢（数十秒级）——CI Maven 缓存缓解；若 context 因测试配置起不来（芋道自带 4285+ 单测用例，测试基建成熟，风险低），退路：测试 profile 定制/精简扫描范围（tasks 相位验证）。
-6. **p3c-pmd PMD6 内核约束**：不识别 JDK 21 语法级别（targetJdk 保持 11）、与 maven-pmd-plugin 3.21+ 不兼容（3.13.x 锁定）——两处均为已知暗坑，锁版本规避。
-7. **前端 React 大版本选择**：antd 6 peer 支持 React 18/19；plan 定 18+（稳妥线），具体版本 tasks 相位以 pnpm resolve 实锁（防幻觉版本号——新依赖人工审查纪律）。
-8. **境内网络依赖拉取**：Maven 走芋道默认配置（含阿里云镜像）、pnpm 走 npmmirror registry；首次拉取慢属预期（spec Edge Case 口径：错误信息指明网络前置）。
-9. **MySQL 8.4 对芋道 8.0 口径 sql 的兼容性**（2026-12-08 审计新增）：芋道官方口径"MySQL 5.7/8.0+"、sql 按 8.0 导出，8.4 移除了部分 8.0 默认行为——官方 sql 脚本在 8.4 的首次导入兼容性 = tasks 相位首跑验证点（失败则退 8.0，compose 镜像 tag 一行事）。
+6. **前端 React 大版本选择**：antd 6 peer 支持 React 18/19；plan 定 18+（稳妥线，评审拍板），具体版本 tasks 相位以 pnpm resolve 实锁（防幻觉版本号——新依赖人工审查纪律）。
+7. **境内网络依赖拉取**：Maven 走芋道默认配置（含阿里云镜像）、pnpm 走 npmmirror registry；首次拉取慢属预期（spec Edge Case 口径：错误信息指明网络前置）。
+8. **MySQL 8.4 对芋道 8.0 口径 sql 的兼容性**（2026-12-08 审计新增）：芋道官方口径"MySQL 5.7/8.0+"、sql 按 8.0 导出，8.4 移除了部分 8.0 默认行为——官方 sql 脚本在 8.4 的首次导入兼容性 = tasks 相位首跑验证点（失败则退 8.0，compose 镜像 tag 一行事）。

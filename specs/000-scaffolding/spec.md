@@ -1,11 +1,11 @@
 # Feature: 000-scaffolding（项目脚手架）
 
-**Status**: Approved (2026-12-08 用户评审确认——严格审视修复 4 处后无遗留问题)
+**Status**: Approved (2026-12-08 用户评审确认——严格审视修复 4 处后无遗留问题；同日 FR-004 选型落 plan 已定稿)
 **Created**: 2026-12-08
 **演进**: PR #15 起草 → #16 官方骨架重写+EARS → #17 选型收口 → #18 壳取舍收口（squash 均已合入 main）
 **Input**: 里程碑决策——工程骨架先行，数据源决策后移至切片 0 schema 前（2026-12-08 用户拍板）
 
-<!-- last_reviewed: 2026-12-08（壳取舍收口：全部 NEEDS CLARIFICATION 清零，评审门实质完备） -->
+<!-- last_reviewed: 2026-12-08（FR-004 选型定稿随 plan 评审门闭合同步；壳取舍收口与 EARS 纪律维持） -->
 
 ## 用户故事与测试
 
@@ -72,7 +72,7 @@ PR 上的 CI 能构建双工程并断言契约同步；治理文档的反事实�
 - **FR-004**（lint 入口）：
   - **当**代码含风格或格式违规时，**系统应**以非零退出报告具体违规位置
   - **当**在干净骨架上执行 lint 命令时，**系统应**通过
-  - 选型（2026-12-08 拍板，依据归 plan 相位）：后端 Spotless（格式化+检查）+ Checkstyle（P3C 规则集精简版）；前端 ESLint flat + Prettier。SpotBugs 缺陷检查为切片 1 前置任务（业务代码出现时引入），SonarQube 不引入
+  - 选型落 plan 相位已定（2026-12-08 拍板）：后端 Spotless（格式化+检查）+ Checkstyle（P3C 规则集精简版——规则集以 ContiNew Admin ocn-checkstyle.xml 为基础裁剪，其声明遵循 P3C 黄山版）；前端 ESLint flat + Prettier。SpotBugs 缺陷检查为切片 1 前置任务（业务代码出现时引入），SonarQube 不引入
 - **FR-005**（本地环境）：**当** `docker compose up` 启动依赖服务且后端启动后，**系统应**通过健康检查端点返回正常
 - **FR-006**（治理回填）：**当** implement 收尾时，**系统应**完成 CODEBUDDY §3 真实命令回填、agentsmd-lint dev-env/test 豁免解除、端级规则正文填充（frontend-web 必做；desktop/mobile 壳不进 000、随切片 3 竖切落地，其规则填充同步改挂切片 3 触发——取舍依据见 memory/decisions.md 2026-12-08 壳取舍拍板行）
 - **FR-007**（CI 扩展）：**若** PR 引入破坏性契约变更或构建失败，**系统应**在 CI job 中以红状态呈现（免费档口径：远程红绿可见，强制靠本地门禁）
