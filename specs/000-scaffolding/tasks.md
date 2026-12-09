@@ -2,6 +2,8 @@
 
 <!-- last_reviewed: 2026-12-09（tasks 相位起草；同日证伪式审计修订：独立代理 21 项发现——P1×2 三坑断言/SBOM 落任务化、P2×8、P3 轻量并入；网络规范对照补实施策略声明） -->
 
+**Status**: Approved (2026-12-09 用户委托 agent 严格审视后确认——FR/SC/EC 全落位、verify 19/19 可执行、依赖图无环；plan C 坑 1 zod 占位约定转入遗漏清单预登记)
+
 **Input**: specs/000-scaffolding/plan.md（Approved，PR #20-22）；implement 每任务新会话（sdd-workflow §4）。
 **任务→用户故事映射**：P1 = T1-T5 / T8；P2 = T6 / T7 / T9 / T10 / T11 / T19；P3 = T12-T15；审计遗留（plan 风险 1 + HANDOFF 衔接项）= T16-T18（T19 承接 plan C"tasks 相位定具体形态"的三坑断言）。
 **实施策略**：Incremental（单人增量式——P1 骨架 → P2 防线 → P3 CI/治理，每完成一个故事相位即可验证；spec-kit 三策略选型依据=团队规模匹配，单人勿选 Parallel）。
@@ -46,4 +48,5 @@
 - 遗漏/偏差清单（起草时预登记，implement 时逐条核销或转正）：
   - EC1 早失败红态（低版本 JDK/Node 拒绝）= enforcer/engines 插件既定行为，不单独搭建低版本环境验证（豁免理由：成本/收益；实作中如遇早失败失效再回补）
   - 二开纪律 1/2（命名空间前缀 / @Scheduled 租户显式声明）000 无落地对象（无业务表/类/定时任务），自切片 1 业务代码出现起生效
+  - plan C 坑 1"前端 zod 单点解析占位约定"：随 T15 frontend-web 规则正文填充承载（date-time 一律按 string 消费、zod 实装挂切片 0 业务 API 层），不单独挂任务（2026-12-09 tasks 过门审视发现，预登记）
 - 用户豁免项（如有）：
