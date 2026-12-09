@@ -1,0 +1,17 @@
+# gitleaks 配置（v8）：默认规则 + 人工判读白名单
+# 语义：仅豁免经人工判读确认为误报的路径，每条带理由（不静默绕过——safety 红线）
+# 维护：新增豁免前先本地判读（CI 报 Finding 的 File/Line 本地核行）；改本文件须过 zizmor/actionlint（ci.yml audit job 自动覆盖）
+[extend]
+useDefault = true
+
+# 全局 allowlist：芋道官方初始化 SQL 的 infra_file_config 演示行（9 个数据库变体同款）。
+# 判读（2026-12-09，PR #27）：行内备注明示"（示例）请换成你自己的密钥"——key 一半为
+# 占位符（"2"/"admin"/"X"），真实形态串（LTAI…/AKID…/七牛 3Tvr…）在上游公开仓库
+# （gitee yudao-boot-mini）挂多年属全网公开演示值，非本仓凭证；T4 导入前替换为本地
+# 占位配置。此豁免覆盖 PR 增量扫与周扫（security-weekly.yml）两条路径。
+[[allowlists]]
+description = "vendored 演示 SQL 的演示密钥（占位/公开演示值，非真实凭证）"
+paths = [
+  '''server/sql/[^/]+/[^/]+\.sql''',
+  '''server/sql/dm/ruoyi-vue-pro-dm8\.sql''',
+]
