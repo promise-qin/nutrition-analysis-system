@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-09 000-scaffolding tasks 相位起草 + 暂存区批量定稿分流
+- **tasks.md 成文**（SDD 第三相位，本 PR）：按 plan.md 方案 A/B/C/D/E/F/G 拆 **18 任务**——P1 骨架（T1 subtree vendor 芋道精简版锚 SHA `9be291b8` / T2 compose 双服务 / T3-T5 后端构建-导入-启动 / T8 前端骨架）+ P2 管线与 lint（T6 OpenApiSpecTest 黄金文件 / T7 契约红绿 / T9 gen:api 类型生成 / T10-T11 两端 lint 红绿）+ P3 CI 与治理回填（T12-T14 CI 三任务 / T15 治理回填解锁 [fact:scaffolding-000]）+ 审计遗留四项任务化（T16 @PermitAll 清单化 / T17 isPathValid 控制字符补丁 / T18 subtree trailer 可寻验证）；每条带可执行 verify 命令、依赖排序（blocked by）、[P] 并行标记；A2 同步引擎占位为 plan 拍板的文档级零代码，不立任务（收敛表 FR-008 注明落点）；实施节奏=每任务新会话（sdd-workflow §4）
+- **暂存区批量定稿分流**（5 条达阈值——≥5 与主线阶段节点双命中）：2 条已触发转任务待办排期（**计数类事实机器化**：三批实证 12-07/08/09，修法方向=相位状态入结构化数据源或去相位化；**C4 日期滞后启发式**：再现实证 3 处，实装前需裁决"凌晨提交算前一日"口径）；3 条触发未到留观（EARS lint / doc-map / agentsmd 重评估，触发条件内写在条目）；定稿依据=业界规范做法调研（Anthropic 否决式自检"删了会出错才留" / 分层归位——机械可判交检查代码 / 触发式引入 YAGNI）
+- **第四形态盲区当场根治一处**：render_facts.js GOV-FACTS 模板"待定"行硬编码相位散文（"下一相位 tasks→implement"）——正是 12-09 暂存条目实证的发源地（C5 校验"README 与模板一致"恒绿但两者同 stale）；修法=去相位化：模板改指 specs/README.md 活状态行 + [fact:scaffolding-000]/[fact:data-source] 标记（C6 联动——fact 翻转 decided 时该行被强制同步）；README 镜像再生成；spec/plan/tasks → README → context-injection → ADR 002 待办行全链状态同步
+- 验证：`node checks/run_all.js` 全绿（doc_consistency 0 error 0 warning；agentsmd-lint 评分 75/B 基线不变，dev-env/test 两 error 仍为 000-scaffolding 设计内豁免）
+- 下一相位：implement（每任务新会话）——**本 PR 评审确认 tasks.md 后解锁**
+
 ### Added — 2026-12-09 000-scaffolding plan 相位全程闭合（PR #20→#21→#22 三段）
 - **深度调研修订（PR #20）**：用户要求芋道引入完整调研（七维度网络+GitHub 证据链）后三拍板——①安全加固按成熟方案（源码级复核：#1188 上传端点已修快照自动含、下载端点 @PermitAll+@TenantIgnore 遗留挂切片 1、#1350 FTP CRLF 未修走"FTP 永不启用+控制字符补丁"）②引入形态升级 **git subtree --squash vendor**（reviewable diff 上游通道+trailer 溯源+按需拉取，三独立信源成熟方案）③二开三纪律入技术约束（前缀防撞名/@Scheduled 租户显式声明/yudao-server 纯度——生产项目踩坑实证）。advisory watch 长期待办与 decisions 流水同步登记
 - **评审审计修复（PR #21）**：用户指令"完整严格审视、参考成熟规范、保证零错误"——证伪式检索（5 批验证）发现 **P1×4**（FR-008 追溯缺失/幻觉配置键 `springdoc.model-and-view-allowed` 改 ModelResolver 真实方案/lint 作用域缺口=vendored 代码零格式化红线/subtree trailer 过度承诺被源码级证伪改三重兜底）+ **P2×6**（CVE 计数 8→10 且 1 个属 infra 老版本已修/tag 含括号斜杠锚 SHA `9be291b8`/版本早失败机制 enforcer+engines/@JsonProperty 扫描作用域/palantir 跨 JDK 漂移需 pin/MySQL 8.4 兼容验证点）全部修复；grep 验证幻觉键名零残留
