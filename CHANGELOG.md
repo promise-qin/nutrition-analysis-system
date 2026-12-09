@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-09 000-scaffolding plan 相位全程闭合（PR #20→#21→#22 三段）
+- **深度调研修订（PR #20）**：用户要求芋道引入完整调研（七维度网络+GitHub 证据链）后三拍板——①安全加固按成熟方案（源码级复核：#1188 上传端点已修快照自动含、下载端点 @PermitAll+@TenantIgnore 遗留挂切片 1、#1350 FTP CRLF 未修走"FTP 永不启用+控制字符补丁"）②引入形态升级 **git subtree --squash vendor**（reviewable diff 上游通道+trailer 溯源+按需拉取，三独立信源成熟方案）③二开三纪律入技术约束（前缀防撞名/@Scheduled 租户显式声明/yudao-server 纯度——生产项目踩坑实证）。advisory watch 长期待办与 decisions 流水同步登记
+- **评审审计修复（PR #21）**：用户指令"完整严格审视、参考成熟规范、保证零错误"——证伪式检索（5 批验证）发现 **P1×4**（FR-008 追溯缺失/幻觉配置键 `springdoc.model-and-view-allowed` 改 ModelResolver 真实方案/lint 作用域缺口=vendored 代码零格式化红线/subtree trailer 过度承诺被源码级证伪改三重兜底）+ **P2×6**（CVE 计数 8→10 且 1 个属 infra 老版本已修/tag 含括号斜杠锚 SHA `9be291b8`/版本早失败机制 enforcer+engines/@JsonProperty 扫描作用域/palantir 跨 JDK 漂移需 pin/MySQL 8.4 兼容验证点）全部修复；grep 验证幻觉键名零残留
+- **P3C 承载终拍板（PR #22）**：专项调研（6 批检索+源码/目录级核验）拍板 **Checkstyle 路线**（maven-checkstyle-plugin + ContiNew Admin `ocn-checkstyle.xml` 基础裁剪，Apache-2.0，其声明遵循 P3C 黄山版，同型 Spring Boot 3 多租户中后台成套先例）——三被否：p3c-pmd 2.1.1（PMD6 引擎 2024-03 起官方停支持+p3c 仓库 2024-08 停更=双冻结栈）、loong95/p3c-pmd-jdk21 PMD7 fork（个人维护 0 组件使用，不满足新依赖人审红线）、"官方 Checkstyle 版 P3C"（p3c 仓库 rulesets/java 目录实查仅 10 个 PMD 规则集，该物不存在）；恰好回归 spec FR-004 字面
+- **plan.md Status: Draft → Approved（评审门闭合）**：FR-008 文档级占位/React 18/Node 22/审计全修/P3C 承载五项全拍板，FR-001~008 全落点；spec.md FR-004 与头部同步
+- 验证：三 PR 各自 `node checks/run_all.js` 全绿 + CI 三 job 全绿；幻觉键名与 p3c-pmd grep 零残留
+- 下一相位：tasks（复制 _templates/tasks.md，按 plan A/A2/B~G 拆任务，每条单会话可验证+verify 命令）——新会话执行
+
 ### Fixed — 2026-12-08 000 spec 评审确认：严格审视修 4 处后 Approved（SDD specify 相位闭合）
 - **审视**（用户指令"以成熟规范为主严格完整审视，没问题则确认"）：官方骨架逐项对照通过（结构/优先级/GWT/SC/WHAT-HOW 分界全绿）；发现 4 处纪律执行瑕疵——①FR-002/003/004 一行两"系统应"（违反自定 EARS 可测性纪律"一行一 SHALL"，拆为编号下子行；FR-003 被动句"产物系统应被 gitignore"改主动句式）②Feature Branch 头指向 agent/scaffolding-spec 已删分支（squash 合并后死引用——时新性教训复发形态，改 PR #15→#18 演进链）③故事 2 Independent Test"本地命令与 CI 断言均红"与 Why"不依赖 CI 扩展"矛盾（P2 独立性修复：CI 场景归故事 3）④FR-006 行内 walking skeleton 整段论证瘦身（依据由 decisions.md 流水行承载，spec 行内留指针）
 - **评审门闭合**：Status: Draft → Approved（2026-12-08 用户评审确认）——spec 全部开放项与纪律问题清零；specs/README 状态行同步"已过评审门"；待办 #1 更新（spec 过门 ✓，下一节点=plan 相位每相位新会话）

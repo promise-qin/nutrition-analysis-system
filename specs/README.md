@@ -9,5 +9,5 @@
 > 三端互通功能另复制 `_templates` 下的 contract.md 至本功能 contracts/ 目录，每契约一文件（契约先行 MUST 的配套）。
 > 上游参照：github/spec-kit（MIT，153k★ 2026-12 口径）——四相位与模板结构的参照源；research/data-model/quickstart 等溢出模板按需生成不预置（plan.md 模板内有指引）。
 
-> **last_reviewed: 2026-12-08**（活文档集统一要求，C4 守护；改内容时同步更新）
-> 状态：000-scaffolding spec **已过评审门（Approved，2026-12-08）**，下一步 plan 相位（每相位新会话）；业务功能从 001- 起编。
+> **last_reviewed: 2026-12-09**（活文档集统一要求，C4 守护；改内容时同步更新）
+> 状态：000-scaffolding spec 与 plan **均已过评审门（Approved，PR #19/#22）**，下一步 tasks 相位（每相位新会话）；业务功能从 001- 起编。
