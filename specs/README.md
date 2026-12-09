@@ -10,4 +10,4 @@
 > 上游参照：github/spec-kit（MIT，153k★ 2026-12 口径）——四相位与模板结构的参照源；research/data-model/quickstart 等溢出模板按需生成不预置（plan.md 模板内有指引）。
 
 > **last_reviewed: 2026-12-09**（活文档集统一要求，C4 守护；改内容时同步更新）
-> 状态：000-scaffolding spec 与 plan **均已过评审门（Approved，PR #19/#22）**，下一步 tasks 相位（每相位新会话）；业务功能从 001- 起编。
+> 状态：000-scaffolding spec 与 plan 均已过评审门（Approved，PR #19/#22）；tasks.md 已起草（本 PR）待用户评审，确认后进 implement 相位（每任务新会话）；业务功能从 001- 起编。

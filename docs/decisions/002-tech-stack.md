@@ -64,4 +64,4 @@
 - **④芋道价值收缩**：Vue 前端资产（管理屏/生成器 Vue 产出）作废，Java 后端产出保留；管理屏 React 重建 1-2 周成本。
 - **⑤适配层风险**（体成分 C# 程序/HIS 未来集成）：独立进程五类问题（运维单元/事务边界断裂需 Saga+对账/可观测断链/语言栈分裂/翻译漂移需 schema 校验）；"适配器业务逻辑爬入"为头号反模式。HIS 集成走"先代码后引擎"（Mirth 4.6 起闭源，初期接口少不划算）。
 - **⑥回退路径存档**：TS 全栈方案（NestJS+Drizzle+PG RLS）与 Vue3+Element Plus 方案均存档于本 ADR 决策链——未来翻案（如 Java 维护成本失控/招聘变化）可直接取用完整证据重开。
-- **待办**：体成分程序厂商接口形态确认（API/SDK/库/OEM，"界面控制"可行性取决于厂商开放度）；端级规则正文填充+hooks 实装（000-scaffolding 实建阶段，规则需真实命令锚）；000-scaffolding spec 细化 monorepo 结构/API 形态（tRPC 已不适用，REST+OpenAPI 定案；**spec/plan 已定案——双工程+/admin-api+/app-api，PR #19/#22，待 implement 落地**）——同步引擎细节已推迟至切片 3 spec（000 spec FR-008 仅留占位，2026-12-08 拍板补注）。
+- **待办**：体成分程序厂商接口形态确认（API/SDK/库/OEM，"界面控制"可行性取决于厂商开放度）；端级规则正文填充+hooks 实装（000-scaffolding 实建阶段，规则需真实命令锚）；000-scaffolding spec 细化 monorepo 结构/API 形态（tRPC 已不适用，REST+OpenAPI 定案；**spec/plan 已定案——双工程+/admin-api+/app-api，PR #19/#22；tasks.md 已起草待用户评审，实建状态挂 [fact:scaffolding-000]**）——同步引擎细节已推迟至切片 3 spec（000 spec FR-008 仅留占位，2026-12-08 拍板补注）。

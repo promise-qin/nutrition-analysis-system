@@ -2,7 +2,7 @@
 
 三端互通（Web / Windows 桌面联网+离线 / 移动端）的膳食营养分析软件。以 VibeCoding（agentic engineering）方式开发，SDD 全链流程，主力工具 CodeBuddy。
 
-> **last_reviewed: 2026-12-08**（活文档集统一要求，C4 守护；改内容时同步更新）
+> **last_reviewed: 2026-12-09**（活文档集统一要求，C4 守护；改内容时同步更新）
 
 远程：`https://github.com/promise-qin/nutrition-analysis-system`（私有；HTTPS + Git Credential Manager 认证）
 
@@ -36,7 +36,7 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 - 治理资产：规则 9 个（3 always + 6 agent-requested）；hook 事件 5 个；checks 脚本 4 个；memory 文件 6 个
 - 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断）
 - 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C6）
-- 待定：000-scaffolding 实建未启动（spec/plan 已 Approved，下一相位 tasks→implement）与营养数据源技术决策（切片 0 数据模型 schema 定稿前）；技术栈已定（ADR 002）
+- 待定：000-scaffolding 实建（相位进度见 specs/README.md 活状态行，实建状态挂 [fact:scaffolding-000]）与营养数据源技术决策（[fact:data-source]，切片 0 数据模型 schema 定稿前）；技术栈已定（ADR 002）
 <!-- END:GOV-FACTS -->
 
 > 标记块内容由 checks/render_facts.js 从结构化事实生成（C5 货币性检查守护——改了事实忘改文档会被 commit 门禁拦）。
