@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-09 tasks.md 证伪式审计修订：P1×2 + P2×8 全修（PR #24 追加 commit）
+- **审计方法**：独立 Explore 代理证伪式审计（对照 spec/plan/模板/仓库实态四物）+ 网络规范对照（spec-kit 官方 tasks 模板 / Microsoft Learn / 实战总结）——与 plan 相位评审同款方法论，对冲作者偏差
+- **P1×2 修复**：①**T19 三坑断言落任务**（spec FR-003 子行 3 与 plan C"tasks 相位定具体形态"承接——date-time 附加断言/required 映射核验/禁改名扫描限自建代码，收敛表 FR-003 说明同步）；②**SBOM 定形态**（并入 server/UPSTREAM.md "依赖清单（SBOM）"节——markdown 人可读，CycloneDX/SPDX 机器格式无消费场景不引入；T1 verify 追加 grep 锚）
+- **P2×8 修复**：T1 trailer 多 commit 矛盾点破（squash 须 --body 手工保留，兜底①失效条件）；T2 服务名/mysql 密码约定固定（.env 默认值）；T4 占位符消解（密码从 .env 读）；T5 端口覆盖机械验证补（Edge Case 2）；T9 前端断言链红态触发器（src/api/index.ts re-export 锚点——纯骨架无类型引用时断言链空转的根治）；T10 lint 作用域消歧（exclude 按引入 diff 为界，树内自建测试类显式 include）；T17 补标 blocked by T3；pending-rules 待办 #6 过时表述修正（hook 生产级已实装，剩余=frontend-web+§3 回填）
+- **P3 轻量并入**：T3/T8 mvnw 核实+EC4 网络语义口径；T15 run_all 假绿风险注记+双命令口径+豁免文案清理；T14 描述对齐；T7 复原备份陷阱提示；EC1 红态与二开纪律 1/2 预登记收敛表遗漏/偏差清单（显式声明替代静默缺漏）
+- **网络规范对照**：spec-kit 任务四特征通过、ID 稳定纪律合规（T19 追加不重排）、补 Implementation Strategy 声明（单人 Incremental——spec-kit 三策略选型依据=团队规模匹配）、Phase 分组留观（本地化平铺式模板等价承载，不改模板形态）
+- 不修项（明确出界）：P3 粒度三条偏大（HANDOFF 已预留 implement 实测再拆缓冲）；T5 启动命令预写（防幽灵命令）；T16/T18 [P] 扩展语义（偏离模板定义）
+- 验证：`node checks/run_all.js` 全绿；P1/P2 逐项自查 spec/plan 落点全覆盖无静默缺漏
+
 ### Added — 2026-12-09 000-scaffolding tasks 相位起草 + 暂存区批量定稿分流
 - **tasks.md 成文**（SDD 第三相位，本 PR）：按 plan.md 方案 A/B/C/D/E/F/G 拆 **18 任务**——P1 骨架（T1 subtree vendor 芋道精简版锚 SHA `9be291b8` / T2 compose 双服务 / T3-T5 后端构建-导入-启动 / T8 前端骨架）+ P2 管线与 lint（T6 OpenApiSpecTest 黄金文件 / T7 契约红绿 / T9 gen:api 类型生成 / T10-T11 两端 lint 红绿）+ P3 CI 与治理回填（T12-T14 CI 三任务 / T15 治理回填解锁 [fact:scaffolding-000]）+ 审计遗留四项任务化（T16 @PermitAll 清单化 / T17 isPathValid 控制字符补丁 / T18 subtree trailer 可寻验证）；每条带可执行 verify 命令、依赖排序（blocked by）、[P] 并行标记；A2 同步引擎占位为 plan 拍板的文档级零代码，不立任务（收敛表 FR-008 注明落点）；实施节奏=每任务新会话（sdd-workflow §4）
 - **暂存区批量定稿分流**（5 条达阈值——≥5 与主线阶段节点双命中）：2 条已触发转任务待办排期（**计数类事实机器化**：三批实证 12-07/08/09，修法方向=相位状态入结构化数据源或去相位化；**C4 日期滞后启发式**：再现实证 3 处，实装前需裁决"凌晨提交算前一日"口径）；3 条触发未到留观（EARS lint / doc-map / agentsmd 重评估，触发条件内写在条目）；定稿依据=业界规范做法调研（Anthropic 否决式自检"删了会出错才留" / 分层归位——机械可判交检查代码 / 触发式引入 YAGNI）
