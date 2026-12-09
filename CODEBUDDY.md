@@ -3,7 +3,7 @@
 > 本文件是 AI 的主事实源：每次对话自动加载。目标 ≤200 行，只放"每任务都需要"的内容。
 > 注：本文件存在时 AGENTS.md 不被读取；@导入最多 5 层。
 
-> **last_reviewed: 2026-12-08**（活文档集统一要求，C4 守护；改内容时同步更新）
+> **last_reviewed: 2026-12-09**（活文档集统一要求，C4 守护；改内容时同步更新）
 
 ## 1. 项目定位
 
@@ -20,6 +20,7 @@
 | specs/ | SDD 活工件（每功能 NNN-目录：spec/plan/tasks） | 否，相位时读 |
 | plans/ | 轻量计划（小任务） | 否 |
 | checks/ | 可机械验证检查脚本（run_all 双引擎总入口：成熟 agentsmd-lint+自研 C1-C6；render_facts 事实镜像生成） | 否，verify 步骤引用 |
+| server/ | 后端工程（芋道精简版 subtree vendored，溯源 server/UPSTREAM.md；构建命令待 T3 首建后回填 §3） | 否 |
 | memory/ | 仓库级知识流水（决策/踩坑/术语） | 否，按需查档 |
 | docs/decisions/ | ADR 架构决策（团队共享） | 否 |
 | docs/research/ | 研究报告归档 | 否 |

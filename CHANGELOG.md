@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-09 T1 合入后全仓时新性审计修复：7 处相位断链 + 3 处日期滞后 + 流水补齐
+- **审计**（用户诉求"完整检查工作空间是否存在过时性"）：Explore 代理全仓扫描 + 逐点亲验 + 远程 API 核对——`doc_consistency` 全绿下人工发现 7 处内容漂移（全部停在"T1 之前"：pending-rules 待办 #1"T1 起步"将来时 / specs/README 状态行"T1 执行中"（README GOV-FACTS 间接锚） / context-injection §十 与 ADR 002:67 两处姊妹引用停在"tasks 待评审"（落后三轮演进） / CODEBUDDY §2 目录地图无 server/ 行 / README 结构树缺 .gitleaksignore 行 / decisions.md 缺 T1 四类决策流水）+ 3 处 last_reviewed 日期滞后（#23 凌晨跨日提交所致，C4 日期启发式再现实证）
+- **修复**：7 处散文全改为"T1 已完成（PR #27），下一动作 T2/T3"实态；CODEBUDDY 目录地图+server 行+日期 12-08→12-09；三日期滞后修齐；decisions.md 补 T1 四行流水（杂项清理拍板 / vendor 线性化重建 / gitleaks 白名单方案 / 本地 main 分叉处置）；pitfalls 补 2 条（epoch 换算错年——纠正审计代理对"日期 2025"的 subtree 继承误归因，实为重建 commit 换算错误；subtree vendor 落 CI 三连坑）
+- **根因定性**：与 2026-12-08 全仓审计同款——"时态散文 + 外围引用者零传播"，机械检查盲区复发（T1 单会话内治理同步清单不全：改了 5 个文件但 CODEBUDDY/context-injection/ADR002/decisions/pending-rules 五个同步对象未触）
+- 验证：`node checks/run_all.js` 全绿；过时短语 grep 零残留；三文件 last_reviewed 均 2026-12-09
+- 明确不修项：tasks.md T1 登记/CHANGELOG T1 条目/UPSTREAM.md（时点快照）；CODEBUDDY §3 留白（T15 承接）；历史流水行（只增不追改）
+
 ### Added — 2026-12-09 000-scaffolding implement 启动：T1 subtree vendor 芋道精简版到 server/
 - **vendor 落地（plan A.1）**：特性分支 `git subtree add --prefix=server <gitee yudao-boot-mini> 9be291b… --squash`——引入 commit `Squashed 'server/' content from 9be291b`（带 `git-subtree-dir`/`git-subtree-split` trailer，未来 subtree pull 的同步点锚）；45 秒完成（gitee 直连畅通，11,502 上游提交全量 fetch 后 squash 为单 commit）；根 pom `<modules>` 实证引入 5 构建模块零杂项耦合
 - **杂项清理（用户拍板：完整正确前提下适当清理，保持仓库干净统一）**：剥离五目录 171 文件——`yudao-ui/`（plan A.2 前端独立工程）+ `.image/`（截图 ~6.5MB）+ `.gitee/`（Gitee 模板）+ `.github/`（上游 CI——GitHub 只执行根目录 workflows，KCP 实证）+ `script/`（seata/sentinel/livekit-poc 生态演示件）；保留 pom.xml/lombok.config/.gitignore/sql/LICENSE/README.md；调研结论（Chromium third_party/Google OSS/KCP DRIFT.md 三源）：subtree 模式删除成本=偶发 modify/delete 冲突 `git rm` 即解，裁剪须逐条记录（Local Modifications 同型纪律）
