@@ -1,6 +1,6 @@
 # Plan: 000-scaffolding（项目脚手架）
 
-<!-- last_reviewed: 2026-12-08（评审门闭合：P3C 承载拍板 Checkstyle 路线——ContiNew Admin 规则集先例；P1×4+P2×6 审计修复同日完成） -->
+<!-- last_reviewed: 2026-12-09（评审门闭合：P3C 承载拍板 Checkstyle 路线——ContiNew Admin 规则集先例；P1×4+P2×6 审计修复同日完成） -->
 
 **Status**: Approved（2026-12-08 用户评审确认——P3C 承载 Checkstyle 路线为最后一项，此前 FR-008 文档级占位/React 18/Node 22/审计 P1+P2 全修均已拍板）
 **Input**: specs/000-scaffolding/spec.md（Approved, PR #19）；ADR 002 全部约束；芋道引入深度调研（七维度证据链+源码级安全复核）；P3C 承载专项调研（6 批检索+源码/目录级核验）
