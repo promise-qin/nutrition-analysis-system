@@ -1,0 +1,51 @@
+# 本地开发环境（000-scaffolding T2 / plan E / FR-005）
+# 服务名固定 mysql/redis（T4 verify 与 T6 测试上下文引用此约定）
+# 宿主端口非默认 13306/16379——防与本机既有 MySQL/Redis 冲突；仅绑 127.0.0.1（本地开发无需局域网暴露）
+name: nutrition-dev
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-nutrition_dev}
+      # sql 脚本（server/sql/mysql/）不含建库语句，预建库供 T4 导入；库名与芋道 application-local.yaml 一致
+      MYSQL_DATABASE: ruoyi-vue-pro
+    ports:
+      - "127.0.0.1:13306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    # server 参数跟随上游 server/sql/tools/docker-compose.yaml，但去掉 8.4 已移除的
+    # --default-authentication-plugin（8.4 默认 caching_sha2_password，mysql-connector-j 8.x 支持）
+    # 注意：--lower-case-table-names 须在数据卷首次初始化时生效，后改需重建卷
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --lower-case-table-names=1
+      - --explicit-defaults-for-timestamp=true
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  redis:
+    image: redis:7.4
+    restart: unless-stopped
+    # 无密码——对齐芋道 application-local.yaml Redis 默认（password 注释态）；仅绑 127.0.0.1 补偿
+    ports:
+      - "127.0.0.1:16379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  mysql_data:
+  redis_data:

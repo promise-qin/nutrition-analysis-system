@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-10 000-scaffolding implement：T2 本地环境 compose 双服务落地
+- **compose 落地（plan E / FR-005）**：仓库根 `docker-compose.yml`——mysql:8.4 + redis:7.4，服务名固定 `mysql`/`redis`（T4/T6 verify 引用约定）；宿主端口 `127.0.0.1:13306/16379`（非默认防与本机既有服务冲突，仅绑本机）；healthcheck（mysqladmin ping / redis-cli ping）+ 命名数据卷 `nutrition-dev_mysql_data/redis_data` 持久化；project name 显式 `nutrition-dev`（根目录中文名规避开）
+- **密码链路**：`MYSQL_ROOT_PASSWORD` 走 `.env`（compose 端 `${MYSQL_ROOT_PASSWORD:-nutrition_dev}` 兜底；占位默认值非 secret，本地开发口径）；`.env.example` 按其自带约定（12-07 建的占位模板，"000 实建时替换示例变量名"）填入真实键
+- **T4 铺路**：`MYSQL_DATABASE: ruoyi-vue-pro` 预建库（server/sql/mysql/ 脚本实测无建库语句；库名与芋道 application-local.yaml 一致）——冒烟验证 `SHOW DATABASES` 已含该库；mysql server 参数跟随上游 `server/sql/tools/docker-compose.yaml`，剔除 8.4 已移除的 `--default-authentication-plugin`；`--lower-case-table-names=1`（quartz 表名大写，须卷首次初始化时生效——本就首装）
+- **verify 实录**：`docker compose up -d && docker compose ps` 双服务 `healthy`；冒烟 mysql `SELECT 1` 通过、redis `PING`→PONG（密码链路端到端打通）；`node checks/run_all.js` 全绿（agentsmd-lint 75/B 基线不变，dev-env/test 两 error 仍为设计内豁免）
+- **环境插曲（非 T2 本身，全程排障记录）**：本机 Docker Desktop 全新安装耗两日——WSL 3.0.5（MSI 官方直下+签名校验过 Microsoft Code Signing PCA 2024）→ VirtualMachinePlatform 功能启用被 Windows 更新回滚反复卷走（CBS 离线事务损坏：26H2 修复版本前 DISM/SFC 双绿但 boot 提交失败）→ 26H2 修复版本完整落地后管线修复 → Docker Desktop 卸载重装（管理员/全机器形态）→ 镜像首拉经加速器（1ms/xuanyuan/daocloud 多源容灾）约 39 分钟。一次性成本，此后 compose up/down 秒级
+- 下一任务：T3（后端首建）/T4（sql 导入，T2 已解锁）——新会话执行
+
 ### Fixed — 2026-12-09 T1 合入后全仓时新性审计修复：7 处相位断链 + 3 处日期滞后 + 流水补齐
 - **审计**（用户诉求"完整检查工作空间是否存在过时性"）：Explore 代理全仓扫描 + 逐点亲验 + 远程 API 核对——`doc_consistency` 全绿下人工发现 7 处内容漂移（全部停在"T1 之前"：pending-rules 待办 #1"T1 起步"将来时 / specs/README 状态行"T1 执行中"（README GOV-FACTS 间接锚） / context-injection §十 与 ADR 002:67 两处姊妹引用停在"tasks 待评审"（落后三轮演进） / CODEBUDDY §2 目录地图无 server/ 行 / README 结构树缺 .gitleaksignore 行 / decisions.md 缺 T1 四类决策流水）+ 3 处 last_reviewed 日期滞后（#23 凌晨跨日提交所致，C4 日期启发式再现实证）
 - **修复**：7 处散文全改为"T1 已完成（PR #27），下一动作 T2/T3"实态；CODEBUDDY 目录地图+server 行+日期 12-08→12-09；三日期滞后修齐；decisions.md 补 T1 四行流水（杂项清理拍板 / vendor 线性化重建 / gitleaks 白名单方案 / 本地 main 分叉处置）；pitfalls 补 2 条（epoch 换算错年——纠正审计代理对"日期 2025"的 subtree 继承误归因，实为重建 commit 换算错误；subtree vendor 落 CI 三连坑）

@@ -19,6 +19,8 @@ specs/                    # SDD 活工件（每功能 NNN-目录，完成后归�
 plans/                    # 轻量计划（小任务双轨）
 checks/                   # 可机械验证检查脚本（doc_consistency.js + commit 门禁联动）
 server/                   # 后端工程（芋道精简版 subtree vendored，溯源见 server/UPSTREAM.md）
+docker-compose.yml        # 本地开发环境（mysql:8.4 + redis:7.4，非默认端口 13306/16379）
+.env.example              # 本地环境变量模板（MYSQL_ROOT_PASSWORD 等，复制为 .env 使用）
 .gitleaksignore           # gitleaks 白名单（vendored 上游演示密钥误报，行级豁免判读记录）
 .github/                  # CI 工作流（治理检查/自审/秘密扫描）+ Dependabot + SECURITY/CODEOWNERS + PR 模板
 docs/
