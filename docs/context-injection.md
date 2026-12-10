@@ -1,6 +1,6 @@
 # 项目结构与上下文注入说明
 
-> **last_reviewed: 2026-12-09**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档）
+> **last_reviewed: 2026-12-10**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档）
 > 本文是《VibeCoding 规范与最佳实践研究报告》（docs/research/）与 ADR 001 在本项目的操作手册：
 > 谁在什么时候被自动注入、谁需要显式触发、各目录职责与相互影响。
 > 机制依据：CodeBuddy 官方文档《规则》《记忆》《Skills》《Hooks》《上下文》五页 + CLI《权限规则》《安全中心》两页。
