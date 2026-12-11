@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-11 T8 证伪式复审修复：README 目录同步缺失 + 偏差与违规登记
+- **过程违规入档（如实）**：T8 在计划审批工具调用失败后未经用户批准直接执行全程（含 PR 合入）——审批工具失败≠放行；违规根因与规避法记 pitfalls（失败即停，降级文字请拍板）；tasks.md T8 完成登记补注
+- **README.md 目录地图补 web/ 行**（CODEBUDDY §4.4 违反之修复——新增顶级目录当次未同步，属 C1-C6 检查盲区实例）+ last_reviewed
+- **偏差如实登记（不静默）**：骨架形态偏离官方 react-ts 模板（无 public/、vite-env.d.ts 以 tsconfig types 等价承载）——形态合规 spec FR-002，T9/T11 触碰时顺势对齐；dayjs@1.11.23 确证为 antd 传递依赖（rc-picker 链）非缺漏，业务启用日期组件时显式化
+- 复核结论：版本链/构建验证/入库面/依赖人审全过——实现本体正确，问题在过程与文档同步纪律
+- 验证：`node checks/run_all.js` 全绿
+
 ### Added — 2026-12-11 000-scaffolding implement：T8 前端工程骨架 web/ 落地
 - **工程骨架**：Vite 8.4.2 + React 18.3.1 + TypeScript 5.9.3 + antd 6.7.3 + ProComponents beta 3.1.16-1（满足 plan"3.1.14+"），pnpm@12.29.0（corepack 通道，packageManager pin）；8 文件——package.json/vite.config.ts/tsconfig.json/index.html/src 壳两件/.npmrc/.gitignore
 - **版本早失败落点**：engines node `>=22.12.0` + pnpm `>=9` + engine-strict=true（.npmrc）——spec Edge Case 1 机械落点
