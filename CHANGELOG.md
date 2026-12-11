@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-11 进度分析会话：T18 审计遗留验证勾销 + 下一任务拍板 T4 + 本机环境缺口探明
+- **T18 完成（trailer 可寻验证，零代码改动）**：main 上 `git log --grep 'git-subtree-dir' --format='%h %s'` 首查命中 `1ee71f6cc4`（PR #27 squash message 保留了 trailer——T1 警示的 `--body` 手工保留执行到位）→ 兜底③ `subtree split --rejoin` 重建同步点免执行；首次 `subtree pull` 的前置检查通过
+- **下一任务拍板（用户 2026-12-11）**：T4（sql 导入）先行——T2 铺路直接兑现（预建库+密码链路+端口全通），环境就绪度最高；T3（后端首建）随 JDK 21+Maven 安装后启动
+- **本机环境缺口探明（首次入档，T3/T4/T8 排期依据）**：Docker Desktop 已装但守护进程当前未运行（T4 前置=用户手动启动）；JDK 与 Maven 全缺（PATH/JAVA_HOME/常见目录均无，vendored 工程无 mvnw wrapper → T3 有安装前置成本）；Node v24.16.0 在位、pnpm 未装（corepack 在位 → T8 用 engines >=22 兼容口径，非阻塞）
+- **T4 预研（交接 HANDOFF.md 承载）**：`server/sql/mysql/` 两脚本（ruoyi-vue-pro.sql 3.2MB/48 表 + quartz.sql 41KB/11 表）均无 `USE`/`CREATE DATABASE` 语句（Navicat 导出、源 8.2.0、utf8mb4）→ 导入命令须显式指定库名 `ruoyi-vue-pro`（tasks.md 预写 verify 命令缺库名参数，"执行时回填"修正点已提前查明）；表数预期 59=48+11；8.4 兼容失败预案：退 mysql:8.0 tag + 卷重建
+- **advisory watch 顺核（2026-12-11）**：芋道上游无 v2026.12+ 新 tag（最新仍 v2026.11 即锚定版）→ 无拉取动作
+- 验证：`node checks/run_all.js` 全绿（收尾前跑）
+- 下一任务：T4（sql 导入，已拍板，新会话执行——用户前置：启动 Docker Desktop）
+
 ### Added — 2026-12-10 000-scaffolding implement：T2 本地环境 compose 双服务落地
 - **compose 落地（plan E / FR-005）**：仓库根 `docker-compose.yml`——mysql:8.4 + redis:7.4，服务名固定 `mysql`/`redis`（T4/T6 verify 引用约定）；宿主端口 `127.0.0.1:13306/16379`（非默认防与本机既有服务冲突，仅绑本机）；healthcheck（mysqladmin ping / redis-cli ping）+ 命名数据卷 `nutrition-dev_mysql_data/redis_data` 持久化；project name 显式 `nutrition-dev`（根目录中文名规避开）
 - **密码链路**：`MYSQL_ROOT_PASSWORD` 走 `.env`（compose 端 `${MYSQL_ROOT_PASSWORD:-nutrition_dev}` 兜底；占位默认值非 secret，本地开发口径）；`.env.example` 按其自带约定（12-07 建的占位模板，"000 实建时替换示例变量名"）填入真实键
