@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-11 000-scaffolding implement：T8 前端工程骨架 web/ 落地
+- **工程骨架**：Vite 8.4.2 + React 18.3.1 + TypeScript 5.9.3 + antd 6.7.3 + ProComponents beta 3.1.16-1（满足 plan"3.1.14+"），pnpm@12.29.0（corepack 通道，packageManager pin）；8 文件——package.json/vite.config.ts/tsconfig.json/index.html/src 壳两件/.npmrc/.gitignore
+- **版本早失败落点**：engines node `>=22.12.0` + pnpm `>=9` + engine-strict=true（.npmrc）——spec Edge Case 1 机械落点
+- **verify 实录**：install exit 0（108 包）；build exit 0（tsc+vite 1487 模块）；typecheck exit 0；dev 冒烟 HTTP 200（127.0.0.1:5173，vite 286ms ready）
+- **版本实锁**（防幻觉纪律）：registry 元数据直查（npmjs 直连超时，走 npmmirror 镜像——本机网络事实：pnpm corepack 下载与包安装均经 npmmirror，.npmrc 已锁）；TS latest 7.0.2 过新取 5.9.3 稳定线；React 取 18.3.1 稳妥线（latest 19.3.1 不取，plan 拍板 18+）
+- **依赖人审**：六核心包全为 plan/ADR 002 既定技术栈，零新引入；lint/gen:api scripts 由 T9/T11 补（任务定义明示）
+- 下一任务：T3（JDK 21+Maven 安装中，用户侧）/ T9（blocked by T6+T8——T8 已解锁，T6 待 T3）
+
 ### Added — 2026-12-11 000-scaffolding implement：T4 官方 sql 导入 MySQL 8.4 兼容性首跑通过
 - **8.4 兼容性验证通过，plan 风险 8 关闭**（失败退 8.0 预案零触发，compose 镜像 tag 未动）：`server/sql/mysql/` 两脚本（`ruoyi-vue-pro.sql` 3.2MB/48 表 + `quartz.sql` 41KB/11 表，源 8.2.0 Navicat 导出）导入 T2 compose 预建库 `ruoyi-vue-pro`，两脚本均 exit 0
 - **导入命令实测修正兑现**（HANDOFF 预研）：两脚本均无 `USE`/`CREATE DATABASE` 语句 → 导入显式指定库名 + `--default-character-set=utf8mb4`（tasks.md T4 预写 verify 命令缺库名参数，完成登记已回填实际命令）
