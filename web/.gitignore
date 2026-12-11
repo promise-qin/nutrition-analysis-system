@@ -1,0 +1,9 @@
+# 依赖与构建产物零入库（ADR 003 提交内容红线；dist 可由 pnpm build 重建）
+node_modules/
+dist/
+
+# T9 将补：src/api/types/（openapi-typescript 生成物，SC-004 零入库）——骨架阶段预置
+src/api/types/
+
+# 本地环境
+*.local
