@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-### Added — 2026-12-12 000-scaffolding implement：T4 官方 sql 导入 MySQL 8.4 兼容性首跑通过
+### Added — 2026-12-11 000-scaffolding implement：T4 官方 sql 导入 MySQL 8.4 兼容性首跑通过
 - **8.4 兼容性验证通过，plan 风险 8 关闭**（失败退 8.0 预案零触发，compose 镜像 tag 未动）：`server/sql/mysql/` 两脚本（`ruoyi-vue-pro.sql` 3.2MB/48 表 + `quartz.sql` 41KB/11 表，源 8.2.0 Navicat 导出）导入 T2 compose 预建库 `ruoyi-vue-pro`，两脚本均 exit 0
 - **导入命令实测修正兑现**（HANDOFF 预研）：两脚本均无 `USE`/`CREATE DATABASE` 语句 → 导入显式指定库名 + `--default-character-set=utf8mb4`（tasks.md T4 预写 verify 命令缺库名参数，完成登记已回填实际命令）
 - **verify 实录**：表数 = **59**（48+11）；冒烟——`system_users` 28 行、`system_/infra_` 表 43 张、QRTZ 11 表齐（`--lower-case-table-names=1` 生效）；导入前基线 0 表（干净起点）

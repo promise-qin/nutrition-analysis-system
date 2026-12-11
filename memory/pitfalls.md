@@ -138,3 +138,9 @@
 - 现象：PR #27（42MB vendored 代码首进 CI）gitleaks 三次红：①工具崩溃（扫 0 字节退出 1）②白名单加了仍报 75 处 ③字段顺序修正后仍红——三坑连环。
 - 根因：①gitleaks-action 以"PR 首 commit 的父"（`<sha>^..head`）为扫描范围，subtree 合成 squash commit 无父（root commit），git log 范围解析 fatal——工具对 root commit 无兜底；②首版 `.gitleaksignore` 指纹字段顺序写成 `文件:行号:规则ID`，实际是 `文件:规则ID:起始行`（issue #1155 官方示例核对）；③曾尝试的 `.gitleaks.toml` 顶层写成 `[[allowlists]]`（数组表）——v8 顶层是单数 `[allowlist]`，未知键被静默忽略；且 extend useDefault 的全局 allowlist 是单槽覆盖语义，自定义会冲掉官方默认豁免。
 - 规避法：vendored 大变更进 PR 前预判 gitleaks 范围解析（root commit / 无父形态）；白名单优先 `.gitleaksignore` 行级三段式（不碰规则合并语义）；误报判读走"CI 报 File/Line → 本地核行 → 判读理由入档"流程，不静默绕过（safety 红线）。SARIF artifact 是精确的发现清单来源（gh run download 拉取解析，优于日志 grep）。
+
+## 2026-12-11 完成登记日期未对照系统时钟（T4 收尾，当日即发现即改）
+
+- 现象：T4 完成登记在 6 个治理文件 + HANDOFF 写"2026-12-12"，实际为 2026-12-11（commit 时间戳 2026-12-11 09:40:15 +0800 / 系统时间 09:50 证实）；错误随 PR #32 合入 main，用户复审提问触发证伪式核查后当场修复。
+- 根因：登记日期凭"昨日会话为 12-11"的印象 +1 推断（以为已跨日），未跑 `date` / 未回读 commit 时间戳；与 2026-12-09 epoch 换算错年条同型——日期写入前的机械验证缺失。
+- 规避法：**完成登记日期一律以当会话系统时钟为准**——写日期前跑 `date` 或回读 `git log -1 --format=%ai`；长会话跨零点收尾时尤须复跑。此坑关联 C4 日期滞后启发式的对偶面：启发式查"滞后"，此处是"超前"——实装时可考虑双侧异常检测。
