@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-12 000-scaffolding implement：T4 官方 sql 导入 MySQL 8.4 兼容性首跑通过
+- **8.4 兼容性验证通过，plan 风险 8 关闭**（失败退 8.0 预案零触发，compose 镜像 tag 未动）：`server/sql/mysql/` 两脚本（`ruoyi-vue-pro.sql` 3.2MB/48 表 + `quartz.sql` 41KB/11 表，源 8.2.0 Navicat 导出）导入 T2 compose 预建库 `ruoyi-vue-pro`，两脚本均 exit 0
+- **导入命令实测修正兑现**（HANDOFF 预研）：两脚本均无 `USE`/`CREATE DATABASE` 语句 → 导入显式指定库名 + `--default-character-set=utf8mb4`（tasks.md T4 预写 verify 命令缺库名参数，完成登记已回填实际命令）
+- **verify 实录**：表数 = **59**（48+11）；冒烟——`system_users` 28 行、`system_/infra_` 表 43 张、QRTZ 11 表齐（`--lower-case-table-names=1` 生效）；导入前基线 0 表（干净起点）
+- **utf8mb4 编码字节级验证**（发现"查询端不带字符集参数显示 ????"显示伪影后加测）：带参数复验中文昵称正确、HEX 抽查 `E88A8B`=UTF-8"芋"、全表非 ASCII 完整性通过（4 行纯 ASCII 昵称为上游测试账号合法数据）
+- 环境备注：HANDOFF"守护进程未运行"已过时——执行会话实测 Docker 双服务 healthy（运行态描述半衰期实证，以当会话实测为准）
+- 下一任务：T3（后端首建，需 JDK 21+Maven 本机安装前置，用户并行铺路）——新会话执行
+
 ### Added — 2026-12-11 进度分析会话：T18 审计遗留验证勾销 + 下一任务拍板 T4 + 本机环境缺口探明
 - **T18 完成（trailer 可寻验证，零代码改动）**：main 上 `git log --grep 'git-subtree-dir' --format='%h %s'` 首查命中 `1ee71f6cc4`（PR #27 squash message 保留了 trailer——T1 警示的 `--body` 手工保留执行到位）→ 兜底③ `subtree split --rejoin` 重建同步点免执行；首次 `subtree pull` 的前置检查通过
 - **下一任务拍板（用户 2026-12-11）**：T4（sql 导入）先行——T2 铺路直接兑现（预建库+密码链路+端口全通），环境就绪度最高；T3（后端首建）随 JDK 21+Maven 安装后启动

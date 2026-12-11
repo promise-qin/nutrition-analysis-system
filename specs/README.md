@@ -9,5 +9,5 @@
 > 三端互通功能另复制 `_templates` 下的 contract.md 至本功能 contracts/ 目录，每契约一文件（契约先行 MUST 的配套）。
 > 上游参照：github/spec-kit（MIT，153k★ 2026-12 口径）——四相位与模板结构的参照源；research/data-model/quickstart 等溢出模板按需生成不预置（plan.md 模板内有指引）。
 
-> **last_reviewed: 2026-12-11**（活文档集统一要求，C4 守护；改内容时同步更新）
-> 状态：000-scaffolding spec/plan/tasks 三件套均已过评审门（Approved，PR #19/#22/#25）；implement 相位进行中——T1（PR #27）、T2（compose 双服务，2026-12-10 verify 双 healthy+冒烟通过）、T18（trailer 可寻验证，2026-12-11 首查命中 PR #27 squash message 留存，免兜底③）已完成；下一动作 T4（sql 导入——2026-12-11 拍板，T2 已铺路最快见效；T3 需 JDK 21+Maven 本机安装前置）；业务功能从 001- 起编。
+> **last_reviewed: 2026-12-12**（活文档集统一要求，C4 守护；改内容时同步更新）
+> 状态：000-scaffolding spec/plan/tasks 三件套均已过评审门（Approved，PR #19/#22/#25）；implement 相位进行中——T1（PR #27）、T2（compose 双服务，2026-12-10 verify 双 healthy+冒烟通过）、T4（官方 sql 导入 MySQL 8.4 兼容性首跑通过，2026-12-12 表数 59=48+11+utf8mb4 字节级验证，plan 风险 8 关闭）、T18（trailer 可寻验证，2026-12-11 首查命中 PR #27 squash message 留存，免兜底③）已完成；下一动作 T3（后端首建——需 JDK 21+Maven 本机安装前置）；业务功能从 001- 起编。
