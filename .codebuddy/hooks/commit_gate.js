@@ -274,12 +274,16 @@ function switchTarget(seg) {
 //   动作段（commit/push/merge）非 && 到达 → 立即回退磁盘分支；&& 到达且 inferred 非 null → 标记已用。
 //   推断被实际使用 → inferred；否则磁盘分支。sh -c 内层不参与（不可见内部，从严按磁盘）。
 function effectiveBranch(diskBranch, segPairs) {
+  // API push 脚本段视同 git push 动作段（与 isApiPush 同款正则）：链式 `git switch X && node .../github_api_push.js`
+  // 时合成段尚未进入 segPairs（合成发生在 splitSegs 之后），node 段是唯一可见的动作载体——不识别则
+  // used 恒 false 回退磁盘分支：磁盘 main 时误拦（PR #49 实录）、磁盘 feature+switch main 时漏放（fail-open）。
+  const isApiPushSeg = (t) => /^node\s+(?:--?[\w-]+\s+)*["']?(?:[A-Za-z]:)?[\w.\-/\\]*github_api_push\.js/.test(String(t).trim());
   let inferred = null;
   let used = false;
   for (const p of segPairs) {
     const st = switchTarget(p.text);
     if (st !== null) { inferred = st; continue; }
-    if (isGitCommit(p.text) || isGitPush(p.text) || isGitMerge(p.text)) {
+    if (isGitCommit(p.text) || isGitPush(p.text) || isGitMerge(p.text) || isApiPushSeg(p.text)) {
       if (p.sep !== '&&') return diskBranch;
       if (inferred !== null) used = true;
     }
