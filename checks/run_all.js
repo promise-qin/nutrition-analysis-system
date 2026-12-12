@@ -3,7 +3,7 @@
  * 总入口：双引擎检查链（ADR 001 增补七）——成熟基座 + 自研完善。
  * 引擎 1（通用面）：@agentwares/agentsmd-lint —— dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分。
  *   零安装调用（npx -y）；不可用时降级为警告不失败（工具缺失≠漂移）。
- * 引擎 2（项目事实面）：doc_consistency.js —— C1-C5 项目特有断言（含 C5 事实镜像货币性）。
+ * 引擎 2（项目事实面）：doc_consistency.js —— C1-C7 项目特有断言（含 C5 事实镜像货币性、C4b 日期滞后与 C7 目录地图反向比对）。
  * 用法：node checks/run_all.js [--hook]
  *   --hook：Stop hook 模式——透传 doc_consistency --hook 语义（HARD_BLOCK 联动不变）。
  * 退出码：任一引擎 error → 1（--hook 模式下遵循 doc_consistency 的退出码语义）。
@@ -52,7 +52,7 @@ function main() {
     }
   }
 
-  // --- 引擎 2：自研层（C1-C5；--hook 语义透传；--gate 普通模式跑：exit 1=有 error，输出即门禁 detail）---
+  // --- 引擎 2：自研层（C1-C7；--hook 语义透传；--gate 普通模式跑：exit 1=有 error，输出即门禁 detail）---
   const dcArgs = HOOK_MODE ? ['checks/doc_consistency.js', '--hook'] : ['checks/doc_consistency.js'];
   const e2 = runEngine('doc_consistency', 'node', dcArgs);
   if (GATE_MODE && e2.code === 1) {
@@ -60,6 +60,9 @@ function main() {
     console.log(e2.out);
     process.exit(1);
   }
+  // 正常/hook 模式：C4b/C7 观察期 warn 需在总入口可见（引擎 2 输出原样透传——
+  // exit 0 时 doc_consistency 的警告行含在 out 内，此前被静默吞掉）
+  if (e2.out && e2.out.trim()) console.log(e2.out.trim());
   if (e2.code !== 0) failed = true;
 
   process.exit(failed ? 1 : 0);

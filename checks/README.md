@@ -39,7 +39,7 @@
 | C2 清单一致性 | memory/ 实际 .md 文件 ↔ README 清单双向差集 | error |
 | C3 关键声明 | always 规则 frontmatter、hook 文件、settings.json 五事件、temp/.gitkeep 跟踪态、local 不跟踪、secrets/ 不存在、session-close skill 存在 | error |
 | C4 新鲜度 | 活文档集（与 C6 共用 collectLiveDocs，动态计数不手写——2026-12-08 审计"25 个"漂移后去数字）缺 `last_reviewed` → error；日期 >90 天 → warn；宪法 LAST_AMENDED_DATE / CHANGELOG 最新条目 >90 天 → warn | error / warn |
-| C4b 日期滞后启发式 | `last_reviewed` < 文件最后内容提交日（committer date，+08 墙钟 08:00 前合入算前一日）→ warn；`last_reviewed` > 今天 → warn。范围=活文档集 + specs/*/ 三件套。已知简化：不剥离纯日期提交（Stop hook 10s 预算）。测试注入：`DOC_CONSISTENCY_TODAY` 环境变量。2026-12-12 实装（pending-rules #8 ②，四批滞后实证收口） | warn（观察期，零误报后维持） |
+| C4b 日期滞后启发式 | `last_reviewed` < 文件最后内容提交日（committer date，+08 墙钟 08:00 前合入算前一日）→ warn；`last_reviewed` > 今天 → warn。范围=活文档集 + specs/*/ 三件套。已知限制：①不剥离纯日期提交（Stop hook 10s 预算）——修日期须 bump 到**提交当日**（改到"昨天"会在提交瞬间又落后，自指噪声）；②跨日合入的 squash 会再触发（合入日不可预知，观察期接受）。测试注入：`DOC_CONSISTENCY_TODAY` 环境变量。2026-12-12 实装（pending-rules #8 ②，四批滞后实证收口）。**CI 行为差异**：checks job 浅克隆（fetch-depth:1）下 `git log` 仅见 HEAD，C4b 在 CI 为 fail-open（本地全量生效）；C7 不受影响（ls-files 基于 index） | warn（观察期，零误报后维持） |
 | C5 事实镜像 | README GOV-FACTS / 注入说明 HOOK-FACTS 标记块与 render_facts 干跑一致（结构化事实变了忘更新即红） | error |
 | C6 事实引用 | 活文档中 `[fact:id]` 标记 ↔ memory/open-facts.md 登记表：id 未登记 → error；登记表 `decided` 但标记行仍含"待"字 → error（决策落地时顺标记找出所有引用者） | error |
 | C7 目录地图反向比对 | git ls-files 顶层实态（含已暂存）− README 规范结构树/CODEBUDDY §2 地图并集 − 豁免清单 → warn（实态有文档未列——第五轮审计反向盲区收口；正向死路径由 C1 反引号 token 覆盖）。2026-12-12 实装 | warn 观察期（零误报后升 error：函数内 warn→err 一行 + 登记） |

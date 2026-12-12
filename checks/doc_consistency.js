@@ -168,13 +168,14 @@ function checkAssertions() {
   }
 }
 
-function execGit(args) {
+function execGit(args, caller) {
   try {
     return require('child_process')
-      .execSync(`git ${args}`, { cwd: PROJECT_DIR, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] })
+      .execSync(`git ${args}`, { cwd: PROJECT_DIR, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 16 * 1024 * 1024 })
       .trim();
   } catch (_) {
-    warn('(git)', 0, 'C3', 'git 不可用，跳过跟踪状态断言');
+    const known = caller || 'C3';
+    warn('(git)', 0, known, 'git 不可用，跳过依赖 git 历史的检查（C3 跟踪断言/C4b 日期/C7 地图比对）');
     return null;
   }
 }
@@ -207,7 +208,7 @@ function freshnessDocs() {
 // 测试注入：环境变量 DOC_CONSISTENCY_TODAY=YYYY-MM-DD 固定"今天"（红绿验证可重复）。
 // -c core.quotepath=false：关 git 对非 ASCII 路径的引号转义（中文目录名会变成 "xxx" 带引号形态）。
 function gitLastCommitDates() {
-  const out = execGit('-c core.quotepath=false log --name-only --format=__COMMIT__%cI');
+  const out = execGit('-c core.quotepath=false log --name-only --format=__COMMIT__%cI', 'C4b');
   if (out === null) return null;
   const map = new Map();
   const blocks = out.split('__COMMIT__').slice(1);
@@ -412,8 +413,11 @@ function specTripletDocs() {
 // 实态来源：git ls-files（含已暂存——新目录 git add 后即被拦，提交新目录必须同 commit 带
 // 地图行；未跟踪 WIP 目录不误报）。
 const C7_EXEMPT = new Set([
-  '.git', '.gitignore', '.gitattributes', '.editorconfig', // VCS/编辑器配置件
-  '.env', 'CODEBUDDY.local.md', 'HANDOFF.md', // gitignore 本地件（设计性不入库）
+  '.git', // 文档性占位（ls-files 永不列出，纯语义完备）
+  '.gitignore', '.gitattributes', '.editorconfig', // VCS/编辑器配置件
+  // 以下三项为防御位：均 gitignore 不入 ls-files；若意外被跟踪属安全事件，由 C3
+  // 的 tracked.includes('CODEBUDDY.local.md') 类断言兜底（本检查不重复报警）
+  'CODEBUDDY.local.md', 'HANDOFF.md',
   'README.md', // 树不列自身（惯例）
   'LICENSE', 'CHANGELOG.md', // 工具约定名由 CODEBUDDY §5 承载，不属结构导航
 ]);
@@ -452,12 +456,13 @@ function parseCodebuddyMapTopEntries() {
       const token = cell.trim().split(' ')[0].split('/')[0]; // 复合行（.codebuddy/hooks/ + settings.json）取首段
       if (token && !/^[-:]*$/.test(token)) entries.add(token);
     }
-    if (inComment && text.trim() === '-->') break; // 注释块结束
+    // 结束符内联在表格行尾（`| … | -->`），独立行检测永不命中——用行尾正则
+    if (inComment && /-->\s*$/.test(text)) break;
   }
   return entries;
 }
 function checkDirMap() {
-  const tracked = execGit('-c core.quotepath=false ls-files');
+  const tracked = execGit('-c core.quotepath=false ls-files', 'C7');
   if (tracked === null) return; // git 不可用已由 execGit 降级 warn
   const actual = new Set();
   for (const line of tracked.split(/\r?\n/)) {
