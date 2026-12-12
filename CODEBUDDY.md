@@ -3,7 +3,7 @@
 > 本文件是 AI 的主事实源：每次对话自动加载。目标 ≤200 行，只放"每任务都需要"的内容。
 > 注：本文件存在时 AGENTS.md 不被读取；@导入最多 5 层。
 
-> **last_reviewed: 2026-12-11**（活文档集统一要求，C4 守护；改内容时同步更新）
+> **last_reviewed: 2026-12-12**（活文档集统一要求，C4 守护；改内容时同步更新）
 
 ## 1. 项目定位
 
@@ -28,7 +28,8 @@
 | docs/prd.md | B 端功能需求全景（SDD specify 输入；优先级 P0-P3+机构标记） | 否，功能开发前读 |
 | docs/ecosystem-index.md | 生态资源索引（带评估结论，选型/取用外部资源时读） | 否 |
 | docs/archive/specs/ | 已完成功能 spec 归档 | 否 |
-| temp/ | 一次性产物，收尾即删 | 否 | -->
+| temp/ | 一次性产物，收尾即删 | 否 |
+| .github/ | 远程 CI 工作流（治理/自审/秘密扫描）+ Dependabot + SECURITY/CODEOWNERS + PR 模板 | 否，CI 变更时读 | -->
 
 ## 3. 构建与测试命令
 <!-- 技术栈已定（ADR 002：芋道 Java 后端+React 前端+Electron+原生小程序）；具体 build/dev/lint/test 命令待 000-scaffolding 实建后填入 [fact:scaffolding-000]（不预写未验证命令，防幽灵命令） -->

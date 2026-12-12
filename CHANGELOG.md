@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-12 T3 合入后全仓时新性审计（第五轮，三代理交叉 + 主线程亲验）
+- **审计范围**：全仓活文档/治理文件/配置注释与 git 实态交叉比对（3 只读代理：T3 表述漂移扫描 / 活文档新鲜度全量核查 / 文档 vs 实态比对），每红项主线程亲验原文后修复
+- **P1 两处 last_reviewed 漏 bump**：CODEBUDDY.md 与 docs/context-injection.md 在 PR #37 有实质内容变更但日期停在 12-11（内容对、日期漏——C4 日期滞后启发式第 4 批实证，该待办排期优先级应提升）→ 12-11→12-12
+- **P2 目录地图双向缺口**：README.md 树缺 `memory/` 行（实态 6 文件存在自项目初期未入树）、CODEBUDDY.md 地图缺 `.github/` 行（两地图互为盲区——C1 只查死路径不查"实态有文档未列"反向缺口）→ 各补一行；README server/ 行同步补 T3 标记（与 web/ 行对称）
+- **P2 dependabot.yml 注释理由失效**："无 package.json/pom.xml"自 T1/T8 起不实 → 改为"工程清单已在仓、生态配置挂 implement 收尾（T12/T15）"（ADR 003 增补一口径）；属非 .md 配置散文新盲区形态
+- **P2 context-injection §三触发归属未随拍板拆分**：desktop/mobile 正文填充 2026-12-08 已改挂切片 3，原行仍统一写"待 000-scaffolding" → 拆分为 frontend-web（T15 [fact:scaffolding-000]）/ desktop+mobile（切片 3）两行
+- **P3 四处**：SECURITY.md"未实建"改"实建进行中（转引活状态行）"；ADR 003 后果④补 .gitignore 落地注记（工程产物由 vendored server/.gitignore 与 web/.gitignore 自承载）；ADR 002 待办行 hooks 表述同步 12-09 审计口径修正；CHANGELOG 补 #25 条目（tasks 相位过评审门——相位里程碑缺记，#26/#33 单文件小 PR 附注）
+- **审计无漂移面（如实）**：T3 完成态在 14 类状态承载位全部同步到位（tasks 勾选/状态行/pending-rules/decisions 流水/UPSTREAM/context-injection §十/CODEBUDDY 触发词等）；scaffolding-000 正确保持 open（T15）；18 个 target 产物零入库；pom.xml 三事实（java.version 21/enforcer 3.5.0/行号引用 173-184）实测准确；四方状态口径（specs/README=context-injection=pending-rules=tasks 勾选）一致
+- 验证：`node checks/doc_consistency.js` 0 warning + `node checks/run_all.js` 全绿
+- 下一任务：T5/T6（新会话，每任务新会话纪律）
+
+### Added — 2026-12-09 000-scaffolding tasks 相位：十九任务清单过评审门（PR #25）
+- **过门**：用户委托 agent 严格审视（独立代理 21 项发现——P1×2 三坑断言/SBOM 落任务化、P2×8、P3 轻量并入）后确认 Approved——FR/SC/EC 全落位、verify 19/19 可执行、依赖图无环（T1-T19，P1 骨架→P2 防线→P3 CI/治理三波次）
+- **implement 相位解锁**（每任务新会话）；顺带 PR #26 T1 vendor 前置核查结论登记（锚点 9be291b 维持+gitee 直连可用）、#33 T4 完成登记日期笔误修复（12-12→12-11）为单文件小 PR 不另起节
+
 ### Added — 2026-12-12 000-scaffolding implement：T3 后端首次构建通过（PR #37）
 - **verify 首跑即过**：`cd server && mvn compile` → BUILD SUCCESS 1m41s，21 模块 reactor 全绿（根聚合 1+根直接 5+framework 传递 15），compiler `[target 21]`、字节码 major 65 实证
 - **enforcer 落地**：maven-enforcer-plugin 3.5.0（Maven Central 实查后钉版，latest 3.7.0 不取）`requireJavaVersion [21,)`，经 parent 链 20/21 模块 validate 相位执行；yudao-dependencies 无 `<parent>` 节不继承（聚合≠继承）——纯 BOM 不产字节码且 reactor 第 2 模块即早失败，豁免无风险不为 BOM 补插件
