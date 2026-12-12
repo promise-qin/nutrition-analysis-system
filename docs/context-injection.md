@@ -71,7 +71,7 @@
 
 | 文件 | 职责 | 理由 |
 |---|---|---|
-| coding-discipline.md | 编码纪律：Karpathy 四原则为主体 + 10 条补充准则（agent 工作流，含第 8 条"不确定时先检索后提问"、第 10 条"git 命令直接发出，push 失败转 API 脚本"） | LLM 偏差系统性 + 工作流断裂 |
+| coding-discipline.md | 编码纪律：Karpathy 四原则为主体 + 11 条补充准则（agent 工作流，含第 8 条"不确定时先检索后提问"、第 10 条"git 命令直接发出，push 失败转 API 脚本"、第 11 条"合并前事实性复审"2026-12-12 立规） | LLM 偏差系统性 + 工作流断裂 |
 | testing.md | 测试纪律：verify 先行、复现先行、测试验证意图、验证闭环双保险（规则+Stop hook） | LLM 弱测试风险实证 |
 | safety.md | 安全红线：secrets/新依赖人审/高危操作人确认/防提示注入 | AI commit 泄密率 2 倍、slopsquatting 实证 |
 
@@ -208,7 +208,7 @@
 
 **完全不注入（显式触发才进上下文）：** constitution.md（相位文件）、specs/、plans/、checks/、docs/ 全部、temp/、manual 规则（且 @Rules 仅支持 manual 类型）、agent-requested 规则正文（无关时不读）。
 
-**本机实测状态（2026-12-03 核验）**：`~/.codebuddy/CODEBUDDY.md` 与 `~/.codebuddy/rules/` 均不存在（用户级零注入）；父目录 d:/ 无 CODEBUDDY.md（无向上递归内容）——实际注入即上表 1-6 + 记忆层。
+**本机实测状态（2026-12-03 核验）**：`~/.codebuddy/CODEBUDDY.md` 与 `~/.codebuddy/rules/` 均不存在（用户级零注入）；父目录 d:/ 无 CODEBUDDY.md（无向上递归内容）——实际注入即上表无条件注入行（1-6、9）+ 记忆层（7/8）+ 双 hook 注入（10/11/12 按事件触发）。
 
 ---
 
@@ -243,4 +243,4 @@
 | checks 脚本 | checks/（按真实工程定命名） | lint/typecheck/test 入口（pnpm 工程为 JS/TS，Maven 侧走 mvn 命令） |
 | 硬生效 hooks | .codebuddy/hooks/ + settings.json | PreToolUse 危险命令拦截 + Stop 完成契约扩展至代码维度（文档维度与 commit 门禁已实装；实施标准见 ADR 001 增补三） |
 | 契约细则 | .codebuddy/rules/api-contracts.md + specs/*/contracts/ | 三端数据模型与变更流程 |
-| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | spec/plan/tasks 三件套已过评审门（PR #19/#22/#25）；implement 相位进行中——T1（PR #27，server/ 已 vendored）、T2（compose 双服务，2026-12-10 verify 通过）、T4（官方 sql 导入，2026-12-11 8.4 兼容首跑通过）、T8（前端骨架 web/，2026-12-11 三命令全绿+dev 200）、T18（trailer 可寻验证，2026-12-11 首查命中）、T3（后端首建，2026-12-12 BUILD SUCCESS 1m41s/21 模块全绿+enforcer 3.5.0 落地+java.version 升 21）已完成，下一动作 T5/T6（T3+T4 前置均就绪，T17 亦解锁，T11 可并行）；实建状态挂 [fact:scaffolding-000] |
+| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | spec/plan/tasks 三件套已过评审门（PR #19/#22/#25）；implement 相位进行中——T1（PR #27，server/ 已 vendored）、T2（compose 双服务，2026-12-10 verify 通过）、T4（官方 sql 导入，2026-12-11 8.4 兼容首跑通过）、T8（前端骨架 web/，2026-12-11 三命令全绿+dev 200）、T18（trailer 可寻验证，2026-12-11 首查命中）、T3（后端首建，2026-12-12 BUILD SUCCESS 1m41s/21 模块全绿+enforcer 3.5.0 落地+java.version 升 21）、T5（后端启动与健康检查，2026-12-12 verify 三条全绿）、T6+T7（OpenApiSpecTest 黄金文件+契约断言红绿，PR #41——键序排序 P1 失实经复审修复 PR #43，复审核记 specs/000-scaffolding/review-records/）已完成，下一动作 T9/T11（T6+T8 前置均就绪，T17 亦解锁——每任务新会话）；实建状态挂 [fact:scaffolding-000] |

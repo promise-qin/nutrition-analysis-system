@@ -52,7 +52,9 @@ main（只接受 PR squash 合入）
 - **PR 标题 = Conventional Commits 格式**（squash 后直接成为 main 上的 commit subject）
 - **PR 正文 = 信任摘要**【实践：Anthropic Claude Code 团队 / Mason AI Lab 模式】：改了什么/为什么/验证命令与结果/已知风险/刻意未做/回滚方式。模板 `.github/PULL_REQUEST_TEMPLATE.md`
 - **仓库设置 Squash only**【官方 GitHub Docs：squash 适用"一个 PR = 一个逻辑变更"】：关掉 merge commit 与 rebase 按钮，避免选择疲劳
-- **自审清单**（合并前 agent 执行并贴进 PR）：①`git diff --stat origin/main...HEAD` ②**先读删除行**（被删的错误处理是静默行为变更）③新增行 grep 自造规则 `skip|disable|block|TODO` ④单看规则/配置文件改动 ⑤重跑 `node checks/run_all.js`
+- **自审清单**（合并前 agent 执行并贴进 PR）：①`git diff --stat origin/main...HEAD` ②**先读删除行**（被删的错误处理是静默行为变更）③新增行 grep 自造规则 `skip|disable|block|TODO` ④单看规则/配置文件改动 ⑤重跑 `node checks/run_all.js` ⑥**合并前事实性复审**（独立证伪+主线程亲验，核记落 `specs/<NNN>/review-records/PR-<N>.md`——coding-discipline 第 11 条，2026-12-12 立规；轻量 PR 可简化复审但核记仍必须落）
+
+> **增补二（2026-12-12）：合并前事实性复审纳入 PR 流程**。起因=T6 键序排序 P1 级机制归因失实经"自审+CI 绿"误当完整审视合入 main（PR #41→#43 补救）。新流程位插在"网页看一眼"与"squash merge"之间：`gh pr merge` 前完成独立证伪复审并落核记文件，P1 级发现修复闭环后才可合并。载体三层：coding-discipline 第 11 条（语义）+ PR 模板 checklist（模板）+ sdd-workflow §4（流程引用）。用户拍板软层承载（未实装 hook 拦截——机械门禁方案已预研，边界滥用时升级）。
 
 ### 4. 门禁扩展（`commit_gate.js` → git 操作门禁）
 

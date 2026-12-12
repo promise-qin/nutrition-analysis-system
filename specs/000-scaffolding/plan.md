@@ -1,6 +1,6 @@
 # Plan: 000-scaffolding（项目脚手架）
 
-<!-- last_reviewed: 2026-12-09（评审门闭合：P3C 承载拍板 Checkstyle 路线——ContiNew Admin 规则集先例；P1×4+P2×6 审计修复同日完成） -->
+<!-- last_reviewed: 2026-12-12（实施勘误注记补录：A.3 拉取路径 /v3/api-docs→all 与 surefire 标志——设计原文不改，勘误见注记与 tasks.md T6 完成登记；此前 12-09 评审门闭合：P3C 承载拍板 Checkstyle 路线——ContiNew Admin 规则集先例；P1×4+P2×6 审计修复同日完成） -->
 
 **Status**: Approved（2026-12-08 用户评审确认——P3C 承载 Checkstyle 路线为最后一项，此前 FR-008 文档级占位/React 18/Node 22/审计 P1+P2 全修均已拍板）
 **Input**: specs/000-scaffolding/spec.md（Approved, PR #19）；ADR 002 全部约束；芋道引入深度调研（七维度证据链+源码级安全复核）；P3C 承载专项调研（6 批检索+源码/目录级核验）
@@ -32,7 +32,7 @@
    - 社区共识完整版"太大太重"（64.7 万行/19 模块；精简版即官方裁剪答案）
    - **被否选项**：①完整版引入后裁剪（删除面大、"内置模块太多"是社区实证整合痛点）②裸复制（无结构化上游 diff 通道、无 trailer 溯源——safeguard.sh 对比文判定仅适合"小而不变"文件）③git submodule（agent 操作复杂度高、CI 需 recurse）④Maven 依赖引入（芋道是应用框架非类库，不发布全量到 Maven Central）
 2. **目录结构**：`server/` 下保持芋道原结构（yudao-dependencies / yudao-framework / yudao-module-system / yudao-module-infra / yudao-server / sql/），vendor 时剥离 `yudao-ui`（Vue 前端，不进本仓——前端独立 `web/` 工程）。`server/UPSTREAM.md` 记快照来源。自建业务模块（yudao-module-nutrition 等）**本相位不建**（spec 非目标禁业务，最小实现）。
-3. **OpenAPI 构建期落盘（黄金文件测试法）**：`OpenApiSpecTest`（`@SpringBootTest` + MockMvc 拉取 `/v3/api-docs`）。
+3. **OpenAPI 构建期落盘（黄金文件测试法）**：`OpenApiSpecTest`（`@SpringBootTest` + MockMvc 拉取 `/v3/api-docs`——**实施勘误 2026-12-12**：芋道注册 3 个 GroupedOpenApi 后 springdoc 默认全量分组失效，实际拉 `/v3/api-docs/all`；全 reactor 跑须补 `-Dsurefire.failIfNoSpecifiedTests=false`；见 tasks.md T6 完成登记）。
    - 导出模式：`mvn test -Dtest=OpenApiSpecTest -Dopenapi.write=true` 重写 `server/docs/openapi.json`
    - 断言模式（默认跑法）：生成 spec 与黄金文件 pretty-diff，不一致即测试失败
    - 不监听端口、不部署服务实例；测试上下文依赖 compose 提供的 MySQL/Redis（本地先 `docker compose up`，属开发环境依赖而非服务运行时依赖——满足 FR-001"不依赖服务启动"）
