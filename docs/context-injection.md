@@ -1,6 +1,6 @@
 # 项目结构与上下文注入说明
 
-> **last_reviewed: 2026-12-11**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档）
+> **last_reviewed: 2026-12-12**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档）
 > 本文是《VibeCoding 规范与最佳实践研究报告》（docs/research/）与 ADR 001 在本项目的操作手册：
 > 谁在什么时候被自动注入、谁需要显式触发、各目录职责与相互影响。
 > 机制依据：CodeBuddy 官方文档《规则》《记忆》《Skills》《Hooks》《上下文》五页 + CLI《权限规则》《安全中心》两页。
@@ -81,7 +81,8 @@
 |---|---|---|
 | coding-examples.md | 写代码/评审 diff 需要正反例参照 | 原版 EXAMPLES.md 九例译编+反模式速查表 |
 | sdd-workflow.md | 启动新功能开发/收到功能需求 | 四相位+评审门+收敛检查已定稿 |
-| frontend-web.md / desktop.md / mobile.md | 编写/修改对应端代码 | 占位骨架，技术栈已定（ADR 002：React+antd / Electron / 原生微信），正文待 000-scaffolding 以真实命令填充 [fact:scaffolding-000] |
+| frontend-web.md | 编写/修改 Web 端代码 | 占位骨架，技术栈已定（ADR 002：React+antd），正文待 000-scaffolding T15 以真实命令填充 [fact:scaffolding-000] |
+| desktop.md / mobile.md | 编写/修改桌面/移动端代码 | 占位骨架，技术栈已定（ADR 002：Electron / 原生微信），正文填充挂切片 3（2026-12-08 壳取舍拍板） |
 | api-contracts.md | API 设计/数据模型/接口变更 | 占位，契约是三端唯一事实源 |
 
 - **注入机制**：每次对话注入全部 9 个文件的元数据（标题+描述，约百字级）；AI 判断与当前任务相关时读取正文（对 token 友好）。**修改规则需新建对话才生效**（官方 FAQ：当前对话不加载变更）。
