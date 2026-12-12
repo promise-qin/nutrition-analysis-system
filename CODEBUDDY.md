@@ -21,7 +21,7 @@
 | plans/ | 轻量计划（小任务） | 否 |
 | checks/ | 可机械验证检查脚本（run_all 双引擎总入口：成熟 agentsmd-lint+自研 C1-C7；render_facts 事实镜像生成） | 否，verify 步骤引用 |
 | server/ | 后端工程（芋道精简版 subtree vendored，溯源 server/UPSTREAM.md；T3 首建已过（mvn compile）、T6 契约黄金文件已落（OpenApiSpecTest+server/docs/openapi.json），命令回填归 T15 治理回填） | 否 |
-| web/ | 前端工程（Vite + React 18 + TypeScript + antd 6，T8 落地；pnpm 走 corepack+npmmirror 通道） | 否 |
+| web/ | 前端工程（Vite + React 18 + TypeScript + antd 6；T8 骨架+T9 类型生成管线（gen:api/check:api）+T11 lint 已落，noUncheckedIndexedAccess 已开（PR #47）；pnpm 走 corepack+npmmirror 通道，命令回填归 T15 治理回填） | 否 |
 | memory/ | 仓库级知识流水（决策/踩坑/术语/挂起事实与待办） | 否，按需查档 |
 | docs/decisions/ | ADR 架构决策（团队共享） | 否 |
 | docs/research/ | 研究报告归档 | 否 |
