@@ -11,7 +11,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "gen:api": "openapi-typescript ../server/docs/openapi.json -o src/api/types/index.ts",
+    "check:api": "openapi-typescript ../server/docs/openapi.json -o src/api/types/index.ts --check",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@ant-design/pro-components": "3.1.16-1",
@@ -20,10 +24,24 @@
     "react-dom": "~18.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "~10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "openapi-typescript": "^7.13.0",
+    "prettier": "^3.10.2",
     "typescript": "~5.9.3",
+    "typescript-eslint": "^8.75.0",
     "vite": "^8.4.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "eslint-scope": "9.1.2"
+    }
   }
 }
