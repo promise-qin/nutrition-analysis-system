@@ -2,7 +2,7 @@
 description: SDD 工作流：功能级开发的相位流程（specify→plan→tasks→implement），每相位有产出物与评审门。启动新功能开发或收到功能需求时使用。
 alwaysApply: false
 enabled: true
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-12
 ---
 
 # SDD 工作流（agent-requested）
@@ -35,6 +35,7 @@ last_reviewed: 2026-12-09
 ## 4. implement 相位
 
 逐任务执行：**每任务新开会话**（防上下文污染）；完成即在 tasks.md 勾选；每步 diff 可回溯到 spec 条目（手术式修改验收）。
+**任务级合并前复审（coding-discipline 第 11 条）**：`gh pr merge` 前完成事实性复审并落 `specs/NNN/review-records/PR-<N>.md` 核记（独立证伪+主线程亲验+P1 修复闭环）。
 **收尾收敛检查（converge）**：实现完成后逐条对照 spec.md 的 FR——遗漏、偏差、降级如实列出，**不允许静默缺漏**（大声失败原则）；未收敛项修复或经用户确认豁免。
 **防**：实现与规格漂移、"完成"掩盖缺口。
 

@@ -13,6 +13,11 @@
 - [ ] 规则/配置文件改动（`CODEBUDDY.md` `.codebuddy/`）已单列说明
 - [ ] `node checks/run_all.js` 全绿
 
+## 合并前事实性复审（coding-discipline 第 11 条，2026-12-12 立规）
+
+- [ ] 独立证伪复审已做（Explore 代理逐句证伪 + 主线程亲验 P1 发现），核记已落 `specs/<NNN>/review-records/PR-<N>.md`；或轻量 PR 标注"简化复审"
+- [ ] P1 级发现已修复并重新验证（无 P1 或修复闭环后才可勾选）
+
 ## 风险与回滚
 
 <!-- 已知风险 / 刻意未做的部分 / 回滚方式（squash 合入 = revert 本 commit） -->
