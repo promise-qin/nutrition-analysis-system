@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 文档一致性检查（C1-C6）——治理层漂移的机械守卫。
+ * 文档一致性检查（C1-C7）——治理层漂移的机械守卫。
  * 用途：1) 日常手动运行；2) Stop hook 完成契约调用（--hook 模式）。
  * 设计原则（ADR 001 增补五）：宁可漏报不误报——二元确定性检查设 error，
  * 启发式检查（新鲜度阈值）设 warn；零依赖（Node 标准库），与 hooks 同构。
@@ -183,6 +183,10 @@ function execGit(args) {
 // 2026-12-07 重构（ADR 001 增补九）：此前 5 个文件逐一手写检查（枚举=散文事实镜像，漏了 19 个活文档
 // 全绿照样过时）。改为统一活文档集（与 C6 共用 collectLiveDocs）+ 缺失即 error。
 // 日期锚兼容三种位置：Markdown 引用行 / YAML frontmatter / `#` 注释（.env.example）。
+// C4b 日期滞后启发式（2026-12-12 实装，pending-rules #8 ②）：last_reviewed 落后于文件最后
+// 内容提交日（凌晨口径：+08 墙钟 08:00 前合入算前一日）或晚于今天 → warn。启发式不阻断。
+// 已知简化：未剥离"只改日期的提交"（业界共识口径，但逐提交 diff 超出 Stop hook 10s 预算）——
+// 本仓纯日期 bump 通常与内容同 commit，误报面留观察期验证。
 function parseDate(str) {
   if (!str) return null;
   const m = String(str).match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -196,6 +200,47 @@ const REVIEWED_RE = /^[^A-Za-z]*last_reviewed:?\s*\**\s*(\d{4}-\d{2}-\d{2})/im;
 // C4 活文档集：C6 的 collectLiveDocs() + 两份纯知识活文档
 function freshnessDocs() {
   return [...collectLiveDocs(), 'memory/open-facts.md', 'docs/ecosystem-index.md'];
+}
+
+// C4b：git 全历史单次批量取回，构建「文件 → 最后内容提交日（+08 墙钟，凌晨口径）」映射。
+// 用 committer date（%cI）：本仓 PR squash 场景下 committer date=合入时刻，正确反映内容何时进 main。
+// 测试注入：环境变量 DOC_CONSISTENCY_TODAY=YYYY-MM-DD 固定"今天"（红绿验证可重复）。
+// -c core.quotepath=false：关 git 对非 ASCII 路径的引号转义（中文目录名会变成 "xxx" 带引号形态）。
+function gitLastCommitDates() {
+  const out = execGit('-c core.quotepath=false log --name-only --format=__COMMIT__%cI');
+  if (out === null) return null;
+  const map = new Map();
+  const blocks = out.split('__COMMIT__').slice(1);
+  for (const block of blocks) {
+    const nl = block.indexOf('\n');
+    if (nl === -1) continue;
+    const iso = block.slice(0, nl).trim();
+    const files = block.slice(nl + 1).split(/\r?\n/);
+    for (const f of files) {
+      const t = f.trim();
+      if (!t) continue;
+      if (!map.has(t)) map.set(t, effectiveDate(iso)); // git log 从新到旧，首次出现即最后提交
+    }
+  }
+  return map;
+}
+// 凌晨口径（2026-12-12 用户拍板）：ISO 时间归一到 +08 墙钟；墙钟时刻 <08:00 算前一日。
+function effectiveDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return null;
+  const local = new Date(d.getTime() + 8 * 3600 * 1000); // 归一 +08（无论本机时区）
+  let day = local.toISOString().slice(0, 10);
+  if (local.getUTCHours() < 8) {
+    const prev = new Date(local.getTime() - 86400000);
+    day = prev.toISOString().slice(0, 10);
+  }
+  return day;
+}
+function todayStr() {
+  const t = process.env.DOC_CONSISTENCY_TODAY;
+  if (t && /^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const now = new Date(Date.now() + 8 * 3600 * 1000);
+  return now.toISOString().slice(0, 10);
 }
 
 function checkFreshness() {
@@ -212,6 +257,26 @@ function checkFreshness() {
     const d = parseDate(m[1]);
     if (d && daysSince(d) > FRESHNESS_DAYS) {
       warn(doc, 1, 'C4', `last_reviewed 距今 ${daysSince(d)} 天（>${FRESHNESS_DAYS}），需复审`);
+    }
+  }
+  // 1b) C4b 日期滞后启发式：last_reviewed < 文件最后内容提交日 → warn；> 今天 → warn
+  const gitDates = gitLastCommitDates();
+  if (gitDates !== null) {
+    const today = todayStr();
+    const docs4b = [...new Set([...freshnessDocs(), ...specTripletDocs()])];
+    for (const doc of docs4b) {
+      const gitDay = gitDates.get(doc);
+      if (!gitDay) continue; // git 历史无该文件（新增/未跟踪）→ 不报
+      const lines = readLines(doc);
+      if (!lines) continue;
+      const m = lines.join('\n').match(REVIEWED_RE);
+      if (!m) continue; // 缺失已由 C4 主检查报 error
+      const reviewed = m[1];
+      if (reviewed > today) {
+        warn(doc, 1, 'C4b', `last_reviewed=${reviewed} 晚于今天 ${today}（未来日期，笔误嫌疑——pitfalls 2026-12-11 T4 同型）`);
+      } else if (reviewed < gitDay) {
+        warn(doc, 1, 'C4b', `last_reviewed=${reviewed} 落后于最后提交日 ${gitDay}（内容变更后忘 bump——补复审日期）`);
+      }
     }
   }
   // 2) 宪法 LAST_AMENDED_DATE（独立日期锚，不在活文档集）
@@ -323,6 +388,96 @@ function checkFactRefs() {
   return refCount;
 }
 
+// C4b 辅助：specs/*/ 三件套（spec/plan/tasks）——高频编辑区（T4 笔误即发生在 tasks.md）
+function specTripletDocs() {
+  const specsDir = path.join(PROJECT_DIR, 'specs');
+  const out = [];
+  if (!fs.existsSync(specsDir)) return out;
+  for (const d of fs.readdirSync(specsDir, { withFileTypes: true })) {
+    if (!d.isDirectory() || d.name === '_templates') continue;
+    for (const f of ['spec.md', 'plan.md', 'tasks.md']) {
+      if (fs.existsSync(path.join(specsDir, d.name, f))) out.push(`specs/${d.name}/${f}`);
+    }
+  }
+  return out;
+}
+
+// ---------- C7 目录地图反向比对：git 顶层实态 − README 树/CODEBUDDY 地图记载 → warn ----------
+// 2026-12-12 实装（pending-rules #8 相关，第五轮审计反向盲区）：C1 只查死路径（文档写了
+// 路径不存在），本检查补反向缺口（实态新增目录/文件但两份地图漏列——memory/ 行漏了整个
+// 项目周期、.github/ 行 CODEBUDDY 漏列的实证）。
+// 档位：warn 观察期（同 2026-12-04 HARD_BLOCK 先例）；零误报后升 error（改本函数内 warn→err
+// 一行 + CHANGELOG 登记）。单向反向：正向死路径由 C1 反引号 token 覆盖（地图散文非反引号
+// 形态不扫，局限如实声明）。
+// 实态来源：git ls-files（含已暂存——新目录 git add 后即被拦，提交新目录必须同 commit 带
+// 地图行；未跟踪 WIP 目录不误报）。
+const C7_EXEMPT = new Set([
+  '.git', '.gitignore', '.gitattributes', '.editorconfig', // VCS/编辑器配置件
+  '.env', 'CODEBUDDY.local.md', 'HANDOFF.md', // gitignore 本地件（设计性不入库）
+  'README.md', // 树不列自身（惯例）
+  'LICENSE', 'CHANGELOG.md', // 工具约定名由 CODEBUDDY §5 承载，不属结构导航
+]);
+function parseReadmeTreeTopEntries() {
+  const lines = readLines('README.md');
+  if (!lines) return new Set();
+  const entries = new Set();
+  let inTree = false;
+  let fence = 0; // 0=未进树；1=已过开始围栏；2=过结束围栏（停）
+  for (const text of lines) {
+    if (/^##\s*规范结构/.test(text)) { inTree = true; continue; }
+    if (!inTree) continue;
+    if (text.startsWith('```')) {
+      fence++;
+      if (fence >= 2) break; // 结束围栏
+      continue; // 开始围栏
+    }
+    const m = text.match(/^([.\w\-\/\u4e00-\u9fa5]+)/); // 行首 token（路径形态）
+    if (m) {
+      const first = m[1].split('/')[0];
+      if (first) entries.add(first);
+    }
+  }
+  return entries;
+}
+function parseCodebuddyMapTopEntries() {
+  const lines = readLines('CODEBUDDY.md');
+  if (!lines) return new Set();
+  const entries = new Set();
+  let inComment = false;
+  for (const text of lines) {
+    if (/^##\s*2\.\s*目录地图/.test(text)) { inComment = true; continue; }
+    if (inComment && text.trim().startsWith('|') && !/^\|\s*(路径|---)/.test(text.replace(/\s+/g, ' '))) {
+      // 表格行 `| 路径 | 用途 | … |`——取首列斜杠首段
+      const cell = text.split('|')[1] || '';
+      const token = cell.trim().split(' ')[0].split('/')[0]; // 复合行（.codebuddy/hooks/ + settings.json）取首段
+      if (token && !/^[-:]*$/.test(token)) entries.add(token);
+    }
+    if (inComment && text.trim() === '-->') break; // 注释块结束
+  }
+  return entries;
+}
+function checkDirMap() {
+  const tracked = execGit('-c core.quotepath=false ls-files');
+  if (tracked === null) return; // git 不可用已由 execGit 降级 warn
+  const actual = new Set();
+  for (const line of tracked.split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t) continue;
+    const first = t.split('/')[0];
+    if (first) actual.add(first);
+  }
+  const documented = new Set([
+    ...parseReadmeTreeTopEntries(),
+    ...parseCodebuddyMapTopEntries(),
+  ]);
+  for (const entry of actual) {
+    if (C7_EXEMPT.has(entry)) continue;
+    if (!documented.has(entry)) {
+      warn('README.md', 0, 'C7', `顶层条目「${entry}」未入目录地图（README 规范结构树/CODEBUDDY §2）——新目录需同 commit 带地图行；若属豁免件，加进 doc_consistency.js C7_EXEMPT 并注明理由`);
+    }
+  }
+}
+
 // ---------- 汇总输出 ----------
 function main() {
   checkDeadPaths();
@@ -331,6 +486,7 @@ function main() {
   checkFreshness();
   checkFactMirrors();
   checkFactRefs();
+  checkDirMap();
 
   const nErr = errors.length;
   const nWarn = warnings.length;

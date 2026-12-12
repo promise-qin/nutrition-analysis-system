@@ -33,7 +33,7 @@
 
 ## 3. 构建与测试命令
 <!-- 技术栈已定（ADR 002：芋道 Java 后端+React 前端+Electron+原生小程序）；具体 build/dev/lint/test 命令待 000-scaffolding 实建后填入 [fact:scaffolding-000]（不预写未验证命令，防幽灵命令） -->
-<!-- 已实装（治理层，零依赖）：node checks/run_all.js —— 双引擎检查链（成熟 agentsmd-lint+自研 doc_consistency C1-C6，详见 checks/README.md） -->
+<!-- 已实装（治理层，零依赖）：node checks/run_all.js —— 双引擎检查链（成熟 agentsmd-lint+自研 doc_consistency C1-C7，详见 checks/README.md） -->
 <!-- 事实镜像维护：node checks/render_facts.js --write —— README 状态段/注入说明 hook 表标记块再生成（C5 货币性检查守护） -->
 <!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；HARD_BLOCK=true 阻断档（漂移未清 exit 2 强制处理），2026-12-04 观察期零误报后翻转 -->
 <!-- 远程 CI（GitHub Actions，2026-12-08 实装，ADR 003 增补一）：push/PR 触发四类检查——治理（run_all）/工作流自审（actionlint+zizmor）/秘密扫描（gitleaks）/依赖治理（Dependabot github-actions 生态）；

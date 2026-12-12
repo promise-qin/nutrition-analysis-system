@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-12 治理检查机器化：C4b 日期滞后启发式 + C7 目录地图反向比对（PR #39）
+- **背景**：C4 日期滞后 4 批实证（12-08/09/11/12，pending-rules #8 ②）+ 第五轮审计目录地图反向盲区——C1-C6 检查链双双覆盖不到，本批实装收口；业界调研（Microsoft Learn ms.date/hve-core/AspNetCore.Docs/m3l docs-kit/docdiff）确认无现成工具恰好实现本规则，自研 ~120 行零依赖 Node
+- **C4b 日期滞后启发式**（挂 checkFreshness 内）：`last_reviewed` < 文件最后内容提交日（committer date，单次批量 `git log --name-only` 取回）→ warn；凌晨口径=+08 墙钟 08:00 前合入算前一日（**用户拍板**；b746352 复核：00:48 UTC=本地 08:48 白天，墙钟口径自洽）；未来日期侧同装（`> 今天` → warn，T4 笔误实证）；范围=活文档集+specs/*/ 三件套；测试注入 `DOC_CONSISTENCY_TODAY` 环境变量；已知简化=不剥离纯日期提交（Stop hook 10s 预算，留观察期）
+- **C7 目录地图反向比对**（新函数 checkDirMap）：git ls-files 顶层实态（含已暂存——新目录 git add 即拦）− README 树/CODEBUDDY 地图**并集** − 豁免清单（.git/.gitignore/.gitattributes/.editorconfig/.env/CODEBUDDY.local.md/HANDOFF.md/README.md/LICENSE/CHANGELOG.md）→ warn 观察期（同 2026-12-04 HARD_BLOCK 先例，零误报后升 error）；两图并集设计：README 树=完整结构、CODEBUDDY 地图=精选导航，分别比对会因合法不对称误报
+- **基线首跑真命中**：`.env.example` 日期 12-10 落后于 12-11 提交（#36 修日期提交本身晚于其所标日期）——按 Learn 口径 bump 至 12-11 消解，检查器第一天即抓到真漂移
+- **红绿验证四组八态实录**（待办 #8 完成标准）：①C4b 滞后侧——临时 commit 只改内容不 bump 日期 → `plans/README.md:1 [C4b] last_reviewed=2026-12-07 落后于最后提交日 2026-12-12` → reset+复原 cmp 校验 → 绿；②C4b 未来侧——日期改 2026-12-31 → `[C4b] last_reviewed=2026-12-31 晚于今天 2026-12-12` → 复原 → 绿；③C7 单图缺口——删 README 树 docker-compose.yml 行（CODEBUDDY 地图亦无）→ `[C7] 顶层条目「docker-compose.yml」未入目录地图` → 复原 → 绿；④C7 新目录——`git add temp-c7-vfy/.gitkeep` → `[C7] 顶层条目「temp-c7-vfy」未入目录地图` → unstage+删除 → 绿。基线终态 0 error 0 warning
+- **实现 bug 自抓**（红绿验证价值实证）：首跑 6 项误报暴露 README 树解析 bug（代码块开始围栏被当结束符）+ git quotepath 中文路径引号转义——修复为 fence 计数器 + `-c core.quotepath=false`
+- **顺带修正**：checks/README L13 调用链描述与实态不符（Stop hook 实为直调 doc_consistency --hook 不经 run_all；挂 run_all --gate 的是 commit_gate）——§4.7 文档与事实冲突处置义务
+- 验证：`node checks/doc_consistency.js` 0 warning；`node checks/run_all.js` 全绿；`node checks/render_facts.js --write` 后幂等
+- 下一任务：T5/T6（specs/README 活状态行口径）
+
 ### Fixed — 2026-12-12 T3 合入后全仓时新性审计（第五轮，三代理交叉 + 主线程亲验）
 - **审计范围**：全仓活文档/治理文件/配置注释与 git 实态交叉比对（3 只读代理：T3 表述漂移扫描 / 活文档新鲜度全量核查 / 文档 vs 实态比对），每红项主线程亲验原文后修复
 - **P1 两处 last_reviewed 漏 bump**：CODEBUDDY.md 与 docs/context-injection.md 在 PR #37 有实质内容变更但日期停在 12-11（内容对、日期漏——C4 日期滞后启发式第 4 批实证，该待办排期优先级应提升）→ 12-11→12-12
