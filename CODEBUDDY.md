@@ -22,7 +22,7 @@
 | checks/ | 可机械验证检查脚本（run_all 双引擎总入口：成熟 agentsmd-lint+自研 C1-C7；render_facts 事实镜像生成） | 否，verify 步骤引用 |
 | server/ | 后端工程（芋道精简版 subtree vendored，溯源 server/UPSTREAM.md；T3 首建已过（mvn compile）、T6 契约黄金文件已落（OpenApiSpecTest+server/docs/openapi.json），命令回填归 T15 治理回填） | 否 |
 | web/ | 前端工程（Vite + React 18 + TypeScript + antd 6，T8 落地；pnpm 走 corepack+npmmirror 通道） | 否 |
-| memory/ | 仓库级知识流水（决策/踩坑/术语） | 否，按需查档 |
+| memory/ | 仓库级知识流水（决策/踩坑/术语/挂起事实与待办） | 否，按需查档 |
 | docs/decisions/ | ADR 架构决策（团队共享） | 否 |
 | docs/research/ | 研究报告归档 | 否 |
 | docs/prd.md | B 端功能需求全景（SDD specify 输入；优先级 P0-P3+机构标记） | 否，功能开发前读 |
@@ -91,7 +91,9 @@
        流程：git switch -c agent/<slug> → 小 commit + push 分支（push 网络失败→node checks/github_api_push.js，见 coding-discipline 第 10 条）
        → 自审（git diff --stat origin/main...HEAD、
        先读删除行、grep 自造 skip/disable/TODO、单看规则文件改动、跑 run_all）→ gh pr create --base main
-       --title "<type>(<scope>): <描述>"（= squash 后的 commit subject）→ 网页看一眼 → gh pr merge --squash
+       --title "<type>(<scope>): <描述>"（= squash 后的 commit subject）→ 网页看一眼
+       → 合并前事实性复审（独立证伪+主线程亲验，核记落 specs/<NNN>/review-records/PR-<N>.md，
+       轻量 PR 标注简化复审——coding-discipline 第 11 条）→ gh pr merge --squash
        --delete-branch → git switch main && git pull --ff-only → 本地分支 git branch -D（squash 后祖先关系断，-d 会拒；
        先比对 git rev-parse <branch>^{tree} 与 main^{tree} 一致再删）；PR 正文按 .github/PULL_REQUEST_TEMPLATE.md -->
 <!-- 行为机制：PostToolUse 改治理文件自动注入 [SYNC-DUTY]；PreToolUse 拦 git commit/push/merge（含 main 上任何 commit 的第四规则）跑文档一致性检查（HARD_BLOCK=true：漂移未清 deny 阻断，2026-12-04 翻转）+ Write|Edit 拦自改执行底（self_guard，hooks/settings.json/.git/）——义务三级落位法见 ADR 001 增补六；git 操作门禁见 ADR 003 -->

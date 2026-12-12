@@ -2,6 +2,38 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-12 全仓时新性审计（第六轮，T5-T7 合入+立规后；双代理交叉+主线程亲验）
+- **审计背景**：PR #40-#44 五连合入后机械检查（run_all/doc_consistency/render_facts）全绿，但双代理交叉审计发现状态传播链多处断链——"日期对、内容错"形态恰为 C4b/C7 双重盲区
+- **P1×3**：①specs/README.md:13 活状态行停"下一动作 T6"（T5 后 #41-#44 四 PR 零传播，且该行是全仓转引锚点——README GOV-FACTS/SECURITY.md/ADR 002 均转引它，失实向四方传导）→ 补 T6+T7 完成登记+复审修复引用，改"下一动作 T9/T11"；②context-injection.md:246 §十 specs 行停"下一动作 T5/T6"（#38 后停三轮）→ 同步补齐；③context-injection.md:74 准则计数"10 条"（#44 立规第 11 条后未同步，与 CODEBUDDY:47"11 条"直接矛盾——准则计数漂移同型第三次复发）→ 改 11 条并补第 11 条例证
+- **P2×4**：CODEBUDDY §5 PR 流程序列缺第 11 条复审步骤（立规在流程描述中无执行入口，"网页看一眼"与 merge 之间已插入）；settings.json _comment 的"CI gitleaks 待办"（12-08 已实装，半失实——走 self_guard 授权补丁通道修正）；ADR 003 增补二（合并前事实性复审纳入 PR 流程——自审清单补第⑥项）；pitfalls 补 T6 教训完整档案（机制断言未实证即登记：现象/根因/规避法三段——双轨惯例补齐）
+- **P3×5**：plan.md A.3 实施勘误注记（/v3/api-docs→all、surefire 标志——设计文件不改原文只追加注记，ADR 002 同型先例）；tasks.md FR-001 状态词"部分完成→完成"（判据悬空修正：治理面挂 T15 已显式注明）；context-injection:211 注入枚举收口（删封闭枚举改指代表格行）；ADR 001:23 待办行注记（hooks/checks 已实装）；pending-rules 三条收敛（doc-map/agentsmd 触发条件已满足注记+挂收尾排期、#8① 范围收敛去相位化已落+本轮 P1 盲区实证回填）
+- **审计无漂移面（如实）**：README 目录树/GOV-FACTS 镜像、CODEBUDDY §4.2 计数、checks/README、memory 计数、SECURITY/dependabot/ci.yml 注释、UPSTREAM 修改摘要 11 行与 git 触碰文件对称无缺漏、decisions 尾部 5 条、spec.md/plan.md last_reviewed（无内容变更不滞后）、tasks.md blocked by 标注（设计时依赖图非状态描述）均验证一致
+- 验证：`node checks/run_all.js` 全绿 + `node checks/doc_consistency.js` 0 warning（修复后复跑）
+- 下一任务：T9/T11（每任务新会话）
+
+### Added — 2026-12-12 立规：合并前事实性复审（PR #44）
+- coding-discipline 第 11 条（硬性）：`gh pr merge` 前必须完成基于事实的严格复审——独立证伪（Explore 代理逐句找"不实/夸大/遗漏"+主线程亲验）→ 事实核验（可验断言逐一实跑，不可验如实标注）→ P1 修复闭环 → 核记落 `specs/NNN/review-records/PR-<N>.md`；轻量 PR 可简化复审但核记必须落
+- 三层落位（用户拍板软层承载）：coding-discipline 语义层 + PR 模板 checklist + sdd-workflow §4 流程引用；回溯核记 PR-41.md 验证格式；本 PR 自身按新规则执行（简化复审+核记 PR-44.md）
+- 起因：T6 键序排序 P1 失实经"自审+CI 绿"合入 main 后才被用户质询发现（教训完整档案入 pitfalls 2026-12-12 条）
+
+### Fixed — 2026-12-12 T6 合并后证伪式复审修复（PR #43）
+- **P1 键序排序机制归因失实**：ORDER_MAP_ENTRIES_BY_KEYS 对 JsonNode 树惰性（仅对 Map 生效）——受控实验+黄金文件全量未排序双重实证；初版"跨 JVM 确定性"实为同机重复稳定性，T12 CI 异构 runner 有零变更误红风险 → 改 treeToValue(root, Map.class) 真排序+重导黄金文件（全键字母序），红绿实证（旧文件 exit 1/新文件两连绿 exit 0）
+- **P2 顺修**：tasks.md T6 任务行 verify 命令回填 surefire 标志（原文已知失败形态）；黄金文件路径改 class 位置锚定（防 IDE 仓库外建目录）；失败输出改 fail(摘要)（原 assertEquals 倾倒 3 万行）；README server 行同步
+- **P3**：T7 登记证据备注（红态报告被覆盖、行号推演存疑如实记录）；收敛检查表 FR 状态先行填写；UPSTREAM 新增文件登记对称
+
+### Added — 2026-12-12 000-scaffolding implement：T6+T7 OpenApiSpecTest 黄金文件+契约断言红绿（PR #41）
+- **T6 verify 双条全绿**：导出模式 BUILD SUCCESS（断言三连绿 30s 级跨 JVM 进程）；拉取路径实锚 `/v3/api-docs/all`（芋道 3 个 GroupedOpenApi 后 springdoc 默认全量分组失效——火山引擎/Stack Exchange 实证）；security 无障碍（infra permitAll）；黄金文件 33492 行/paths 349（system 213+infra 118+DefaultController 模块占位 18）/schemas 304/OpenAPI 3.1.0/servers 剥离
+- **确定性双坑**：servers 段剥离+键序规范化（初版 ORDER_MAP_ENTRIES_BY_KEYS 失实，复审修复见 PR #43 条目）
+- **T7 红绿两态实录**：UserProfileRespVO 加探针字段 → exit 1（失败锚定 VO 块）→ 三步纪律复原 → exit 0；同会话顺跑（用户拍板）
+- **命令定型**：全 reactor 跑须 `-Dsurefire.failIfNoSpecifiedTests=false`（surefire 3.5.4 对无测试模块默认报错）；test 依赖 yudao-server pom test scope（SB BOM 管版本，Spring 官方多模块指南口径）；语义 diff 门禁登记 pending-rules 暂存区挂切片 1
+- 下一任务：T9/T11
+
+### Added — 2026-12-12 000-scaffolding implement：T5 后端启动与健康检查（PR #40）
+- **verify 三条全绿**：①actuator health UP（`curl -sf http://localhost:48080/actuator/health`，启动 31.3s——plan 风险 5 数十秒级口径实证）；②停 compose 后启动 10.8s 快速失败+可读诊断链（ErrorCreateDataSourceException→CommunicationsException→Connection refused，spec Edge Case 3 达成）；③`--server.port=18080` 端口覆盖启动成功（Edge Case 2 以 Spring Boot 原生命令行参数落位）
+- **实施细节**：actuator 依赖加 yudao-server pom（经用户拍板，SB BOM 管版本）；local yaml 三处改（数据源/redis 指向 compose 端口、密码 `${MYSQL_ROOT_PASSWORD:nutrition_dev}` 占位符与 compose 同源）；`mvn package -DskipTests` exit 0（fat jar 165MB）；验证后现场恢复（进程停净/compose 恢复 up）
+
+### Fixed — 2026-12-12 治理同步：pending-rules 里程碑行（PR #42）
+- T5/T6/T7 完成实绩与 PR 号回填，"下一动作"改 T9/T11（T6 落地解锁）
 ### Added — 2026-12-12 治理检查机器化：C4b 日期滞后启发式 + C7 目录地图反向比对（PR #39）
 - **背景**：C4 日期滞后 4 批实证（12-08/09/11/12，pending-rules #8 ②）+ 第五轮审计目录地图反向盲区——C1-C6 检查链双双覆盖不到，本批实装收口；业界调研（Microsoft Learn ms.date/hve-core/AspNetCore.Docs/m3l docs-kit/docdiff）确认无现成工具恰好实现本规则，自研 ~120 行零依赖 Node
 - **C4b 日期滞后启发式**（挂 checkFreshness 内）：`last_reviewed` < 文件最后内容提交日（committer date，单次批量 `git log --name-only` 取回）→ warn；凌晨口径=+08 墙钟 08:00 前合入算前一日（**用户拍板**；b746352 复核：00:48 UTC=本地 08:48 白天，墙钟口径自洽）；未来日期侧同装（`> 今天` → warn，T4 笔误实证）；范围=活文档集+specs/*/ 三件套；测试注入 `DOC_CONSISTENCY_TODAY` 环境变量；已知简化=不剥离纯日期提交（Stop hook 10s 预算，留观察期）
