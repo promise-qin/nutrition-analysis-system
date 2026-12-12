@@ -18,7 +18,7 @@ constitution.md           # 项目宪法（SDD 相位前读）
 specs/                    # SDD 活工件（每功能 NNN-目录，完成后归档 docs/archive/specs/）
 plans/                    # 轻量计划（小任务双轨）
 checks/                   # 可机械验证检查脚本（doc_consistency.js + commit 门禁联动）
-server/                   # 后端工程（芋道精简版 subtree vendored，溯源见 server/UPSTREAM.md；T3 首建已过，命令回填归 T15）
+server/                   # 后端工程（芋道精简版 subtree vendored，溯源见 server/UPSTREAM.md；T3 首建已过、T6 契约黄金文件已落（server/docs/openapi.json），命令回填归 T15）
 web/                      # 前端工程（Vite + React 18 + TypeScript + antd 6，T8 落地；pnpm 走 corepack+npmmirror 通道）
 memory/                   # 仓库级知识流水（决策/踩坑/术语/挂起事实，6 文件）
 docker-compose.yml        # 本地开发环境（mysql:8.4 + redis:7.4，非默认端口 13306/16379）
