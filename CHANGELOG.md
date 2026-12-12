@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-12 000-scaffolding implement：T3 后端首次构建通过（PR #37）
+- **verify 首跑即过**：`cd server && mvn compile` → BUILD SUCCESS 1m41s，21 模块 reactor 全绿（根聚合 1+根直接 5+framework 传递 15），compiler `[target 21]`、字节码 major 65 实证
+- **enforcer 落地**：maven-enforcer-plugin 3.5.0（Maven Central 实查后钉版，latest 3.7.0 不取）`requireJavaVersion [21,)`，经 parent 链 20/21 模块 validate 相位执行；yudao-dependencies 无 `<parent>` 节不继承（聚合≠继承）——纯 BOM 不产字节码且 reactor 第 2 模块即早失败，豁免无风险不为 BOM 补插件
+- **java.version 17→21**（用户拍板"顺手升"）：根 pom 一处定义子模块全继承；pom 单点锚定本机已生效，CI 侧待 T12 backend job 同源生效
+- **mvnw 不存在**（vendored 全树实核）→ 构建命令锚本机 `mvn`；镜像核实：华为云+阿里云双 repositories 实拉零网络错误；target/ 零泄漏（vendored server/.gitignore 覆盖，`git check-ignore -v` 实测）
+- **合并前证伪式复审**（独立代理+主线程亲验）：实现本体与核心验收全部证实（字节码/缓存/产物三方印证），修正四处登记失实——①"每模块执行"实为 20/21；②行号 150-162 漂移改 173-184（C1-C6 盲区实证：同次编辑引入行号漂移未被捕获）；③模块分解"5+16"改树形口径；④"本机与 CI 均锚"超前表述改"CI 待 T12 同源生效"。滞后引用三处同步：pending-rules #1 里程碑、context-injection §十、CODEBUDDY 目录地图触发词（"待 T3 首建"→"归 T15"）；SBOM 尾注到期指向改 T15
+- 下一任务：T5/T6（前置均就绪，T17 亦解锁，T11 可并行——每任务新会话）
+
 ### Fixed — 2026-12-11 全仓时新性审计修复六处漂移（T4/T8 合入后）
 - **审计背景与方法**：其他会话（第十二/十三段）推进 T4（#32/#33）与 T8（#34/#35）后治理同步大体到位，但用户复审发现"整个文件存在过时性"——两代理审计（git 实态探查 + 文档漂移比对）+ 主线程亲验，修复 6 处残留（2 主 4 轻），与 #23/#28/#30 同款审计流程第四轮
 - **主修复①CODEBUDDY.md 目录地图补 `web/` 行**：#35 修 README 目录树时同款地图在 CODEBUDDY 侧漏执行（其 CHANGELOG 自认"C1-C6 检查盲区实例"的复发实证）；last_reviewed 12-09→12-11
