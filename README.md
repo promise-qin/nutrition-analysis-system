@@ -41,7 +41,7 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 <!-- BEGIN:GOV-FACTS -->
 - 治理资产：规则 9 个（3 always + 6 agent-requested）；hook 事件 5 个；checks 脚本 4 个；memory 文件 6 个
 - 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断）
-- 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C6）
+- 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C7）
 - 待定：000-scaffolding 实建（相位进度见 specs/README.md 活状态行，实建状态挂 [fact:scaffolding-000]）与营养数据源技术决策（[fact:data-source]，切片 0 数据模型 schema 定稿前）；技术栈已定（ADR 002）
 <!-- END:GOV-FACTS -->
 

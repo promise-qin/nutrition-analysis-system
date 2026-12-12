@@ -19,7 +19,7 @@
 | .codebuddy/hooks/ + settings.json | 6 个 hook 条目：双注入（SessionStart/UserPromptSubmit）+ 信号（PostToolUse SYNC-DUTY）+ 门禁（PreToolUse commit/git 操作门禁 + Write\|Edit 自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断） | 程序化生效 |
 | specs/ | SDD 活工件（每功能 NNN-目录：spec/plan/tasks） | 否，相位时读 |
 | plans/ | 轻量计划（小任务） | 否 |
-| checks/ | 可机械验证检查脚本（run_all 双引擎总入口：成熟 agentsmd-lint+自研 C1-C6；render_facts 事实镜像生成） | 否，verify 步骤引用 |
+| checks/ | 可机械验证检查脚本（run_all 双引擎总入口：成熟 agentsmd-lint+自研 C1-C7；render_facts 事实镜像生成） | 否，verify 步骤引用 |
 | server/ | 后端工程（芋道精简版 subtree vendored，溯源 server/UPSTREAM.md；T3 首建已过（mvn compile），命令回填归 T15 治理回填） | 否 |
 | web/ | 前端工程（Vite + React 18 + TypeScript + antd 6，T8 落地；pnpm 走 corepack+npmmirror 通道） | 否 |
 | memory/ | 仓库级知识流水（决策/踩坑/术语） | 否，按需查档 |
@@ -33,7 +33,7 @@
 
 ## 3. 构建与测试命令
 <!-- 技术栈已定（ADR 002：芋道 Java 后端+React 前端+Electron+原生小程序）；具体 build/dev/lint/test 命令待 000-scaffolding 实建后填入 [fact:scaffolding-000]（不预写未验证命令，防幽灵命令） -->
-<!-- 已实装（治理层，零依赖）：node checks/run_all.js —— 双引擎检查链（成熟 agentsmd-lint+自研 doc_consistency C1-C6，详见 checks/README.md） -->
+<!-- 已实装（治理层，零依赖）：node checks/run_all.js —— 双引擎检查链（成熟 agentsmd-lint+自研 doc_consistency C1-C7，详见 checks/README.md） -->
 <!-- 事实镜像维护：node checks/render_facts.js --write —— README 状态段/注入说明 hook 表标记块再生成（C5 货币性检查守护） -->
 <!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；HARD_BLOCK=true 阻断档（漂移未清 exit 2 强制处理），2026-12-04 观察期零误报后翻转 -->
 <!-- 远程 CI（GitHub Actions，2026-12-08 实装，ADR 003 增补一）：push/PR 触发四类检查——治理（run_all）/工作流自审（actionlint+zizmor）/秘密扫描（gitleaks）/依赖治理（Dependabot github-actions 生态）；
