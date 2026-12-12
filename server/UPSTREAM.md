@@ -32,6 +32,8 @@
 | 2026-12-09 | `.gitee/` | 删除 | Gitee 平台 issue 模板，本仓托管在 GitHub（同上决策） |
 | 2026-12-09 | `.github/` | 删除 | 上游 CI 配置与 issue 模板：GitHub 只执行根目录 workflows（KCP 实证），删除后 actionlint 扫描零歧义（同上决策） |
 | 2026-12-09 | `script/` | 删除 | seata/sentinel/livekit-poc 等全版本生态演示脚本，多为本仓不存在的模块的演示（同上决策；根 pom `<modules>` 零耦合实证） |
+| 2026-12-12 | `pom.xml` | 修改 | `java.version` 17→21（T3：本机与 CI 均锚 JDK 21，字节码目标对齐——用户拍板"顺手升 21"；根 pom 一处定义子模块全继承） |
+| 2026-12-12 | `pom.xml` | 修改 | 新增 maven-enforcer-plugin 3.5.0（`requireJavaVersion` `[21,)`——版本早失败，不静默产出错产物；000-scaffolding plan A.4 / spec Edge Case 1） |
 
 保留项说明：`pom.xml`/`lombok.config`/`.gitignore`（构建功能件）、`sql/`（T4 官方初始化脚本依赖）、
 `LICENSE`（MIT 随附义务）、`README.md`（上游月度发版必改文件，删除会放大 subtree pull 冲突面；
