@@ -22,6 +22,7 @@
 
 <!-- 格式：- YYYY-MM-DD 要求描述 —— 建议落位：xxx -->
 - 2026-12-08 EARS lint 机器验证（spec 验收标准正则检查：六句型定式命中/一行一"系统应"/响应可测性——数字/时限/状态码锚点/句型多样性 ≥2，进 doc_consistency C 系列或独立 check）—— 建议落位：checks/；触发条件：000-scaffolding implement 完成（有第一个真实 spec 产物可校准）或第二个 spec 出现时；判据三问待填（违反后果=质量级；可判定性=正则可判；范围=全局 specs）
+- 2026-12-12 语义级破坏性变更门禁（oasdiff/openapi-diff 类工具：比对 OpenAPI 契约新旧版，breaking/dangerous/safe 分类，`--fail-on-incompatible` CI 门禁）—— 建议落位：checks/ 或 CI workflow（T12 backend job）；触发条件：切片 1 首个业务 API 出现时评估（000 相位零业务 API 无消费方可破坏，YAGNI 不提前引入——T6 调研结论：字节 diff 检测"代码与 spec 同步"，语义 diff 检测"变更是否破坏消费方"，互补维度，三独立信源一致：autotomy.dev/apifox/technicalqa）；判据三问已填（违反后果=质量级；可判定性=工具 exit code 可判；范围=CI 层）
 - 2026-12-03 doc-map 代码级触发映射（源码 glob→治理文档映射，PR 改码未触文档时提醒）—— 建议落位：checks/ 脚本+配置；触发条件：ADR 002 技术栈落地（有源码 glob 可映射）
 - 2026-12-03 agentsmd/ctxtruth 深度引入重评估（manifest/命令校验强项）—— 建议落位：run_all 引擎 1 升级；触发条件：package.json/pyproject 落地（走依赖人审，npx 升级为锁定 devDependency）
 
