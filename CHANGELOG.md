@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-12 web 启用 noUncheckedIndexedAccess（PR #47，轻量小任务 plans/ 双轨）
+- openapi-typescript 官方推荐项（不开则 additionalProperties 生成的 Record 索引读类型说谎）；TS 5.9 起 tsc --init 模板默认；@vue/tsconfig 官方注释"新项目从一开始开"。红绿实录：Record 索引读探针 TS2322（`string | undefined`）红态→三步纪律复原→复绿；T9 登记节同步（原"切片 0 再议"经三路一手信源推翻）。简化复审核记 PR-47.md
+- 下一任务：T10（推荐）或 T17/T16/T19
+
+### Added — 2026-12-12 000-scaffolding implement：T9 gen:api 契约类型生成管线 + T11 前端 lint（PR #46，同会话顺跑）
+- **T9**：openapi-typescript 7.13.0（registry 核查+维护模式如实登记）；`gen:api` 生成 src/api/types/（SC-004 零入库）+ **`check:api`（v7 --check）补全"漏 regen"断言**——任务原文"typecheck 测漏 regen"机制笔误经红A 实证（check:api exit 1/typecheck exit 0）+用户拍板修正口径；锚点 src/api/index.ts（UserProfileRespVO schema 级+loginIp 字段级双引用）；红绿三态实录
+- **T11**：ESLint flat config（create-vite 官方 --eslint 模板形态）+Prettier（config-prettier/flat 职责分离，不用 plugin-prettier）；lint=eslint . && prettier --check . 单入口；红绿双层实录（no-unused-vars/双引号各一层）
+- **供应链插曲**：pnpm 12 minimumReleaseAge 拦新发布包（eslint 10.17.0/eslint-scope 9.1.3 均 2026-12-11 发布）→ eslint 锁 ~10.16.0 + pnpm.overrides eslint-scope 9.1.2 + clean --lockfile 根治（豁免痕迹 pnpm-workspace.yaml 不入库，移走后 install 仍 0 验证）
+- 合并前事实性复审全流程（Explore 独立证伪+主线程亲验）：无 P1；P2 行号随 prettier 折行漂移（(5,77) 折行前/(6,46) 终态，数学自洽双验）已修复闭环；P3 三处勘正（registry 日期口径/行数计数差/ADR 引用弱）。核记 PR-46.md
+- 下一任务：T10（后端 lint）或 T17/T16/T19
+
 ### Fixed — 2026-12-12 全仓时新性审计（第六轮，T5-T7 合入+立规后；双代理交叉+主线程亲验）
 - **审计背景**：PR #40-#44 五连合入后机械检查（run_all/doc_consistency/render_facts）全绿，但双代理交叉审计发现状态传播链多处断链——"日期对、内容错"形态恰为 C4b/C7 双重盲区
 - **P1×3**：①specs/README.md:13 活状态行停"下一动作 T6"（T5 后 #41-#44 四 PR 零传播，且该行是全仓转引锚点——README GOV-FACTS/SECURITY.md/ADR 002 均转引它，失实向四方传导）→ 补 T6+T7 完成登记+复审修复引用，改"下一动作 T9/T11"；②context-injection.md:246 §十 specs 行停"下一动作 T5/T6"（#38 后停三轮）→ 同步补齐；③context-injection.md:74 准则计数"10 条"（#44 立规第 11 条后未同步，与 CODEBUDDY:47"11 条"直接矛盾——准则计数漂移同型第三次复发）→ 改 11 条并补第 11 条例证

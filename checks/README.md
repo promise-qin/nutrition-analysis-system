@@ -2,7 +2,7 @@
 
 > 用途：tasks.md 的 verify 步骤引用这里；Stop hook 完成契约调用这里。
 > 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
-> 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口待 000-scaffolding 实建（技术栈已定 ADR 002） [fact:scaffolding-000]。
+> 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口由端级工程承载（web lint 已随 T11 落地 web/package.json、后端测试已随 T6 落地 OpenApiSpecTest——checks/ 侧不重复包装），CODEBUDDY §3 端级命令正文回填挂 T15 [fact:scaffolding-000]。
 
 > **last_reviewed: 2026-12-12**（活文档集统一要求，C4 守护；改内容时同步更新）
 
@@ -46,10 +46,10 @@
 
 设计原则：宁可漏报不误报（二元确定性→error；启发式→warn）。升级路径已完成：观察期 exit 2（agent 自观察）零误报收束 → **2026-12-04 HARD_BLOCK=true 阻断档**——commit 门禁 deny JSON 阻断、Stop exit 2 强制处理；误报回退=开关改回 false + pitfalls 登记 + 告知用户。Stop hook 同档（单开关，doc_consistency.js 头部）。检查项来源与决策依据见 ADR 001 增补五/六。
 
-<!-- 规划中的脚本（000-scaffolding 实建后按真实工程建，不预写幽灵命令）：
-lint_web     —— Web 端 lint
-test_web     —— Web 端测试
-lint_desktop / test_desktop —— 桌面端
-test_mobile  —— 移动端
-run_all      —— 总入口（Stop hook 完成契约用，纳入 doc_consistency）
+<!-- 尚未建的脚本（端级测试入口，出现真实测试代码后按实态建，不预写幽灵命令）：
+test_web     —— Web 端测试（T9/T11 后前端出现首个测试文件时定形态）
+lint_desktop / test_desktop —— 桌面端（切片 3）
+test_mobile  —— 移动端（切片 3）
+（lint_web 已由 web/package.json `pnpm lint` 承载——T11 落地，checks/ 侧不重复包装；
+  run_all 总入口已实装，见上方"总入口"节）
 -->

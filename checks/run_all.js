@@ -4,8 +4,9 @@
  * 引擎 1（通用面）：@agentwares/agentsmd-lint —— dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分。
  *   零安装调用（npx -y）；不可用时降级为警告不失败（工具缺失≠漂移）。
  * 引擎 2（项目事实面）：doc_consistency.js —— C1-C7 项目特有断言（含 C5 事实镜像货币性、C4b 日期滞后与 C7 目录地图反向比对）。
- * 用法：node checks/run_all.js [--hook]
+ * 用法：node checks/run_all.js [--hook|--gate]
  *   --hook：Stop hook 模式——透传 doc_consistency --hook 语义（HARD_BLOCK 联动不变）。
+ *   --gate：PreToolUse commit_gate 门禁语境——跳过引擎 1（npx 延迟+豁免噪音），引擎 2 普通模式（exit 1=有 error）。
  * 退出码：任一引擎 error → 1（--hook 模式下遵循 doc_consistency 的退出码语义）。
  */
 'use strict';
