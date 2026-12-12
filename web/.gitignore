@@ -2,7 +2,7 @@
 node_modules/
 dist/
 
-# T9 将补：src/api/types/（openapi-typescript 生成物，SC-004 零入库）——骨架阶段预置
+# openapi-typescript 生成物（SC-004 零入库，构建期由 gen:api 重建——T9 已落地）
 src/api/types/
 
 # 本地环境
