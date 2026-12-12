@@ -29,4 +29,4 @@ Thumbs.db
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
-# 工程产物（target/ node_modules/ dist/ 等）000-scaffolding 实建时按真实产物补——不预写幽灵规则 [fact:scaffolding-000]
+# 工程产物零入库（实建核实 2026-12-12）：server/target/ 由 vendored server/.gitignore 承载、web/ 产物由 web/.gitignore 承载——根目录无需重复规则

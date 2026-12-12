@@ -32,6 +32,8 @@
 | 2026-12-09 | `.gitee/` | 删除 | Gitee 平台 issue 模板，本仓托管在 GitHub（同上决策） |
 | 2026-12-09 | `.github/` | 删除 | 上游 CI 配置与 issue 模板：GitHub 只执行根目录 workflows（KCP 实证），删除后 actionlint 扫描零歧义（同上决策） |
 | 2026-12-09 | `script/` | 删除 | seata/sentinel/livekit-poc 等全版本生态演示脚本，多为本仓不存在的模块的演示（同上决策；根 pom `<modules>` 零耦合实证） |
+| 2026-12-12 | `pom.xml` | 修改 | `java.version` 17→21（T3：pom 单点锚 JDK 21——本机已生效，CI 侧待 T12 backend job 落地同源生效；字节码 major 65 实证；用户拍板"顺手升 21"；根 pom 一处定义子模块全继承） |
+| 2026-12-12 | `pom.xml` | 修改 | 新增 maven-enforcer-plugin 3.5.0（`requireJavaVersion` `[21,)`——版本早失败，不静默产出错产物，经 parent 链 20 模块生效；000-scaffolding plan A.4 / spec Edge Case 1） |
 
 保留项说明：`pom.xml`/`lombok.config`/`.gitignore`（构建功能件）、`sql/`（T4 官方初始化脚本依赖）、
 `LICENSE`（MIT 随附义务）、`README.md`（上游月度发版必改文件，删除会放大 subtree pull 冲突面；
@@ -42,7 +44,7 @@
 > 关键 BOM 依赖坐标（vendedored `server/yudao-dependencies/pom.xml` 实读，2026-12-09）——
 > 依赖扫描器看不见 vendored 代码（已知盲区），此节手工承载。版本锚定声明处：
 > `server/yudao-dependencies/pom.xml` properties / `server/pom.xml` properties。
-> 仅列运行链关键项；完整传递闭包以构建产物为准（T3 首次构建后可回填核对）。
+> 仅列运行链关键项；完整传递闭包以构建产物为准（T3 首建已完成，核对归 T15 治理回填统一执行）。
 
 | 坐标 | 版本 | 说明 |
 |---|---|---|
