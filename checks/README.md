@@ -9,8 +9,15 @@
 ## 总入口：run_all.js（ADR 001 增补七，双引擎）
 
 - 引擎 1（通用面）：@agentwares/agentsmd-lint（npx 零安装）——dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分；--min-score 60 门槛（dev-env/test 豁免已随 T15 治理回填解除——CODEBUDDY §3 已有真实命令）。不可用时降级警告不失败。
-- 引擎 2（项目事实面）：doc_consistency.js（C1-C7，零依赖 Node）。
+- 引擎 2（项目事实面）：doc_consistency.js（C1-C8，零依赖 Node）。
 - 调用：`node checks/run_all.js`（日常）/ `--gate`（PreToolUse commit_gate 调用，跳过引擎 1）；Stop hook 直调 `node checks/doc_consistency.js --hook`（不经 run_all——hook 模式免引擎 1 的 npx 延迟）。
+
+## 禁改名注解扫描：prop_name_scan.js（C8 载体，双形态）
+
+- 模块形态：doc_consistency.js require 本脚本挂 C8（单进程单退出码——ESLint 规则聚合同型）；CLI 形态独立可跑：`node checks/prop_name_scan.js`。
+- 扫描自建代码中 @JsonProperty/@JSONField 改名注解与字段名不一致（plan C 坑 3：序列化名=字段名）；范围=T1 squash 锚点后新增 .java ∪ 工作区未跟踪 .java（vendored 红线不扫）。
+- CLI 退出码：0=通过（含 git fail-open）；1=发现改名注解；2=空清单/读失败（fail-closed）。测试注入：`C8_FORCE_GIT_UNAVAILABLE=1` 走 fail-open 分支（验证用）。
+- git 历史不可用（CI 浅克隆 fetch-depth:1）→ warn 跳过（fail-open，C4b 同先例）；本地全量生效。
 
 ## 事实镜像生成：render_facts.js
 
@@ -43,6 +50,7 @@
 | C5 事实镜像 | README GOV-FACTS / 注入说明 HOOK-FACTS 标记块与 render_facts 干跑一致（结构化事实变了忘更新即红） | error |
 | C6 事实引用 | 活文档中 `[fact:id]` 标记 ↔ memory/open-facts.md 登记表：id 未登记 → error；登记表 `decided` 但标记行仍含"待"字 → error（决策落地时顺标记找出所有引用者） | error |
 | C7 目录地图反向比对 | git ls-files 顶层实态（含已暂存）− README 规范结构树/CODEBUDDY §2 地图并集 − 豁免清单 → warn（实态有文档未列——第五轮审计反向盲区收口；正向死路径由 C1 反引号 token 覆盖）。2026-12-12 实装 | warn 观察期（零误报后升 error：函数内 warn→err 一行 + 登记） |
+| C8 禁改名注解 | prop_name_scan.js 模块复用：自建代码（T1 squash 锚点 1ee71f6cc4 后新增 .java ∪ 工作区未跟踪）中 @JsonProperty/@JSONField 改名注解与字段名不一致 → error（plan C 坑 3，三端契约漂移源；T19 红绿实录已完成等价观察期，纯二元确定性）。git 历史不可用（CI 浅克隆）→ warn fail-open；空清单（锚点失效）→ error fail-closed。2026-12-14 入链（用户拍板：模块复用/error 档/CI fail-open） | error（git 不可用降 warn 跳过） |
 
 设计原则：宁可漏报不误报（二元确定性→error；启发式→warn）。升级路径已完成：观察期 exit 2（agent 自观察）零误报收束 → **2026-12-04 HARD_BLOCK=true 阻断档**——commit 门禁 deny JSON 阻断、Stop exit 2 强制处理；误报回退=开关改回 false + pitfalls 登记 + 告知用户。Stop hook 同档（单开关，doc_consistency.js 头部）。检查项来源与决策依据见 ADR 001 增补五/六。
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 文档一致性检查（C1-C7）——治理层漂移的机械守卫。
+ * 文档一致性检查（C1-C8）——治理层漂移的机械守卫。
  * 用途：1) 日常手动运行；2) Stop hook 完成契约调用（--hook 模式）。
  * 设计原则（ADR 001 增补五）：宁可漏报不误报——二元确定性检查设 error，
  * 启发式检查（新鲜度阈值）设 warn；零依赖（Node 标准库），与 hooks 同构。
@@ -124,8 +124,8 @@ function checkAssertions() {
       err(`.codebuddy/rules/${name}.md`, 0, 'C3', 'frontmatter 缺 alwaysApply: true');
     }
   }
-  // 检查脚本与生成器存在（C5 依赖 render_facts；门禁依赖 run_all）
-  for (const c of ['doc_consistency.js', 'run_all.js', 'render_facts.js']) {
+  // 检查脚本与生成器存在（C5 依赖 render_facts；门禁依赖 run_all；C8 依赖 prop_name_scan）
+  for (const c of ['doc_consistency.js', 'run_all.js', 'render_facts.js', 'prop_name_scan.js']) {
     if (!fs.existsSync(path.join(PROJECT_DIR, 'checks', c))) {
       err('checks/', 0, 'C3', `检查脚本缺失: ${c}`);
     }
@@ -483,6 +483,43 @@ function checkDirMap() {
   }
 }
 
+// ---------- C8 禁改名注解（自建代码）：prop_name_scan 模块复用（T19③ 入链，2026-12-14 用户拍板） ----------
+// error 档（T19 红绿实录已完成等价观察期，纯二元确定性——ADR 001 增补五"二元确定性设 error"）；
+// git 历史不可用（CI 浅克隆 fetch-depth:1 下 git diff 锚点抛错属预期）→ warn fail-open（C4b 在 CI fail-open 同先例）。
+// 形态：require 模块（单进程单退出码，ESLint 规则聚合同型）——prop_name_scan.js 另保留 CLI 独立形态。
+// require 放函数体内（非模块顶层）：C3 存在性断言先跑，文件缺失时 C3 先报而非本模块加载即崩裸栈（复审 P2-2 修复）。
+function checkRenameAnnotations() {
+  let propNameScan;
+  try {
+    propNameScan = require('./prop_name_scan.js');
+  } catch (_) {
+    // 理论不可达（C3 已断言存在且先跑）；兜底防路径形态异常
+    err('checks/prop_name_scan.js', 0, 'C8', '扫描器模块加载失败，请人工核查');
+    return;
+  }
+  if (!propNameScan || typeof propNameScan.collectRenameFindings !== 'function') {
+    // 防导出形态被改（collectRenameFindings 不可调用）裸栈崩溃
+    err('checks/prop_name_scan.js', 0, 'C8', '扫描器模块损坏（collectRenameFindings 不可调用），请人工核查');
+    return;
+  }
+  const result = propNameScan.collectRenameFindings(PROJECT_DIR);
+  if (result.status === 'git-unavailable') {
+    warn('(git)', 0, 'C8', 'git 历史不可用（CI 浅克隆或 git 异常），跳过自建代码改名注解扫描');
+    return;
+  }
+  if (result.status === 'empty-list') {
+    err('checks/prop_name_scan.js', 0, 'C8', `自建 Java 文件清单为空——T1 锚点 ${propNameScan.T1_SQUASH_COMMIT} 失效（subtree 重构后需更新 T1_SQUASH_COMMIT）或配置错误`);
+    return;
+  }
+  if (result.status === 'read-error') {
+    err(result.file, 0, 'C8', `无法读取：${result.message}`);
+    return;
+  }
+  for (const f of result.findings) {
+    err(f.file, f.line, 'C8', `@${f.annotation}("${f.name}") 改名字段 ${f.fieldName}（序列化名≠字段名——plan C 坑 3，三端契约漂移源）`);
+  }
+}
+
 // ---------- 汇总输出 ----------
 function main() {
   checkDeadPaths();
@@ -492,6 +529,7 @@ function main() {
   checkFactMirrors();
   checkFactRefs();
   checkDirMap();
+  checkRenameAnnotations();
 
   const nErr = errors.length;
   const nWarn = warnings.length;
