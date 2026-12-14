@@ -82,6 +82,11 @@ public class FilePathUtils {
         if (StrUtil.contains(path, "\\") || path.indexOf('\0') >= 0) {
             return false;
         }
+        // 不能包含 ISO 控制字符（\u0001-\u001F、\u007F-\u009F），避免 \r\n 进入 FTP 等
+        // 协议命令造成 CRLF 注入（芋道 issue #1350；\u0000 已由上一行拒绝）
+        if (path.chars().anyMatch(Character::isISOControl)) {
+            return false;
+        }
         // 不能是 Windows 盘符路径，例如 C:/test.jpg
         if (path.length() >= 2 && Character.isLetter(path.charAt(0)) && path.charAt(1) == ':') {
             return false;
