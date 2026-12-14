@@ -6,7 +6,8 @@
 - **prop_name_scan.js 入链 doc_consistency 挂 C8**（用户拍板三项设计：**模块复用**——扫描函数 `collectRenameFindings(projectDir)` module.exports 导出，doc_consistency require 挂 C8 单进程单退出码（ESLint 规则"可独立跑可聚合跑"同型），CLI 独立形态经 `require.main` 守卫保留；**error 档**——T19 红绿实录已完成等价观察期且纯二元确定性（ADR 001 增补五），改名即 error（commit 门禁/Stop hook 双阻断）；**CI 浅克隆 fail-open**——checks job fetch-depth:1 下 git diff 锚点抛错属预期，warn 跳过（C4b 在 CI fail-open 同先例），本地全量生效）
 - **fail-closed 语义补齐**：空清单（T1 锚点失效）→ error；自建文件读失败 → error；模块导出形态损坏 → error（防裸栈）；CLI git 失败从原版未捕获栈崩溃改为 warn exit 0（行为改进，与 C8 档一致）
 - **红绿矩阵九项实录**：绿基线 / 反例 error（`[C8] @JsonProperty("renamedProbe") 改名字段 originalFieldName` 行锚定）/ 反例 hook exit 2（HARD_BLOCK）/ 反例 gate exit 1（commit 门禁）/ CLI exit 1（独立形态保持）/ 空清单 fail-closed / `C8_FORCE_GIT_UNAVAILABLE=1` seam fail-open / 复原绿 / run_all 全链绿（agentsmd-lint 100/A）
-- **文档同步 C1-C7→C1-C8 七处**：checks/README（引擎 2 行+表 C8 行+新小节）/ CODEBUDDY §2+§3 / run_all.js 两注释 / render_facts.js 模板行+README GOV-FACTS 再生成；CI 侧验证锚点=checks job 日志须现 `[C8] git 历史不可用` warn（fail-open 实跑实证）
+- **文档同步 C1-C7→C1-C8 八处**：checks/README（引擎 2 行+表 C8 行+新小节）/ CODEBUDDY §2+§3 / run_all.js 两注释 / render_facts.js 模板行+README GOV-FACTS 再生成 / **ci.yml:22 job1 注释（复审 P2-1 抓出——同位置第二次漏网，PR #39 时代已犯；本 PR 顺修）**；CI 侧验证锚点=checks job 日志须现 `[C8] git 历史不可用` warn（fail-open 实跑实证，run 49251547752 已兑现）
+- **合并前独立证伪复审（全流程档）**：P1 零；P2×2 当场合入修复——①ci.yml:22 活注释 C1-C7 残留（上同）；②doc_consistency 模块顶层 require 的时序缺陷（文件缺失时加载即崩、C3 断言无机会先报——注释辩解失实）→ require 下移进 checkRenameAnnotations 函数体，修复后亲验：模块缺失时 `[C3] 检查脚本缺失` 先报+C8 优雅 err（不再裸栈），C5 顺带红出（链路自护）；P3×1 计数口径（"七处"实为八处+doc_consistency 头注释，本条目已修正）。复审另报 C4b 在 CI merge commit 场景的伪影 warn（预存行为，与本 PR 无关）登记待办区
 - 决策登记：memory/decisions.md 一行；C3 脚本存在断言 +prop_name_scan.js
 
 ### Added — 2026-12-14 000-scaffolding implement：T17 isPathValid 补丁 + T19 三坑断言，000 收口 19/19（PR #56）

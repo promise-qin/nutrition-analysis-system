@@ -487,20 +487,28 @@ function checkDirMap() {
 // error 档（T19 红绿实录已完成等价观察期，纯二元确定性——ADR 001 增补五"二元确定性设 error"）；
 // git 历史不可用（CI 浅克隆 fetch-depth:1 下 git diff 锚点抛错属预期）→ warn fail-open（C4b 在 CI fail-open 同先例）。
 // 形态：require 模块（单进程单退出码，ESLint 规则聚合同型）——prop_name_scan.js 另保留 CLI 独立形态。
-const PROP_NAME_SCAN = require('./prop_name_scan.js');
+// require 放函数体内（非模块顶层）：C3 存在性断言先跑，文件缺失时 C3 先报而非本模块加载即崩裸栈（复审 P2-2 修复）。
 function checkRenameAnnotations() {
-  if (!PROP_NAME_SCAN || typeof PROP_NAME_SCAN.collectRenameFindings !== 'function') {
-    // C3 已断言脚本存在；此处防模块损坏（导出形态被改）裸栈崩溃
+  let propNameScan;
+  try {
+    propNameScan = require('./prop_name_scan.js');
+  } catch (_) {
+    // 理论不可达（C3 已断言存在且先跑）；兜底防路径形态异常
+    err('checks/prop_name_scan.js', 0, 'C8', '扫描器模块加载失败，请人工核查');
+    return;
+  }
+  if (!propNameScan || typeof propNameScan.collectRenameFindings !== 'function') {
+    // 防导出形态被改（collectRenameFindings 不可调用）裸栈崩溃
     err('checks/prop_name_scan.js', 0, 'C8', '扫描器模块损坏（collectRenameFindings 不可调用），请人工核查');
     return;
   }
-  const result = PROP_NAME_SCAN.collectRenameFindings(PROJECT_DIR);
+  const result = propNameScan.collectRenameFindings(PROJECT_DIR);
   if (result.status === 'git-unavailable') {
     warn('(git)', 0, 'C8', 'git 历史不可用（CI 浅克隆或 git 异常），跳过自建代码改名注解扫描');
     return;
   }
   if (result.status === 'empty-list') {
-    err('checks/prop_name_scan.js', 0, 'C8', `自建 Java 文件清单为空——T1 锚点 ${PROP_NAME_SCAN.T1_SQUASH_COMMIT} 失效（subtree 重构后需更新 T1_SQUASH_COMMIT）或配置错误`);
+    err('checks/prop_name_scan.js', 0, 'C8', `自建 Java 文件清单为空——T1 锚点 ${propNameScan.T1_SQUASH_COMMIT} 失效（subtree 重构后需更新 T1_SQUASH_COMMIT）或配置错误`);
     return;
   }
   if (result.status === 'read-error') {
