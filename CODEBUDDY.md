@@ -3,7 +3,7 @@
 > 本文件是 AI 的主事实源：每次对话自动加载。目标 ≤200 行，只放"每任务都需要"的内容。
 > 注：本文件存在时 AGENTS.md 不被读取；@导入最多 5 层。
 
-> **last_reviewed: 2026-12-14**（活文档集统一要求，C4 守护；改内容时同步更新——本次 T10 后端 lint 落地同步 server/ 目录行）
+> **last_reviewed: 2026-12-14**（活文档集统一要求，C4 守护；改内容时同步更新——本次 T12/T13 CI 双 job 落地同步 §2 .github/ 行与 §3 CI 注释；此前同日 T10 后端 lint 落地同步 server/ 目录行）
 
 ## 1. 项目定位
 
@@ -29,14 +29,14 @@
 | docs/ecosystem-index.md | 生态资源索引（带评估结论，选型/取用外部资源时读） | 否 |
 | docs/archive/specs/ | 已完成功能 spec 归档 | 否 |
 | temp/ | 一次性产物，收尾即删 | 否 |
-| .github/ | 远程 CI 工作流（治理/自审/秘密扫描）+ Dependabot + SECURITY/CODEOWNERS + PR 模板 | 否，CI 变更时读 | -->
+| .github/ | 远程 CI 工作流（治理/自审/秘密扫描+backend/frontend 双构建 job，T12/T13）+ Dependabot + SECURITY/CODEOWNERS + PR 模板 | 否，CI 变更时读 | -->
 
 ## 3. 构建与测试命令
 <!-- 技术栈已定（ADR 002：芋道 Java 后端+React 前端+Electron+原生小程序）；具体 build/dev/lint/test 命令待 000-scaffolding 实建后填入 [fact:scaffolding-000]（不预写未验证命令，防幽灵命令） -->
 <!-- 已实装（治理层，零依赖）：node checks/run_all.js —— 双引擎检查链（成熟 agentsmd-lint+自研 doc_consistency C1-C7，详见 checks/README.md） -->
 <!-- 事实镜像维护：node checks/render_facts.js --write —— README 状态段/注入说明 hook 表标记块再生成（C5 货币性检查守护） -->
 <!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；HARD_BLOCK=true 阻断档（漂移未清 exit 2 强制处理），2026-12-04 观察期零误报后翻转 -->
-<!-- 远程 CI（GitHub Actions，2026-12-08 实装，ADR 003 增补一）：push/PR 触发四类检查——治理（run_all）/工作流自审（actionlint+zizmor）/秘密扫描（gitleaks）/依赖治理（Dependabot github-actions 生态）；
+<!-- 远程 CI（GitHub Actions，2026-12-08 实装，ADR 003 增补一；2026-12-14 T12/T13 增双构建 job）：push/PR 触发四类检查+双构建 job——治理（run_all）/工作流自审（actionlint+zizmor）/秘密扫描（gitleaks）/依赖治理（Dependabot github-actions 生态）+ backend（mvn verify：OpenApiSpecTest 契约断言+Spotless/Checkstyle，MySQL/Redis service 容器端口同构 13306/16379）/ frontend（pnpm/setup 单步+frozen install+gen:api→typecheck/lint/build）；
      永久免费档口径：远程为红绿可见无合并阻断（个人私有仓无 rulesets），强制仍靠本地三层防线；引擎 1 已钉版本 @0.1.2 与 CI 同源 -->
 
 ## 4. 工作纪律索引
