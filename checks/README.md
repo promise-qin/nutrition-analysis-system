@@ -2,13 +2,13 @@
 
 > 用途：tasks.md 的 verify 步骤引用这里；Stop hook 完成契约调用这里。
 > 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
-> 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口由端级工程承载（web lint 已随 T11 落地 web/package.json、后端测试已随 T6 落地 OpenApiSpecTest——checks/ 侧不重复包装），CODEBUDDY §3 端级命令正文回填挂 T15 [fact:scaffolding-000]。
+> 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口由端级工程承载（web lint 已随 T11 落地 web/package.json、后端测试已随 T6 落地 OpenApiSpecTest——checks/ 侧不重复包装），CODEBUDDY §3 端级命令已随 T15 治理回填落位。
 
-> **last_reviewed: 2026-12-12**（活文档集统一要求，C4 守护；改内容时同步更新）
+> **last_reviewed: 2026-12-14**（活文档集统一要求，C4 守护；改内容时同步更新——本次 T15 治理回填：状态行豁免表述清理）
 
 ## 总入口：run_all.js（ADR 001 增补七，双引擎）
 
-- 引擎 1（通用面）：@agentwares/agentsmd-lint（npx 零安装）——dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分；--min-score 60 门槛；豁免项（000-scaffolding 实建前的预期空位）：dev-env/test 指令。不可用时降级警告不失败。
+- 引擎 1（通用面）：@agentwares/agentsmd-lint（npx 零安装）——dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分；--min-score 60 门槛（dev-env/test 豁免已随 T15 治理回填解除——CODEBUDDY §3 已有真实命令）。不可用时降级警告不失败。
 - 引擎 2（项目事实面）：doc_consistency.js（C1-C7，零依赖 Node）。
 - 调用：`node checks/run_all.js`（日常）/ `--gate`（PreToolUse commit_gate 调用，跳过引擎 1）；Stop hook 直调 `node checks/doc_consistency.js --hook`（不经 run_all——hook 模式免引擎 1 的 npx 延迟）。
 

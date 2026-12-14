@@ -3,7 +3,7 @@
 > 本文件是 AI 的主事实源：每次对话自动加载。目标 ≤200 行，只放"每任务都需要"的内容。
 > 注：本文件存在时 AGENTS.md 不被读取；@导入最多 5 层。
 
-> **last_reviewed: 2026-12-14**（活文档集统一要求，C4 守护；改内容时同步更新——本次 T12/T13 CI 双 job 落地同步 §2 .github/ 行与 §3 CI 注释；此前同日 T10 后端 lint 落地同步 server/ 目录行）
+> **last_reviewed: 2026-12-14**（活文档集统一要求，C4 守护；改内容时同步更新——本次 T15 治理回填：§3 真实命令落位+§2 目录行/§5 占位尾注清理）
 
 ## 1. 项目定位
 
@@ -20,8 +20,8 @@
 | specs/ | SDD 活工件（每功能 NNN-目录：spec/plan/tasks） | 否，相位时读 |
 | plans/ | 轻量计划（小任务） | 否 |
 | checks/ | 可机械验证检查脚本（run_all 双引擎总入口：成熟 agentsmd-lint+自研 C1-C7；render_facts 事实镜像生成） | 否，verify 步骤引用 |
-| server/ | 后端工程（芋道精简版 subtree vendored，溯源 server/UPSTREAM.md；T3 首建已过（mvn compile）、T6 契约黄金文件已落（OpenApiSpecTest+server/docs/openapi.json）、T10 后端 lint 已落（Spotless+Checkstyle 双插件+style/checkstyle.xml，白名单仅自建代码），命令回填归 T15 治理回填） | 否 |
-| web/ | 前端工程（Vite + React 18 + TypeScript + antd 6；T8 骨架+T9 类型生成管线（gen:api/check:api）+T11 lint 已落，noUncheckedIndexedAccess 已开（PR #47）；pnpm 走 corepack+npmmirror 通道，命令回填归 T15 治理回填） | 否 |
+| server/ | 后端工程（芋道精简版 subtree vendored，溯源 server/UPSTREAM.md；T3 首建已过（mvn compile）、T6 契约黄金文件已落（OpenApiSpecTest+server/docs/openapi.json）、T10 后端 lint 已落（Spotless+Checkstyle 双插件+style/checkstyle.xml，白名单仅自建代码）） | 否 |
+| web/ | 前端工程（Vite + React 18 + TypeScript + antd 6；T8 骨架+T9 类型生成管线（gen:api/check:api）+T11 lint 已落，noUncheckedIndexedAccess 已开（PR #47）；pnpm 走 corepack+npmmirror 通道） | 否 |
 | memory/ | 仓库级知识流水（决策/踩坑/术语/挂起事实与待办） | 否，按需查档 |
 | docs/decisions/ | ADR 架构决策（团队共享） | 否 |
 | docs/research/ | 研究报告归档 | 否 |
@@ -32,7 +32,18 @@
 | .github/ | 远程 CI 工作流（治理/自审/秘密扫描+backend/frontend 双构建 job，T12/T13）+ Dependabot + SECURITY/CODEOWNERS + PR 模板 | 否，CI 变更时读 | -->
 
 ## 3. 构建与测试命令
-<!-- 技术栈已定（ADR 002：芋道 Java 后端+React 前端+Electron+原生小程序）；具体 build/dev/lint/test 命令待 000-scaffolding 实建后填入 [fact:scaffolding-000]（不预写未验证命令，防幽灵命令） -->
+<!-- 技术栈已定（ADR 002：芋道 Java 后端+React 前端+Electron+原生小程序）；下列命令全部经 000-scaffolding T3-T13 实测（各任务 verify 实录见 specs/000-scaffolding/tasks.md），T15 治理回填本轮全链复跑（2026-12-14） -->
+<!-- 环境要求：JDK 21（enforcer 锚）/ Maven 3.9+ / Node ≥22.12 / pnpm ≥9（packageManager 钉 pnpm@12.29.0）；compose 端口 13306/16379 与 CI service 容器同构（application-local.yaml 零改动跨环境同源） -->
+
+**本地环境（后端依赖）**：`docker compose up -d`（MySQL 8.4→127.0.0.1:13306 / Redis 7.4→16379；`docker compose ps` 双 healthy 后可用）；环境变量复制 `.env.example` 为 `.env`（MYSQL_ROOT_PASSWORD，默认 nutrition_dev）
+**后端构建**：`cd server && mvn compile`（T15 独立命令①，全 21 模块）
+**契约导出**：`cd server && mvn test -Dtest=OpenApiSpecTest -Dopenapi.write=true -Dsurefire.failIfNoSpecifiedTests=false`（T15 独立命令②，黄金文件 server/docs/openapi.json 落盘；compose 依赖前置）
+**契约断言（test）**：`cd server && mvn test -Dtest=OpenApiSpecTest -Dsurefire.failIfNoSpecifiedTests=false`（漏 regen 即红；同前缀亦可 `mvn verify` 单命令全含 lint+断言——CI 口径）
+**后端 lint**：`cd server && mvn spotless:check checkstyle:check`（白名单仅自建代码）；格式化 `mvn spotless:apply`（palantir apply 清理重排 import——T10 实证）
+**前端 install**：`cd web && COREPACK_NPM_REGISTRY=https://registry.npmmirror.com corepack pnpm install`（本机通道；CI 走 pnpm/setup action——双通道一事实源，packageManager 三方锚一致）
+**前端 dev**：`cd web && corepack pnpm dev`（127.0.0.1:5173）
+**前端类型/契约/构建**：`corepack pnpm typecheck` / `corepack pnpm gen:api`（黄金文件→src/api/types/） / `corepack pnpm check:api`（--check 断言，本地防漏 regen）/ `corepack pnpm build`（tsc+vite）
+**前端 lint**：`corepack pnpm lint`（eslint+prettier）；格式化 `corepack pnpm format`（T11 实录）
 <!-- 已实装（治理层，零依赖）：node checks/run_all.js —— 双引擎检查链（成熟 agentsmd-lint+自研 doc_consistency C1-C7，详见 checks/README.md） -->
 <!-- 事实镜像维护：node checks/render_facts.js --write —— README 状态段/注入说明 hook 表标记块再生成（C5 货币性检查守护） -->
 <!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；HARD_BLOCK=true 阻断档（漂移未清 exit 2 强制处理），2026-12-04 观察期零误报后翻转 -->
@@ -66,8 +77,7 @@
          agent-requested 规则/SKILL > always 规则与本文件其余 > 既有代码模式 > 框架默认 -->
 
 ## 5. 编码约定（仅"与默认习惯不同"的部分）
-<!-- 语言级细则下放 agent-requested 规则（frontend-web/desktop/mobile/api-contracts）；
-     此处只留全局例外，例如：提交信息格式、错误处理风格等，待 000-scaffolding 实建后按真实工程定 [fact:scaffolding-000] -->
+<!-- 语言级细则下放 agent-requested 规则（frontend-web/desktop/mobile/api-contracts，frontend-web 正文已随 T15 以真实命令填充）；此处只留全局例外，例如：提交信息格式、错误处理风格等 -->
 <!-- 命名规范（结构评审后成文，2026-12-03）：
      文件/目录：kebab-case；路径一律 ASCII（中文进内容不进路径——quotepath 乱码/NFD-NFC/agent glob 跨平台风险）
      specs 功能目录：NNN-kebab-case 三位递增（000 留脚手架）；ADR：NNN-kebab，编号永不复用

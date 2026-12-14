@@ -180,3 +180,9 @@
 - 现象：①`mvn spotless:apply` CLI 直调全 reactor 报 "Spotless plugin absent from the project: yudao-dependencies"——Spotless 3.x 防误伤校验要求插件在每个被触达模块的 build 里声明，而 yudao-dependencies 是无 parent 的独立 BOM 模块（不继承根 pom 插件）；②`mvn validate | tail -20` 后 `EXIT=0` 假绿——管道退出码取 tail 的而非 mvn 的，差点把 BUILD FAILURE 误判为通过；③`node -e "..."` 内含引号/反斜杠的脚本在 bash 内联两次语法失败（引号转义层级），嵌套修复又引发吞字符。
 - 根因：①多模块工程中"根 pom 插件=全模块生效"的直觉对**无 parent 模块**不成立（芋道 BOM 模块是 vendored 结构特例）；②bash 管道默认返回最后命令退出码（`set -o pipefail` 未开）；③Windows Git Bash 对双引号内转义与 node 字符串转义的双层解释。
 - 规避法：①BOM/无 parent 模块显式声明 lint 插件（空 java 配置+字面量版本，本仓已落 yudao-dependencies/pom.xml）；②mvn 输出必须 grep BUILD 字样判态，或管道前先落盘再判——**绝不以管道尾命令退出码为 verify 依据**；③复杂 node 一次性脚本写 temp/ 文件执行后当场删除（本仓 temp 纪律天然适配），不再硬嵌内联引号。
+
+## 2026-12-14 引用清点依赖 grep 工具默认（跳过隐藏目录/非 .md 文件）——扫描面盲区第三次同型（T15 复审 P1）
+
+- 现象：T15 翻 scaffolding-000 为 decided 后做引用清账，主线程 grep 全仓 \"scaffolding-000\"（--include *.md）+C6 机械链共清 9 处并登记\"逐一清光\"；合并前独立证伪复审抓出第 10 处残留——.codebuddy/settings.json:2 的 _comment 尾句仍含 [fact:scaffolding-000]+\"待 000-scaffolding\"悬空句。同型前两次：2026-12-07 固定四项漏 15 文件、本轮同型。
+- 根因：①agent 的 grep 工具默认跳过点前缀目录（.codebuddy/）与指定 glob（--include *.md 漏 .json）；②C6 collectLiveDocs 的扫描集本身不含 settings.json（设计如此，属已知边界）——但人工清账时把\"grep 全仓\"当成了穷尽声明，未显式核对扫描面与真实全集的差异；③\"清光\"是穷尽性断言，支撑证据必须覆盖全集，工具默认值不是全集。
+- 规避法：①引用清点/\"清光\"类穷尽断言：grep 须显式含隐藏目录与非 .md 文件（--hidden 或全文件类型不带 glob 限定），或直接枚举扫描面（git ls-files + 隐藏目录专项）；②self_guard 保护集内的文件（settings.json/hooks）改动走补丁流程时，顺带核对其中引用标记；③穷尽性结论落地前跑一遍独立证伪（复审代理用不同工具参数扫）——本轮 P1 正是被 Explore 代理的隐藏目录专项扫描抓出。

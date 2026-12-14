@@ -1,6 +1,6 @@
 # 项目结构与上下文注入说明
 
-> **last_reviewed: 2026-12-14**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档——本次第八轮审计：§十 specs 活状态行同步 T10 完成）
+> **last_reviewed: 2026-12-14**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档——本次 T15 治理回填：§二 CODEBUDDY 职责行、§三 rules 表 frontend-web 行、§三 hooks 待实装行、§四 checks 端级入口行、§七 五层程序化行、§十 空置表改切片 3+T15 收口口径）
 > 本文是《VibeCoding 规范与最佳实践研究报告》（docs/research/）与 ADR 001 在本项目的操作手册：
 > 谁在什么时候被自动注入、谁需要显式触发、各目录职责与相互影响。
 > 机制依据：CodeBuddy 官方文档《规则》《记忆》《Skills》《Hooks》《上下文》五页 + CLI《权限规则》《安全中心》两页。
@@ -30,7 +30,7 @@
 | **外部引用** | 指向仓库内文件/路径 | C1 存在性检查 |
 | **挂起态承诺** | "待 X 后做 Y"——X 发生时所有引用者同时过时（2026-12-07 事故形态：15 处"待技术栈"在 C1-C5 全绿下漏网） | 登记表 memory/open-facts.md + 行内 `[fact:id]` 标记 + C6（decided 后标记行仍含悬空词即 error） |
 
-> 4 次过时文本的共同根因 = 事实镜像写成了人工散文；2026-12-07 的 15 处 = 四分法没有"挂起态承诺"这一类（事件→批量失效模型，与按段落性质分类正交）。五分法对应 Q00/ouroboros 的 verify（C1/C3/成熟引擎）/generate（render_facts+C5）/trigger（SYNC-DUTY；代码级 doc-map 待 000-scaffolding 工程落地）/quarantine（specs 归档+CHANGELOG）。
+> 4 次过时文本的共同根因 = 事实镜像写成了人工散文；2026-12-07 的 15 处 = 四分法没有"挂起态承诺"这一类（事件→批量失效模型，与按段落性质分类正交）。五分法对应 Q00/ouroboros 的 verify（C1/C3/成熟引擎）/generate（render_facts+C5）/trigger（SYNC-DUTY；代码级 doc-map 已转 pending-rules 任务待办区——2026-12-14 T15 分流）/quarantine（specs 归档+CHANGELOG）。
 
 ---
 
@@ -38,7 +38,7 @@
 
 ### CODEBUDDY.md（主事实源）
 
-- **职责**：项目定位、三端架构形态、构建/测试命令（治理层已实装；业务工程命令待 000-scaffolding 实建 [fact:scaffolding-000]）、目录地图（含 memory/）、工作纪律索引（§4.1-§4.9：上下文分工/SDD/文档纪律+渐进规范/文档维护触发/指令优先级/文档与事实冲突/挂起态承诺/提交触发）、全局例外约定。每次对话自动全文注入（规则页：项目级主文件，从工作目录向上逐级查找加载）。
+- **职责**：项目定位、三端架构形态、构建/测试命令（治理层+双工程命令均已实装回填——T15 治理回填，见 CODEBUDDY §3）、目录地图（含 memory/）、工作纪律索引（§4.1-§4.9：上下文分工/SDD/文档纪律+渐进规范/文档维护触发/指令优先级/文档与事实冲突/挂起态承诺/提交触发）、全局例外约定。每次对话自动全文注入（规则页：项目级主文件，从工作目录向上逐级查找加载）。
 - **注入机制**：对话启动时由外到内加载（用户级先、项目级后，项目级可覆盖个人偏好）；`@路径` 导入会在加载时**全量展开**（最多 5 层），因此本文件刻意不用 @ 导入——需要时 AI 按目录地图自行读取。
 - **互作要点**：本文件存在时 **AGENTS.md 不被读取**（官方明确）。子目录 CODEBUDDY.md 在 AI 处理该目录文件时动态加载（就近原则）——三端代码目录各自建 CODEBUDDY.md 可实现端级就近上下文。
 - **触发条件**：无需触发，每次对话自动加载。
@@ -81,7 +81,7 @@
 |---|---|---|
 | coding-examples.md | 写代码/评审 diff 需要正反例参照 | 原版 EXAMPLES.md 九例译编+反模式速查表 |
 | sdd-workflow.md | 启动新功能开发/收到功能需求 | 四相位+评审门+收敛检查已定稿 |
-| frontend-web.md | 编写/修改 Web 端代码 | 占位骨架，技术栈已定（ADR 002：React+antd），正文待 000-scaffolding T15 以真实命令填充 [fact:scaffolding-000] |
+| frontend-web.md | 编写/修改 Web 端代码 | 正文已随 T15 以真实命令填充（技术栈 ADR 002：React+antd，命令锚见其 §1/§5） |
 | desktop.md / mobile.md | 编写/修改桌面/移动端代码 | 占位骨架，技术栈已定（ADR 002：Electron / 原生微信），正文填充挂切片 3（2026-12-08 壳取舍拍板） |
 | api-contracts.md | API 设计/数据模型/接口变更 | 占位，契约是三端唯一事实源 |
 
@@ -104,7 +104,7 @@
   - **门禁层（HARD_BLOCK=true 阻断档，2026-12-04 翻转）**：`PreToolUse → commit_gate.js`（matcher Bash）——git commit 前跑检查链（run_all --gate：自研层普通模式）+ commit-msg 规范校验（`MSG_ENFORCE=true` deny）；漂移未清时 permissionDecision:"deny" JSON 阻断（含下一步修复指引）。**git 操作门禁（ADR 003）**：push main / main 上 merge / main 上 wip / main 上任何 commit（第四规则）→ deny（`GIT_ENFORCE=true`，2026-12-07 翻转与加固），force push main 恒 deny。**agent 自保护（ADR 001 增补三，2026-12-07 实装）**：`PreToolUse → self_guard.js`（matcher Write|Edit）——`.codebuddy/hooks/`/`settings.json`/`.git/` 执行底 deny，rules/skills 放行（范围决策见 ADR 001 增补三实装回填）。**HARD_BLOCK 开关与 Stop hook 共用（单一事实源在 doc_consistency.js 头部，commit_gate 经 SWITCH_FILE 直读）。**
   - **Stop 完成契约**：`checks/doc_consistency.js --hook`，漂移未清时 exit 2 强制会话继续处理（2026-12-04 起阻断档）。
   - **permissions 段（硬生效）**：deny 7 条/ask 3 条不变。注：`Edit(.codebuddy/**)` deny 两次实测未拦截 Edit 工具（IDE 5.0 权限走安全中心，settings.json permissions 为 CLI 式语法）——自保护已改走 PreToolUse self_guard hook 实装（2026-12-07，见上方门禁层；范围与实证见 ADR 001 增补三实装回填）。
-- **待 000-scaffolding 实装（D1 升级版，ADR 001 待办）** [fact:scaffolding-000]：PreToolUse 危险命令拦截（位置匹配不整串 grep）+ Stop 完成契约扩展至代码维度（lint/test；文档维度已由 doc_consistency.js 落地，见 §四 checks/）。
+- **待实装（D1 升级版，ADR 001 待办，挂切片 1+）**：PreToolUse 危险命令拦截（位置匹配不整串 grep）+ Stop 完成契约扩展至代码维度（lint/test；文档维度已由 doc_consistency.js 落地，见 §四 checks/；端级 lint/test 命令已随 T15 回填 CODEBUDDY §3，代码维度 hook 扩展挂首个业务代码相位）。
 - **相互影响**：项目级 settings.json **覆盖**用户级；PreToolUse 结构化决策可短路常规权限规则；hooks 与 permissions 独立共存。
 - **hook 事件事实表**（render_facts.js 从 settings.json 生成，C5 货币性检查守护）：
 
@@ -138,7 +138,7 @@
 
 - **职责**：lint/typecheck/test 入口脚本，供 tasks.md verify 步骤引用、Stop hook 完成契约调用。命名小写下划线、退出码 0/1。
 - **已实装**：`doc_consistency.js`（纯 Node 零依赖）——治理层漂移守卫：C1 死路径（8 个核心治理文档）/ C2 memory 清单双向一致性 / C3 关键声明断言（always 规则、hook 文件、settings 五事件、.gitkeep 跟踪态等）/ C4 新鲜度（缺 last_reviewed → error；>90 天 → warn）/ C4b 日期滞后启发式 / C5 事实镜像 / C6 事实引用 / C7 目录地图反向比对。挂 Stop hook（--hook 模式，HARD_BLOCK=true 阻断档，2026-12-04 观察期零误报后翻转）。决策依据 ADR 001 增补五/增补九。
-- **待 000-scaffolding 实建** [fact:scaffolding-000]：端级 lint/test 入口脚本（按真实工程定语言与命名），Stop 完成契约扩展至代码维度。
+- **端级入口实态（T15 回填后）**：端级 lint/test 入口由工程承载（web=`pnpm lint`/`pnpm typecheck`，server=OpenApiSpecTest+Spotless/Checkstyle，命令集见 CODEBUDDY §3），checks/ 侧不重复包装；Stop 完成契约扩展至代码维度挂首个业务代码相位。
 
 ---
 
@@ -195,7 +195,7 @@
 | 11 | **UserPromptSubmit 注入** | [CORE-REMINDER] 核心提醒（四原则+红线一行版） | hooks：remind_core.js（**每条消息**，已实测生效） |
 | 12 | **PostToolUse 注入** | [SYNC-DUTY] 同步义务提醒（治理文件被修改时，条件触发） | hooks：post_tool_duty.js（matcher Write\|Edit） |
 
-**另有五层非注入但程序化生效**：permissions deny/ask（工具调用边界硬拦截/强制人审，先于模型判断）；**PreToolUse git 操作门禁**（commit/push/merge 拦截跑 doc_consistency，HARD_BLOCK 联动；git 操作规则 deny——ADR 003）；**PreToolUse 自保护 self_guard**（Write|Edit 拦自改执行底）；**Stop hook 完成契约（文档维度已实装）**——会话收尾自动跑 `checks/doc_consistency.js --hook`；PostToolUse SYNC-DUTY 信号（上表第 12 行）；PreToolUse 危险命令拦截待 000-scaffolding 扩展 [fact:scaffolding-000]。
+**另有五层非注入但程序化生效**：permissions deny/ask（工具调用边界硬拦截/强制人审，先于模型判断）；**PreToolUse git 操作门禁**（commit/push/merge 拦截跑 doc_consistency，HARD_BLOCK 联动；git 操作规则 deny——ADR 003）；**PreToolUse 自保护 self_guard**（Write|Edit 拦自改执行底）；**Stop hook 完成契约（文档维度已实装）**——会话收尾自动跑 `checks/doc_consistency.js --hook`；PostToolUse SYNC-DUTY 信号（上表第 12 行）；PreToolUse 危险命令拦截待首个业务代码相位扩展（端级命令已随 T15 回填 CODEBUDDY §3）。
 
 **条件性自动（满足条件时注入，无需用户操作）：**
 
@@ -235,12 +235,11 @@
 
 ---
 
-## 十、当前空置待实装项（技术栈已定 ADR 002，挂 000-scaffolding 实建）
+## 十、当前空置待实装项（技术栈已定 ADR 002）
 
 | 项 | 位置 | 实装内容 |
 |---|---|---|
-| 端级规则正文 | .codebuddy/rules/frontend-web\|desktop\|mobile.md | 框架/命名/注释/书写约定（工具层优先：formatter/linter 能管的不进规则） |
-| checks 脚本 | checks/（按真实工程定命名） | lint/typecheck/test 入口（pnpm 工程为 JS/TS，Maven 侧走 mvn 命令） |
-| 硬生效 hooks | .codebuddy/hooks/ + settings.json | PreToolUse 危险命令拦截 + Stop 完成契约扩展至代码维度（文档维度与 commit 门禁已实装；实施标准见 ADR 001 增补三） |
+| desktop/mobile 端级规则正文 | .codebuddy/rules/desktop\|mobile.md | 占位骨架，正文填充挂切片 3（2026-12-08 壳取舍拍板）——frontend-web 已随 T15 落地（真实命令锚） |
+| 代码维度 hooks 扩展 | .codebuddy/hooks/ + settings.json | PreToolUse 危险命令拦截 + Stop 完成契约扩展至代码维度（文档维度与 commit 门禁已实装；端级命令已回填 CODEBUDDY §3；实施标准见 ADR 001 增补三，挂首个业务代码相位） |
 | 契约细则 | .codebuddy/rules/api-contracts.md + specs/*/contracts/ | 三端数据模型与变更流程 |
-| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | spec/plan/tasks 三件套已过评审门（PR #19/#22/#25）；implement 相位进行中——T1（PR #27，server/ 已 vendored）、T2（compose 双服务，2026-12-10 verify 通过）、T4（官方 sql 导入，2026-12-11 8.4 兼容首跑通过）、T8（前端骨架 web/，2026-12-11 三命令全绿+dev 200）、T18（trailer 可寻验证，2026-12-11 首查命中）、T3（后端首建，2026-12-12 BUILD SUCCESS 1m41s/21 模块全绿+enforcer 3.5.0 落地+java.version 升 21）、T5（后端启动与健康检查，2026-12-12 verify 三条全绿）、T6+T7（OpenApiSpecTest 黄金文件+契约断言红绿，PR #41——键序排序 P1 失实经复审修复 PR #43，复审核记 specs/000-scaffolding/review-records/）、T9+T11（前端契约类型生成管线+lint，2026-12-12 PR #46；noUncheckedIndexedAccess 开关 PR #47）、T10（后端 lint Spotless+Checkstyle，2026-12-14 PR #51——includes 白名单仅自建代码，顺带修复 T6 平台耦合 bug[Jackson CRLF/LF]，T12/T15 双解锁）已完成，下一动作 T12/T13（CI 双 job，可同批）或 T17/T16/T19（审计遗留均已解锁——每任务新会话）；实建状态挂 [fact:scaffolding-000] |
+| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | spec/plan/tasks 三件套已过评审门（PR #19/#22/#25）；implement 相位 T1-T15 已完成（T1 vendor PR #27 / T2 compose / T4 sql 导入 / T8 前端骨架 / T18 trailer 验证 / T3 后端首建 / T5 启动健康 / T6+T7 契约黄金文件+红绿 / T9+T11 类型管线+lint / T10 后端 lint / T12+T13+T14 CI 双 job+契约红绿 PR #53 / T15 治理回填——CODEBUDDY §3 命令回填+frontend-web 正文+豁免解除+实建状态已翻 decided）；审计遗留 T16/T17/T19 解锁待做（每任务新会话，进度见 specs/README.md 活状态行） |

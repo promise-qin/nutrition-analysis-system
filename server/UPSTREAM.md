@@ -51,14 +51,14 @@
 > 关键 BOM 依赖坐标（vendored `server/yudao-dependencies/pom.xml` 实读，2026-12-09）——
 > 依赖扫描器看不见 vendored 代码（已知盲区），此节手工承载。版本锚定声明处：
 > `server/yudao-dependencies/pom.xml` properties / `server/pom.xml` properties。
-> 仅列运行链关键项；完整传递闭包以构建产物为准（T3 首建已完成，核对归 T15 治理回填统一执行）。
+> **闭包核对（T15，2026-12-14）**：全 21 模块 `mvn dependency:tree` 实跑比对——17 条坐标中 15 条声明=解析一致（spring-boot 3.5.16 / mybatis-plus 3.5.18.1 / redisson 4.8.0 / druid 1.2.28 / dynamic-datasource 4.6.0 / springdoc 2.8.17 / knife4j 4.5.0 / fastjson2 2.0.66 / fesod 2.1.0-incubating / lombok 1.18.48 / mapstruct 1.7.0.Beta2 / hutool 5.8.48 / guava 33.8.0-jre / netty 4.2.21.Final / okhttp 5.5.1）；mysql-connector-j 实际解析 9.7.0（SB BOM 传递管理属实，实值已补入下行）；flowable 依赖树零命中（BOM 声明但未启用注记属实）。SBOM 缺项为传递链大量次级坐标（均非运行链关键项），维持"仅列关键项"口径不扩表。
 
 | 坐标 | 版本 | 说明 |
 |---|---|---|
 | org.springframework.boot:spring-boot-dependencies | 3.5.16 | BOM 顶层导入（SB 3.5 线，JDK 17/21） |
 | com.baomidou:mybatis-plus-bom（`mybatis-plus.version`） | 3.5.18.1 | ORM（含 mybatis 3.5.19 / jsqlparser 5.4 传递） |
 | org.redisson:redisson（`redisson.version`） | 4.8.0 | Redis 客户端与分布式锁 |
-| com.mysql:mysql-connector-j | （Spring Boot BOM 传递管理，无显式声明） | MySQL JDBC 驱动（引入位置 `yudao-spring-boot-starter-mybatis`） |
+| com.mysql:mysql-connector-j | 9.7.0（Spring Boot BOM 传递管理，无显式声明；解析实值 T15 核对补入） | MySQL JDBC 驱动（引入位置 `yudao-spring-boot-starter-mybatis`） |
 | com.alibaba:druid（`druid.version`） | 1.2.28 | 连接池 |
 | com.baomidou:dynamic-datasource（`dynamic-datasource.version`） | 4.6.0 | 多数据源 |
 | org.springdoc:springdoc-openapi-starter-webmvc-ui（`springdoc.version`） | 2.8.17 | OpenAPI 契约生成（T6 黄金文件的引擎） |
