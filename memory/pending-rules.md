@@ -9,7 +9,7 @@
 
 <!-- 格式：- YYYY-MM-DD 事项 —— 责任方/触发条件 + 完成标准（完成后勾选并移归档区） -->
 - [ ] 2026-12-14 FileController.getFileContent 加固（@PermitAll+@TenantIgnore 匿名读文件流，芋道 issue #1188 未加固项）—— 责任方：agent；触发条件：切片 1 首个业务文件暴露前（健康报告附件等不可匿名可达——plan.md 风险 1 定调"鉴权门禁或短时效预签名 URL"）；完成标准：加固方案落地+负向测试（匿名访问业务文件被拒）。来源：T16 审计 #24（specs/000-scaffolding/permitall-audit.md）
-- [ ] 2026-12-14 SMS 回调验签（四渠道 parseSmsReceiveStatus 纯解析零验签，伪造回调可污染 sms_log）—— 责任方：agent；触发条件：首次启用短信渠道时（当前零渠道配置实际暴露为零）；完成标准：验签+防重放落地+伪造回调被拒的红绿实录。来源：T16 审计 #12-15（permitall-audit.md）
+- [ ] 2026-12-14 SMS 回调验签（四渠道 parseSmsReceiveStatus 纯解析零验签，伪造回调可污染 sms_log；**渠道种子数据已存在**——本地库 3 行启用态[演示凭据]、回调解析链与 DB 无关恒可达，复审 P1 修正：原"零渠道配置"归因失实）—— 责任方：agent；触发条件：短信功能实际投入使用前（当前近零暴露来自本地开发态非常驻运行，非零渠道）；完成标准：验签+防重放落地+伪造回调被拒的红绿实录。来源：T16 审计 #12-15（permitall-audit.md）
 - [ ] 2026-12-14 /test 端点处置（DefaultController 根路径匿名测试端点，打印请求全量入日志）—— 责任方：agent；触发条件：上线部署前；完成标准：删除该端点或加权限（部署清单项）。来源：T16 审计 #25（permitall-audit.md）
 - [ ] 2026-12-14 EARS lint 机器验证实装（spec 验收标准正则检查：六句型定式命中/一行一"系统应"/响应可测性——数字/时限/状态码锚点/句型多样性 ≥2，进 doc_consistency C 系列或独立 check）—— 责任方：agent；触发条件已满足（000-scaffolding implement 收尾，000 spec.md 即首个校准对象）；完成标准：红绿验证（有意制造漂移 → 报红 → 复原 → 绿）。（2026-12-14 自暂存区分流转正，T15 收尾顺带）
 - [ ] 2026-12-14 语义级破坏性变更门禁（oasdiff/openapi-diff 类工具：比对 OpenAPI 契约新旧版，breaking/dangerous/safe 分类，`--fail-on-incompatible` CI 门禁）—— 责任方：agent；触发条件：切片 1 首个业务 API 出现时评估（000 相位零业务 API 无消费方可破坏，YAGNI 不提前引入——T6 调研结论）；判据三问已填（违反后果=质量级；可判定性=工具 exit code 可判；范围=CI 层）。（2026-12-14 自暂存区分流转正，T15 收尾顺带）

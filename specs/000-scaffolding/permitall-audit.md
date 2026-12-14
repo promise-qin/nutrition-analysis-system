@@ -6,7 +6,7 @@
 ## 审计口径
 
 - **范围命令**：`grep -rn "@PermitAll" server/ --include="*.java"`，2026-12-14 实测 **31 处命中**（10 个 controller 的 28 处方法级真注解 + 安全框架 `YudaoWebSecurityConfigurerAdapter` 内 3 处机制注释行）。本清单 31 条全列，与命令输出逐条对应（verify 字面校验）。
-- **配置层补充事实**：`yudao.security.permit-all-urls`（application.yaml:338-339）另有 1 条 `/admin-api/mp/open/**`——mp 模块已禁用（DefaultController 落 501），属配置层死规则，不在本清单 31 条内（命令只扫注解）；此处登记备查，mp 模块永不启用则无需处理。
+- **配置层补充事实**：`yudao.security.permit-all_urls`（application.yaml:338-339，Spring relaxed binding 下与 `permit-all-urls` 键等价）另有 1 条 `/admin-api/mp/open/**`——mp 模块已禁用（DefaultController 落 501），属配置层死规则，不在本清单 31 条内（命令只扫注解）；此处登记备查，mp 模块永不启用则无需处理。
 - **上游版本**：v2026.11 快照（锚 SHA 9be291b8，见 `server/UPSTREAM.md`）。
 - **URL 前缀机制**：`WebProperties`（`yudao-spring-boot-starter-web`）按包名 Ant 规则给 controller 加前缀——`**.controller.admin.**`→`/admin-api`、`**.controller.app.**`→`/app-api`；`yudao-server` 的 `DefaultController` 不匹配任何规则 → 根路径无前缀。
 - **注解生效机制**（核实自 `YudaoWebSecurityConfigurerAdapter.getPermitAllUrlsFromAnnotations`，:159-219）：启动时扫描全部 HandlerMethod 的方法级/类级 `@PermitAll` → 按 HTTP 方法注册到 Spring Security `requestMatchers(...).permitAll()`；兜底规则 `anyRequest().authenticated()`。
@@ -35,7 +35,7 @@
 | 6 | AuthController.java:141 | POST /send-sms-code | 合理 | 三层频控实锤：手机号 60s 间隔+10 条/天（application.yaml:414-417 `send-frequency: 1m`/`send-maximum-quantity-per-day: 10`）+IP 20/天+10/小时（SmsCodeProperties:34,41）。补偿事项：非重置场景不校验图形验证码（AdminAuthServiceImpl:138——仅 RESET_PASSWORD scene 校验 captcha），公开部署时评估全场景强制 captcha |
 | 7 | AuthController.java:149 | POST /reset-password | 合理 | 短信码+手机号双因子；验证码 5 次错误作废（SmsCodeProperties validateMaximumQuantity=5）。补偿事项：新密码 min 4 位（AuthResetPasswordReqVO:21）——弱密码下限，切片 1 涉及账号体系时与芋道默认密码策略一并评估 |
 | 8 | AuthController.java:159 | GET /social-auth-redirect | 合理 | 仅生成三方授权跳转 URL（socialClientService.getAuthorizeUrl），无敏感返回 |
-| 9 | AuthController.java:172 | POST /social-login | 合理 | 三方 code 换登录，三方平台侧已鉴权（AuthController:174 注释明示适合已绑定用户） |
+| 9 | AuthController.java:172 | POST /social-login | 合理 | 三方 code 换登录，三方平台侧已鉴权（:173 注释明示适合已绑定用户） |
 | 10 | AuthController.java:181 | POST /create-qrcode | 合理 | qrcodeId+secret 双 UUID（IdUtil.simpleUUID ×2，AdminAuthQrcodeServiceImpl:31-32），SHA-256 入 Redis（:33）；@ApiAccessLog 请求/响应全关（:182）不泄敏 |
 | 11 | AuthController.java:196 | POST /qrcode-login | 合理 | 轮询需 qrcodeId+secret 双因子（pollAuthQrcode 校验 SHA-256(secret)，AdminAuthQrcodeServiceImpl:45） |
 
@@ -43,7 +43,7 @@
 
 | # | 位置 | 端点 | 判定 | 事实依据 |
 |---|---|---|---|---|
-| 12 | SmsCallbackController.java:27 | POST /aliyun | **需处理**（时点：首次启用短信渠道时加验签） | 四渠道 `parseSmsReceiveStatus` 均纯 JSON/参数解析、**零验签零来源校验**（AliyunSmsClient:75-89、TencentSmsClient:114-127、HuaweiSmsClient:134-144、QiniuSmsClient:111-121）→ 伪造回调可污染 sms_log 报送状态字段。OWASP 回调基线=验签+时间戳防重放+来源白名单。**当前约束：本地无任何短信渠道配置（system_sms_channel 无数据），实际暴露风险为零**——登记处理方案，触发时点=首次启用短信渠道 |
+| 12 | SmsCallbackController.java:27 | POST /aliyun | **需处理**（时点：短信功能投入实际使用前——渠道数据已存在，见依据） | 四渠道 `parseSmsReceiveStatus` 均纯 JSON/参数解析、**零验签零来源校验**（AliyunSmsClient:75-89、TencentSmsClient:114-127、HuaweiSmsClient:134-144、QiniuSmsClient:111-121）→ 伪造回调可污染 sms_log 报送状态字段。OWASP 回调基线=验签+时间戳防重放+来源白名单。**渠道实态（复核修正）**：本地库 `system_sms_channel` 实有 3 行种子渠道（ALIYUN/DEBUG_DING_TALK/TENCENT，status=0 启用态，sql:9805-9807）；且回调解析链**不查渠道表**——`SmsClientFactoryImpl` 构造器按 `SmsChannelEnum` 全枚举注册 channelCodeClients（:39-49，与 DB 无关），`receiveSmsStatus(channelCode)` 直链可达。**真实近零暴露来自：后端仅本地开发态运行（非常驻部署、无公网暴露），非"无渠道配置"**——原稿"零渠道配置"归因失实（复审 P1-1 修正）。当前缓解事实：种子渠道的 api_key/secret 均为上游演示值不可用、sms_log 无真实业务数据，污染无实害面 |
 | 13 | SmsCallbackController.java:37 | POST /tencent | 同 #12（TencentSmsClient:114 纯 JSON 解析零验签） | |
 | 14 | SmsCallbackController.java:48 | POST /huawei | 同 #12（HuaweiSmsClient:134 参数解析零验签） | |
 | 15 | SmsCallbackController.java:57 | POST /qiniu | 同 #12（QiniuSmsClient:111 纯 JSON 解析零验签） | |
@@ -87,7 +87,7 @@
 
 | # | 位置 | 端点 | 判定 | 事实依据 |
 |---|---|---|---|---|
-| 26 | AppDictDataController.java:36 | GET /app-api/system/dict-data/type | **需关注**（枚举面） | 匿名按 type 枚举启用字典项，返回 id/label/value/dictType 四字段（AppDictDataRespVO 已核，字段最小化——无 remark 等内部字段）。风险=系统字典结构（类型名/选项集）对匿名可见；数据本身非敏感。app 请求受租户过滤器约束（TenantSecurityWebFilter:87——/app-api/** 非 tenant ignoreUrls，须带 tenant-id header，字典查询按租户隔离执行——AppDictDataController 无 @TenantIgnore、DictDataServiceImpl.getDictDataList 亦无，:49-53 走标准租户过滤） |
+| 26 | AppDictDataController.java:36 | GET /app-api/system/dict-data/type | **需关注**（枚举面） | 匿名按 type 枚举启用字典项，返回 id/label/value/dictType 四字段（AppDictDataRespVO 已核，字段最小化——无 remark 等内部字段）。风险=**全系统字典结构（类型名/选项集）对匿名可见且跨租户全局共享**。租户语义（复核修正）：请求校验层须带 tenant-id header（TenantSecurityWebFilter:87——/app-api/** 非 ignoreUrls），**但 DB 查询不做租户隔离**——`DictDataDO` 类级 `@TenantIgnore`（DictDataDO.java:19）+ 表 DDL 无 tenant_id 列（ruoyi-vue-pro.sql:528-544），`TenantDatabaseInterceptor` 检查 EntityType 注解后跳过该表（原稿"按租户隔离执行"方向写反——复审 P1-2 修正：字典为全局共享表，任意 tenant-id 可查全量字典）。多租户 B 端（医院/机构）若有租户定制字典，此端点为跨租户可见面——切片 0 数据建模时评估字典租户化需求 |
 | 27 | AppAreaController.java:29 | GET /app-api/system/area/tree | 合理 | 中国行政区划静态内存树（AreaUtils.getArea 中国节点 children），纯公共数据无敏感面 |
 | 28 | AppTenantController.java:34 | GET /app-api/system/tenant/get-by-website | 合理 | 同 #21 逻辑（域名反查+状态过滤+仅返回 id+name，AppTenantRespVO 已核仅两字段），app 端登录前租户解析必需 |
 
@@ -105,20 +105,20 @@
 |---|---|---|
 | 合理 | 18 | #1,2,3,5,6,7,8,9,10,11,16,17,18,21,22,23,27,28 |
 | 需关注（低危·登记补偿/取舍） | 4 | #4（register 默认开）, #19（租户存在性枚举）, #20（租户名单枚举）, #26（字典结构枚举） |
-| 需处理（登记方案与时点） | 6 | #12-15（SMS 回调验签，挂首次启用短信渠道）, #24（文件下载加固，挂切片 1——#1188）, #25（/test 端点删除，挂上线部署） |
+| 需处理（登记方案与时点） | 6 | #12-15（SMS 回调验签，挂短信功能实际投入前——渠道种子数据已存在，触发点=短信功能真实使用时）, #24（文件下载加固，挂切片 1——#1188）, #25（/test 端点删除，挂上线部署） |
 | 非端点·不适用 | 3 | #29,30,31（机制注释行） |
 | **合计** | **31** | = grep 命中数 ✓ |
 
 ## 需处理项挂时点清单（登记，不在 T16 实施）
 
 1. **FileController.getFileContent 加固**（#24/#1188）——鉴权门禁或短时效预签名 URL；触发：切片 1 首个业务文件暴露前（健康报告附件场景不可匿名可达）。已登记 `memory/pending-rules.md`。
-2. **SMS 回调验签**（#12-15）——四渠道 parseSmsReceiveStatus 加验签+防重放；触发：首次启用短信渠道时（当前零渠道配置，实际暴露为零）。
+2. **SMS 回调验签**（#12-15）——四渠道 parseSmsReceiveStatus 加验签+防重放；触发：短信功能实际投入使用前（**渠道种子数据已存在**——本地库 3 行启用态[演示凭据不可用]，回调解析链与 DB 无关恒可达；当前近零暴露来自本地开发态非常驻运行，而非"零渠道配置"——复审 P1-1 修正）。
 3. **/test 端点处置**（#25）——删除或加权限；触发：上线部署前（部署清单项）。
 
 另两处不构成任务的知悉项：register 开关生产关断（#4，部署配置项）、租户/字典枚举面（#19/#20/#26，公开域名部署时评估）。
 
 ## 结论
 
-芋道 vendored 快照的 @PermitAll 使用面 **28 个真实匿名端点中 18 个判定合理**（登录/验证码/OAuth2/公共数据族均具备协议语义或补偿控制），4 个低危枚举面属多租户 B 端的功能性取舍（已登记部署评估项），6 个需处理项全部已挂明确触发时点（其中 #24 是 plan 风险 1 已知项，与上游 issue #1188 处置口径一致）。**无立即处置项**（零渠道配置+无公开部署+切片 1 未启动的当前状态下，全部需处理项实际暴露面为零）——审计结论支持「先记录、按触发点处置」策略，与 plan.md 风险 1 的既定节奏一致。
+芋道 vendored 快照的 @PermitAll 使用面 **28 个真实匿名端点中 18 个判定合理**（登录/验证码/OAuth2/公共数据族均具备协议语义或补偿控制），4 个低危枚举面属多租户 B 端的功能性取舍（已登记部署评估项；#26 字典表为跨租户全局共享，切片 0 评估租户化），6 个需处理项全部已挂明确触发时点（其中 #24 是 plan 风险 1 已知项，与上游 issue #1188 处置口径一致）。**无立即处置项**——当前后端仅本地开发态运行（非常驻、无公网暴露）、种子渠道凭据为演示值不可用、无业务文件/真实短信数据，全部需处理项实际暴露面近零；审计结论支持「先记录、按触发点处置」策略，与 plan.md 风险 1 的既定节奏一致。
 
 > 结论已记 `memory/decisions.md` 2026-12-14 行；处理项登记 `memory/pending-rules.md` 任务待办区。
