@@ -168,3 +168,15 @@
 - 现象：T9 完成登记写"typecheck 错误锚定 src/api/index.ts(5,77)"，合并前复审按入库终态复现得 (6,46)——(5,77) 是同会话 T11 prettier 80 列折行**前**的单行形态真实输出。此为"登记行号漂移"第三次跨任务复发：T3（150-162→173-184，同次编辑引入）、T6 复核 P3（红态行号静态推演存疑）、T9 复审 P2（本条）。另 PR-46.md P3-2"教训入 pitfall 预防下次"承诺在 #46 内未执行（本条即补——"说了≠记了"模式）。
 - 根因：格式化/重构在同一会话内移动了行号，而完成登记在实验时点如实记录了当时的行号——登记忠实于实验时刻但与入库终态不符；复审按终态复现必然对不上。
 - 规避法：①完成登记引用错误位置时锚**上下文**（文件+schema/符号名，如"UserProfileRespVO 的 loginIp 索引"）而非裸行号；②确需行号时提交前对入库形态回验一次；③复审发现行号漂移时按 T9 复审核注先例处理——补终态口径注明漂移成因，不回改原始实验记录（实验时点记录是事实）。
+
+## 2026-12-14 Jackson pretty 换行随平台（T6 潜伏 bug，T10 回归揭出——"机制假稳定"第二实例）
+
+- 现象：OpenApiSpecTest 断言模式在 Windows 首跑即红（"黄金文件第 1 行起不一致：期望 { 实际 {"——两行显示完全相同）；同命令此前在 T6 时点曾绿。切 compose/分支等环境变量排查均不解决；导出模式重写后 git diff 内容零变化（仅 CRLF 警告）。
+- 根因：Jackson `DefaultIndenter` 默认取 `System.lineSeparator()`（Windows 产 `\r\n`），而黄金文件经 git `eol=lf` 规范化在仓内/检出态恒为 LF——断言端 CRLF vs 黄金 LF，`\r` 不可见形成"第 1 行假红"。T6 当时绿是**假稳定**：导出模式刚写盘的文件是 CRLF、断言比较的也是同一次生成的 CRLF（同源恒等），git status 又被 autocrlf 规范化掩蔽显示"干净"——与 2026-12-12"键序排序 P1"（ORDER_MAP_ENTRIES_BY_KEYS 对 JsonNode 惰性，同机重复稳定冒充跨 JVM 确定性）同型：**验证在同一平台/同一机制上自证，测不出跨平台差异**。
+- 规避法：①序列化断言场景的换行/编码须显式钉死（`DefaultPrettyPrinter().withObjectIndenter(DefaultIndenter("  ", "\n"))`——不给环境变量留缝隙）；②"导出-再断言"闭环的绿不可信，黄金文件必须经 git 规范化通道（diff 零变化）后才算基线成立；③显式 PrettyPrinter 配置须与原隐式输出逐字节等价验证（数组内联 vs 多行——`withArrayIndenter` 误配会引发黄金文件全量重排 3 万行）；④此类 bug 的揭出依赖**异构环境回归**（本例=Windows 会话跑 Linux 时点写的测试）——CI 异构 runner（T12）是该类风险的机械防线。
+
+## 2026-12-14 T10 过程杂项三坑（Spotless CLI 校验/管道吞退出码/node -e 引号）
+
+- 现象：①`mvn spotless:apply` CLI 直调全 reactor 报 "Spotless plugin absent from the project: yudao-dependencies"——Spotless 3.x 防误伤校验要求插件在每个被触达模块的 build 里声明，而 yudao-dependencies 是无 parent 的独立 BOM 模块（不继承根 pom 插件）；②`mvn validate | tail -20` 后 `EXIT=0` 假绿——管道退出码取 tail 的而非 mvn 的，差点把 BUILD FAILURE 误判为通过；③`node -e "..."` 内含引号/反斜杠的脚本在 bash 内联两次语法失败（引号转义层级），嵌套修复又引发吞字符。
+- 根因：①多模块工程中"根 pom 插件=全模块生效"的直觉对**无 parent 模块**不成立（芋道 BOM 模块是 vendored 结构特例）；②bash 管道默认返回最后命令退出码（`set -o pipefail` 未开）；③Windows Git Bash 对双引号内转义与 node 字符串转义的双层解释。
+- 规避法：①BOM/无 parent 模块显式声明 lint 插件（空 java 配置+字面量版本，本仓已落 yudao-dependencies/pom.xml）；②mvn 输出必须 grep BUILD 字样判态，或管道前先落盘再判——**绝不以管道尾命令退出码为 verify 依据**；③复杂 node 一次性脚本写 temp/ 文件执行后当场删除（本仓 temp 纪律天然适配），不再硬嵌内联引号。

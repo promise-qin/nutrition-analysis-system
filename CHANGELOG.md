@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-14 000-scaffolding implement：T10 后端 lint（PR #51）
+- **Spotless+Checkstyle 双层**：spotless-maven-plugin 3.12.0（palantir-java-format 2.103.0 显式 pin——Apache maven-parent master 同 pin 组合，防 JDK 小版本自动选版漂移）+ maven-checkstyle-plugin 3.6.0（checkstyle core 14.5.0 override，ContiNew ocn-checkstyle.xml 基础裁剪 5 项，Apache-2.0 来源留痕 server/style/checkstyle.xml 头注释）
+- **作用域红线**：includes 白名单仅自建代码（OpenApiSpecTest/IsPathValidTest——git 实证 T1 以来 server/ 树内自建 Java 文件仅此一类；vendored 上游存量零触碰）；插件挂根 pom validate 阶段全模块继承（T12 mvn verify 单命令天然含 lint）；yudao-dependencies BOM 显式声明 spotless（无 parent 模块 CLI 防误伤校验插曲）
+- **T6 平台耦合 bug 揭出并修复**：Jackson DefaultIndenter 默认 System.lineSeparator()（Windows CRLF）vs 黄金文件 git 仓内恒 LF——断言模式第 1 行假红（\r 不可见）；T6 当时绿=导出刚写盘 CRLF 与断言同源之假稳定。修复=pretty() 显式钉 LF（DefaultPrettyPrinter().withObjectIndenter(DefaultIndenter("  ", "\n"))，数组保持内联与原输出逐字节等价——黄金文件零改动实证）
+- **红绿双层实录**：绿=全 reactor `mvn spotless:check checkstyle:check`（12s，T12 CI 预算数据）；红A=191 字符注释 LineLength 199/150 exit 1；红B=缩进扰动 spotless exit 1；T6 回归断言绿。合并前事实性复审全流程（独立证伪 12 项断言零 P1、P2×4 合并前修复闭环）：核记 PR-51.md
+- 下一任务：T12/T13（CI 双 job，可同批）或 T17/T16/T19
+
+### Fixed — 2026-12-14 hooks：commit_gate 链式 switch+API push 分支误拦修复（PR #50）
+- commit_gate.js 对链式命令（`A && B`）中 switch 场景的误拦与 API push 脚本分支误判修复；独立证伪复审 10/10 证实，核记 PR-50.md
+- 下一任务：T10
+
+### Docs — 2026-12-12 memory：decisions 补 T5/T6+T7 回填两行（PR #49）
+- 决策流水补齐 T5（actuator 落点+端口覆盖）、T6+T7（键序排序机制修正+surefire 标志）两行回填；轻量 PR 简化复审
+
+### Docs — 2026-12-12 第七轮全仓时新性审计修复十四处（PR #48，三路独立代理）
+- 漂移集中在日期滞后（C4b）与计数残留；14 项全修复（含 UPSTREAM 本地修改摘要回填、specs/README 活状态行去相位化口径）；复审核记 PR-48.md（简化复审——三路独立代理发现全部吻合）
+- 下一任务：T10（后端 lint）
+
 ### Changed — 2026-12-12 web 启用 noUncheckedIndexedAccess（PR #47，轻量小任务 plans/ 双轨）
 - openapi-typescript 官方推荐项（不开则 additionalProperties 生成的 Record 索引读类型说谎）；TS 5.9 起 tsc --init 模板默认；@vue/tsconfig 官方注释"新项目从一开始开"。红绿实录：Record 索引读探针 TS2322（`string | undefined`）红态→三步纪律复原→复绿；T9 登记节同步（原"切片 0 再议"经三路一手信源推翻）。简化复审核记 PR-47.md
 - 下一任务：T10（推荐）或 T17/T16/T19

@@ -1,6 +1,6 @@
 # 项目结构与上下文注入说明
 
-> **last_reviewed: 2026-12-12**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档）
+> **last_reviewed: 2026-12-14**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档——本次第八轮审计：§十 specs 活状态行同步 T10 完成）
 > 本文是《VibeCoding 规范与最佳实践研究报告》（docs/research/）与 ADR 001 在本项目的操作手册：
 > 谁在什么时候被自动注入、谁需要显式触发、各目录职责与相互影响。
 > 机制依据：CodeBuddy 官方文档《规则》《记忆》《Skills》《Hooks》《上下文》五页 + CLI《权限规则》《安全中心》两页。
@@ -137,7 +137,7 @@
 ### checks/（可机械验证检查脚本）
 
 - **职责**：lint/typecheck/test 入口脚本，供 tasks.md verify 步骤引用、Stop hook 完成契约调用。命名小写下划线、退出码 0/1。
-- **已实装**：`doc_consistency.js`（纯 Node 零依赖）——治理层漂移守卫：C1 死路径（8 个核心治理文档）/ C2 memory 清单双向一致性 / C3 关键声明断言（always 规则、hook 文件、settings 五事件、.gitkeep 跟踪态等）/ C4 新鲜度（缺 last_reviewed → error；>90 天 → warn）/ C5 事实镜像 / C6 事实引用。挂 Stop hook（--hook 模式，HARD_BLOCK=true 阻断档，2026-12-04 观察期零误报后翻转）。决策依据 ADR 001 增补五/增补九。
+- **已实装**：`doc_consistency.js`（纯 Node 零依赖）——治理层漂移守卫：C1 死路径（8 个核心治理文档）/ C2 memory 清单双向一致性 / C3 关键声明断言（always 规则、hook 文件、settings 五事件、.gitkeep 跟踪态等）/ C4 新鲜度（缺 last_reviewed → error；>90 天 → warn）/ C4b 日期滞后启发式 / C5 事实镜像 / C6 事实引用 / C7 目录地图反向比对。挂 Stop hook（--hook 模式，HARD_BLOCK=true 阻断档，2026-12-04 观察期零误报后翻转）。决策依据 ADR 001 增补五/增补九。
 - **待 000-scaffolding 实建** [fact:scaffolding-000]：端级 lint/test 入口脚本（按真实工程定语言与命名），Stop 完成契约扩展至代码维度。
 
 ---
@@ -243,4 +243,4 @@
 | checks 脚本 | checks/（按真实工程定命名） | lint/typecheck/test 入口（pnpm 工程为 JS/TS，Maven 侧走 mvn 命令） |
 | 硬生效 hooks | .codebuddy/hooks/ + settings.json | PreToolUse 危险命令拦截 + Stop 完成契约扩展至代码维度（文档维度与 commit 门禁已实装；实施标准见 ADR 001 增补三） |
 | 契约细则 | .codebuddy/rules/api-contracts.md + specs/*/contracts/ | 三端数据模型与变更流程 |
-| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | spec/plan/tasks 三件套已过评审门（PR #19/#22/#25）；implement 相位进行中——T1（PR #27，server/ 已 vendored）、T2（compose 双服务，2026-12-10 verify 通过）、T4（官方 sql 导入，2026-12-11 8.4 兼容首跑通过）、T8（前端骨架 web/，2026-12-11 三命令全绿+dev 200）、T18（trailer 可寻验证，2026-12-11 首查命中）、T3（后端首建，2026-12-12 BUILD SUCCESS 1m41s/21 模块全绿+enforcer 3.5.0 落地+java.version 升 21）、T5（后端启动与健康检查，2026-12-12 verify 三条全绿）、T6+T7（OpenApiSpecTest 黄金文件+契约断言红绿，PR #41——键序排序 P1 失实经复审修复 PR #43，复审核记 specs/000-scaffolding/review-records/）、T9+T11（前端契约类型生成管线+lint，2026-12-12 PR #46；noUncheckedIndexedAccess 开关 PR #47）已完成，下一动作 T10（后端 lint）或 T17/T16/T19（均已解锁——每任务新会话）；实建状态挂 [fact:scaffolding-000] |
+| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | spec/plan/tasks 三件套已过评审门（PR #19/#22/#25）；implement 相位进行中——T1（PR #27，server/ 已 vendored）、T2（compose 双服务，2026-12-10 verify 通过）、T4（官方 sql 导入，2026-12-11 8.4 兼容首跑通过）、T8（前端骨架 web/，2026-12-11 三命令全绿+dev 200）、T18（trailer 可寻验证，2026-12-11 首查命中）、T3（后端首建，2026-12-12 BUILD SUCCESS 1m41s/21 模块全绿+enforcer 3.5.0 落地+java.version 升 21）、T5（后端启动与健康检查，2026-12-12 verify 三条全绿）、T6+T7（OpenApiSpecTest 黄金文件+契约断言红绿，PR #41——键序排序 P1 失实经复审修复 PR #43，复审核记 specs/000-scaffolding/review-records/）、T9+T11（前端契约类型生成管线+lint，2026-12-12 PR #46；noUncheckedIndexedAccess 开关 PR #47）、T10（后端 lint Spotless+Checkstyle，2026-12-14 PR #51——includes 白名单仅自建代码，顺带修复 T6 平台耦合 bug[Jackson CRLF/LF]，T12/T15 双解锁）已完成，下一动作 T12/T13（CI 双 job，可同批）或 T17/T16/T19（审计遗留均已解锁——每任务新会话）；实建状态挂 [fact:scaffolding-000] |
