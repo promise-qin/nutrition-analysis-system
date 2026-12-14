@@ -48,7 +48,7 @@
 
 ## 依赖清单（SBOM）
 
-> 关键 BOM 依赖坐标（vendedored `server/yudao-dependencies/pom.xml` 实读，2026-12-09）——
+> 关键 BOM 依赖坐标（vendored `server/yudao-dependencies/pom.xml` 实读，2026-12-09）——
 > 依赖扫描器看不见 vendored 代码（已知盲区），此节手工承载。版本锚定声明处：
 > `server/yudao-dependencies/pom.xml` properties / `server/pom.xml` properties。
 > 仅列运行链关键项；完整传递闭包以构建产物为准（T3 首建已完成，核对归 T15 治理回填统一执行）。
