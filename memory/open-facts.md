@@ -17,4 +17,4 @@
 | body-composition-iface | 体成分程序厂商接口形态与集成方案 | open | — | — |
 | mini-program-multi-platform | 小程序双端架构（原生双写 vs 迁 Taro） | open | — | — |
 
-<!-- last_reviewed: 2026-12-07 -->
+<!-- last_reviewed: 2026-12-14（T15：scaffolding-000 翻 decided） -->

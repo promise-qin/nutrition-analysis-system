@@ -30,7 +30,7 @@
 | **外部引用** | 指向仓库内文件/路径 | C1 存在性检查 |
 | **挂起态承诺** | "待 X 后做 Y"——X 发生时所有引用者同时过时（2026-12-07 事故形态：15 处"待技术栈"在 C1-C5 全绿下漏网） | 登记表 memory/open-facts.md + 行内 `[fact:id]` 标记 + C6（decided 后标记行仍含悬空词即 error） |
 
-> 4 次过时文本的共同根因 = 事实镜像写成了人工散文；2026-12-07 的 15 处 = 四分法没有"挂起态承诺"这一类（事件→批量失效模型，与按段落性质分类正交）。五分法对应 Q00/ouroboros 的 verify（C1/C3/成熟引擎）/generate（render_facts+C5）/trigger（SYNC-DUTY；代码级 doc-map 待 000-scaffolding 工程落地）/quarantine（specs 归档+CHANGELOG）。
+> 4 次过时文本的共同根因 = 事实镜像写成了人工散文；2026-12-07 的 15 处 = 四分法没有"挂起态承诺"这一类（事件→批量失效模型，与按段落性质分类正交）。五分法对应 Q00/ouroboros 的 verify（C1/C3/成熟引擎）/generate（render_facts+C5）/trigger（SYNC-DUTY；代码级 doc-map 已转 pending-rules 任务待办区——2026-12-14 T15 分流）/quarantine（specs 归档+CHANGELOG）。
 
 ---
 

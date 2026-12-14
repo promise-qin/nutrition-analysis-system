@@ -39,11 +39,11 @@
 **后端构建**：`cd server && mvn compile`（T15 独立命令①，全 21 模块）
 **契约导出**：`cd server && mvn test -Dtest=OpenApiSpecTest -Dopenapi.write=true -Dsurefire.failIfNoSpecifiedTests=false`（T15 独立命令②，黄金文件 server/docs/openapi.json 落盘；compose 依赖前置）
 **契约断言（test）**：`cd server && mvn test -Dtest=OpenApiSpecTest -Dsurefire.failIfNoSpecifiedTests=false`（漏 regen 即红；同前缀亦可 `mvn verify` 单命令全含 lint+断言——CI 口径）
-**后端 lint**：`cd server && mvn spotless:check checkstyle:check`（白名单仅自建代码）；格式化 `mvn spotless:apply`
+**后端 lint**：`cd server && mvn spotless:check checkstyle:check`（白名单仅自建代码）；格式化 `mvn spotless:apply`（palantir apply 清理重排 import——T10 实证）
 **前端 install**：`cd web && COREPACK_NPM_REGISTRY=https://registry.npmmirror.com corepack pnpm install`（本机通道；CI 走 pnpm/setup action——双通道一事实源，packageManager 三方锚一致）
 **前端 dev**：`cd web && corepack pnpm dev`（127.0.0.1:5173）
 **前端类型/契约/构建**：`corepack pnpm typecheck` / `corepack pnpm gen:api`（黄金文件→src/api/types/） / `corepack pnpm check:api`（--check 断言，本地防漏 regen）/ `corepack pnpm build`（tsc+vite）
-**前端 lint**：`corepack pnpm lint`（eslint+prettier）；格式化 `corepack pnpm format`
+**前端 lint**：`corepack pnpm lint`（eslint+prettier）；格式化 `corepack pnpm format`（T11 实录）
 <!-- 已实装（治理层，零依赖）：node checks/run_all.js —— 双引擎检查链（成熟 agentsmd-lint+自研 doc_consistency C1-C7，详见 checks/README.md） -->
 <!-- 事实镜像维护：node checks/render_facts.js --write —— README 状态段/注入说明 hook 表标记块再生成（C5 货币性检查守护） -->
 <!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；HARD_BLOCK=true 阻断档（漂移未清 exit 2 强制处理），2026-12-04 观察期零误报后翻转 -->
