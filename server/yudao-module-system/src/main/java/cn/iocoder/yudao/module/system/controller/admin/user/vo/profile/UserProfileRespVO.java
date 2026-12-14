@@ -37,6 +37,9 @@ public class UserProfileRespVO {
     @Schema(description = "最后登录 IP", requiredMode = Schema.RequiredMode.REQUIRED, example = "192.168.1.1")
     private String loginIp;
 
+    @Schema(description = "T14 契约破坏性变更探针（临时，随 revert 撤销）", example = "probe")
+    private String tmpContractProbe;
+
     @Schema(description = "最后登录时间", requiredMode = Schema.RequiredMode.REQUIRED, example = "时间戳格式")
     private LocalDateTime loginDate;
 
