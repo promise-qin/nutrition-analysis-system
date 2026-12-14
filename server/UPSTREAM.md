@@ -41,6 +41,7 @@
 | 2026-12-14 | `pom.xml` | 修改 | 新增后端 lint 双插件（T10 / plan D）：spotless-maven-plugin 3.12.0（palantir-java-format 2.103.0 显式 pin）+ maven-checkstyle-plugin 3.6.0（checkstyle core 14.5.0 override），validate 阶段绑定，includes 白名单仅自建代码（OpenApiSpecTest/IsPathValidTest），vendored 存量零触碰 |
 | 2026-12-14 | `yudao-dependencies/pom.xml` | 修改 | 该 BOM 模块无 parent 不继承根 pom，显式声明 spotless 插件（含白名单 includes 配置但本模块零 Java 源码零匹配、字面量版本）——否则 CLI 直调全 reactor 触发 Spotless 3.x 防误伤校验失败（T10 实测） |
 | 2026-12-14 | `style/` | 新增 | T10 自建 Checkstyle 规则集 checkstyle.xml（ContiNew Admin ocn-checkstyle.xml 基础裁剪 5 项，Apache-2.0 来源与裁剪留痕见文件头注释；自建产物非上游内容） |
+| 2026-12-14 | `yudao-module-infra/.../file/core/utils/FilePathUtils.java` | 修改 | T17：isPathValid 追加 ISO 控制字符拒绝（`Character.isISOControl`，\u0001-\u001F+\u007F-\u009F）——对应上游 issue #1350（FTP CRLF 命令注入）修复建议①，上游截至 v2026.11 未修；vendored 补丁，上游后续发版 advisory watch 对照点 |
 
 保留项说明：`pom.xml`/`lombok.config`/`.gitignore`（构建功能件）、`sql/`（T4 官方初始化脚本依赖）、
 `LICENSE`（MIT 随附义务）、`README.md`（上游月度发版必改文件，删除会放大 subtree pull 冲突面；
