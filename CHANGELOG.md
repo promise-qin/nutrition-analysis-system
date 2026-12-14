@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-14 000-scaffolding implement：T12+T13 CI 双 job + T14 契约破坏 CI 红绿（PR #53，同批顺跑）
+- **T12 backend job**：JDK 21+Maven 缓存+MySQL/Redis service 容器（**端口同构**——service 发布 13306/16379 到 runner localhost，application-local.yaml 零改动）+ mvn verify（契约断言+lint 单命令）；镜像 digest 钉版（zizmor pedantic unpinned-images 硬要求，本地 Docker 实取已验证字节）；MySQL TCP 健康检查防 init 假阳；services.command 键 actionlint#644 不认故不传 server 参数（utf8mb4/时间戳 8.4 默认同构，collation/lctn 差异显式登记——sql 大小写双向兼容已论证）。**首跑零迭代绿（6m47s→缓存后 2m24s）**——异构 Linux runner 首验 T6/T10 平台耦合修复的跨平台确定性
+- **T13 frontend job**：pnpm/setup v3.1.2 单步 action（SHA 双通道验证；**corepack 方案被 pnpm.io 官方文档推翻**："Do not use Corepack"）——装 pnpm+Node22+store 缓存+自动 frozen install 四合一，working-directory 适配 web/ 子目录（版本源=packageManager 三方锚一致）；首跑零迭代绿（39s）
+- **T14 契约破坏红绿**：UserProfileRespVO 探针字段 push → backend job 红（断言锚定"黄金文件 8630 行：期望 username/实际 tmpContractProbe"，其余 4 job 绿——断言链独立性）→ revert → 5 job 全绿；SC-002 断言链本地（T7）+CI 双面闭环
+- 设计全程网络实查驱动（GitHub 官方 service 容器文档/pnpm.io CI 指pn/zizmor 规则实证/actionlint 上游 issue）；本地 actionlint 预检抓真问题（services.command）后修正
+- 下一任务：T15（治理回填，implement 收尾）或 T17/T16/T19
+
 ### Added — 2026-12-14 000-scaffolding implement：T10 后端 lint（PR #51）
 - **Spotless+Checkstyle 双层**：spotless-maven-plugin 3.12.0（palantir-java-format 2.103.0 显式 pin——Apache maven-parent master 同 pin 组合，防 JDK 小版本自动选版漂移）+ maven-checkstyle-plugin 3.6.0（checkstyle core 14.5.0 override，ContiNew ocn-checkstyle.xml 基础裁剪 5 项，Apache-2.0 来源留痕 server/style/checkstyle.xml 头注释）
 - **作用域红线**：includes 白名单仅自建代码（OpenApiSpecTest/IsPathValidTest——git 实证 T1 以来 server/ 树内自建 Java 文件仅此一类；vendored 上游存量零触碰）；插件挂根 pom validate 阶段全模块继承（T12 mvn verify 单命令天然含 lint）；yudao-dependencies BOM 显式声明 spotless（无 parent 模块 CLI 防误伤校验插曲）

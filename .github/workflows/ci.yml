@@ -79,3 +79,109 @@ jobs:
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # job4 构建面·后端（000-scaffolding T12 / plan G）：JDK 21 + Maven 缓存 + MySQL/Redis service 容器
+  # + mvn verify（OpenApiSpecTest 契约断言 + Spotless/Checkstyle lint——T10 validate 阶段绑定，单命令天然含）。
+  # 端口同构：service 容器发布 13306/16379 到 runner localhost——application-local.yaml 零改动连本地同端口。
+  # 镜像 digest 钉版（zizmor pedantic unpinned-images 规则）——本地已验证字节，升级需手动改 digest
+  # （Dependabot 不覆盖 workflow 内 docker 镜像）。
+  # mysql 参数差异说明（vs 本地 docker-compose.yml 四参数）：MySQL 8.4 官方镜像默认 character-set-server
+  # 已是 utf8mb4、explicit_defaults_for_timestamp 已默认开——两参数天然同构；services 的 command 键
+  # actionlint schema 尚未收录（rhysd/actionlint#644）且 options 无法传 mysqld 参数，故不传 server 参数。
+  # 已知无功能影响的差异：collation 默认 utf8mb4_0900_ai_ci（本地 general_ci，仅字符串排序规则差异）；
+  # lower_case_table_names Linux 默认 0（本地 1）——sql 建表 48 小写+11 大写 QRTZ，Quartz StdJDBCDelegate
+  # 大写常量查询：lctn=0 按字面存储命中、lctn=1 小写存储大小写不敏感命中，双向兼容（MySQL 标识符
+  # 大小写机制设计保证）。TZ 保留（Quartz checkin/日志时间戳行为同构）。
+  backend:
+    name: 后端构建（mvn verify 含 lint+契约断言）
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+        env:
+          TZ: Asia/Shanghai
+          MYSQL_ROOT_PASSWORD: nutrition_dev
+          MYSQL_DATABASE: ruoyi-vue-pro
+        ports:
+          - 13306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7.4@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738
+        ports:
+          - 16379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false # 防 artipacked 凭据残留
+      - name: Setup JDK 21（temurin + Maven 依赖缓存）
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v5.0.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: 'server/**/pom.xml'
+      - name: 导入芋道官方 sql（T4 定型口径：显式库+utf8mb4，两脚本）
+        working-directory: server
+        run: |
+          docker run --rm -i --network host -e MYSQL_PWD=nutrition_dev \
+            mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378 \
+            mysql -h 127.0.0.1 -P 13306 -u root --default-character-set=utf8mb4 ruoyi-vue-pro \
+            < sql/mysql/ruoyi-vue-pro.sql
+          docker run --rm -i --network host -e MYSQL_PWD=nutrition_dev \
+            mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378 \
+            mysql -h 127.0.0.1 -P 13306 -u root --default-character-set=utf8mb4 ruoyi-vue-pro \
+            < sql/mysql/quartz.sql
+      - name: 校验导入（表数 > 0，fail-fast 而非让测试阶段背锅）
+        working-directory: server
+        run: |
+          count=$(docker run --rm --network host -e MYSQL_PWD=nutrition_dev \
+            mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378 \
+            mysql -h 127.0.0.1 -P 13306 -u root -N -B \
+            -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='ruoyi-vue-pro'")
+          echo "ruoyi-vue-pro 表数: $count"
+          test "$count" -gt 0
+      - name: Build & Test（mvn verify = lint + 契约断言 + 打包）
+        working-directory: server
+        run: mvn -B -ntp verify
+
+  # job5 构建面·前端（000-scaffolding T13 / plan G）：pnpm/setup 单步装 pnpm+Node 22（版本源=web/package.json
+  # packageManager 钉版）+ store 缓存 + 自动 frozen install → gen:api → typecheck/lint/build
+  # （corepack 官方文档明言不推荐："Do not use Corepack"——pnpm.io/continuous-integration）
+  frontend:
+    name: 前端管线（gen:api→typecheck/lint/build）
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false # 防 artipacked 凭据残留
+      - name: Setup pnpm + Node 22（含 store 缓存，自动 frozen install）
+        uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          working-directory: web
+          runtime: node@22
+          cache: true
+          require-lockfile: true
+      - name: gen:api（从 server/docs/openapi.json 生成契约类型）
+        run: pnpm gen:api
+      - name: typecheck
+        run: pnpm typecheck
+      - name: lint
+        run: pnpm lint
+      - name: build
+        run: pnpm build

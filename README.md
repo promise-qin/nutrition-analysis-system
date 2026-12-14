@@ -52,4 +52,4 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 - 功能级：走 `specs/` SDD 相位（specify→plan→tasks→implement），见 `.codebuddy/rules/sdd-workflow.md`
 - 小任务：走 `plans/` 轻量计划
 - 纪律：编码四原则 / 测试 verify 先行 / 安全红线（三条 always 规则自动生效）
-- CI：push/PR 触发 GitHub Actions 四类机器检查（治理/自审/秘密扫描/依赖）；永久免费档口径下远程为红绿可见，合并强制靠本地门禁（ADR 003 增补一）
+- CI：push/PR 触发 GitHub Actions 四类机器检查（治理/自审/秘密扫描/依赖）+ backend/frontend 双构建 job（mvn verify 含契约断言与 lint / pnpm gen:api→typecheck/lint/build，T12/T13）；永久免费档口径下远程为红绿可见，合并强制靠本地门禁（ADR 003 增补一）
