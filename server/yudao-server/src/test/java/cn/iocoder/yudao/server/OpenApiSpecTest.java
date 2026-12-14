@@ -1,5 +1,8 @@
 package cn.iocoder.yudao.server;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -14,7 +17,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -84,6 +89,90 @@ class OpenApiSpecTest {
         if (!expected.equals(current)) {
             fail("OpenAPI spec 与黄金文件不一致（契约变更未同步，请运行导出模式重新生成并随代码提交）。" + firstDifference(expected, current));
         }
+    }
+
+    /**
+     * T19① 三坑断言之 date-time（spec FR-003 子行 3 / plan C 坑 1 / ADR 002 决策 6）：
+     * 遍历生成 spec 的所有 schema 节点，凡 format=date-time 者 type 恒为 string。
+     * 依据 OpenAPI 官方规范 v3.0.3 §4.4（date-time 按 RFC 3339 §5.6 仅为 string 格式）——
+     * 三端契约消费的统一前提：前端按 string 消费（zod 占位约定，frontend-web 规则）。
+     * 校准对象：spec 中存量 date-time 节点（expiresTime/createTime 等多处）。
+     */
+    @Test
+    void dateTimeFormatIsAlwaysString() throws Exception {
+        JsonNode root = objectMapper.readTree(fetchSpec());
+        int checked = walkDateTimeNodes(root);
+        if (checked == 0) {
+            fail("spec 中不存在任何 format=date-time 节点——断言失去校准对象（芋道 vendored 接口应含 createTime 等字段），请核查 springdoc 生成配置");
+        }
+    }
+
+    /**
+     * 递归遍历（对象与数组均下钻）：遇到含 format=date-time 的 map 断言其 type 为 string，
+     * 返回检视过的 date-time 节点数（0 视为断言空转失败）。
+     */
+    private int walkDateTimeNodes(JsonNode node) {
+        if (node.isObject()) {
+            if (node.has("format") && "date-time".equals(node.path("format").asText())) {
+                assertEquals(
+                        "string",
+                        node.path("type").asText(),
+                        "format=date-time 的节点 type 恒为 string（OpenAPI 规范 §4.4）：\n" + node.toPrettyString());
+                return 1;
+            }
+            int count = 0;
+            for (JsonNode child : node) {
+                count += walkDateTimeNodes(child);
+            }
+            return count;
+        }
+        if (node.isArray()) {
+            int count = 0;
+            for (JsonNode child : node) {
+                count += walkDateTimeNodes(child);
+            }
+            return count;
+        }
+        return 0;
+    }
+
+    /**
+     * T19② 三坑断言之 required 映射（plan C 坑 2 / ADR 002 决策 6）：
+     * 校准对象 NotifyTemplateSendReqVO——正反两面齐备：
+     * 正面：userId/userType（@NotNull）与 templateCode（@NotEmpty）均在 required 数组，
+     * 且 templateCode 带 minLength:1（Bean Validation @NotEmpty 的映射痕迹）；
+     * 反面：无任何校验注解的 templateParams 不得进入 required 数组。
+     * 验证的是端到端契约如实反映校验语义（springdoc"契约即校验"主路径）。
+     * 已知隔离局限：芋道 VO 惯例 Bean Validation 与 @Schema(REQUIRED) 双标，
+     * 归因到单一引擎的隔离断言留给未来首个自建 VO（tasks.md 登记口径）。
+     */
+    @Test
+    void requiredArrayMapping() throws Exception {
+        JsonNode schema = objectMapper
+                .readTree(fetchSpec())
+                .path("components")
+                .path("schemas")
+                .path("NotifyTemplateSendReqVO");
+        if (schema.isMissingNode()) {
+            fail("components.schemas 中不存在 NotifyTemplateSendReqVO——校准对象缺失，请核查 springdoc 扫描范围");
+        }
+        // 正面：带校验注解的字段进入 required 数组
+        JsonNode required = schema.path("required");
+        assertTrue(required.isArray(), "NotifyTemplateSendReqVO 应有 required 数组");
+        Set<String> requiredFields = new HashSet<>();
+        for (JsonNode field : required) {
+            requiredFields.add(field.asText());
+        }
+        assertEquals(Set.of("templateCode", "userId", "userType"), requiredFields, "required 数组应恰为三个带校验注解的字段");
+        // 痕迹：@NotEmpty 在 string 字段上映射为 minLength:1（springdoc Bean Validation 集成行为）
+        assertEquals(
+                1,
+                schema.path("properties").path("templateCode").path("minLength").asInt(),
+                "templateCode 应带 minLength:1（@NotEmpty 映射痕迹）");
+        // 反面：无校验注解的字段不得进入 required
+        assertFalse(
+                requiredFields.contains("templateParams"),
+                "无校验注解的 templateParams 不得出现在 required 数组（放宽 required 语义=三端消费方误判必填）");
     }
 
     private String fetchSpec() throws Exception {

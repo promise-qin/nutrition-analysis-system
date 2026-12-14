@@ -39,10 +39,10 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 ## 当前状态
 
 <!-- BEGIN:GOV-FACTS -->
-- 治理资产：规则 9 个（3 always + 6 agent-requested）；hook 事件 5 个；checks 脚本 4 个；memory 文件 6 个
+- 治理资产：规则 9 个（3 always + 6 agent-requested）；hook 事件 5 个；checks 脚本 5 个；memory 文件 6 个
 - 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断）
 - 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C7）
-- 已实建：000-scaffolding 脚手架（T1-T15，见 specs/README.md 活状态行与 CODEBUDDY §3 真实命令）；待定：营养数据源技术决策（[fact:data-source]，切片 0 数据模型 schema 定稿前）；技术栈已定（ADR 002）
+- 已实建：000-scaffolding 脚手架（T1-T19 全 19 任务收口，见 specs/README.md 活状态行与 CODEBUDDY §3 真实命令）；待定：营养数据源技术决策（[fact:data-source]，切片 0 数据模型 schema 定稿前）；技术栈已定（ADR 002）
 <!-- END:GOV-FACTS -->
 
 > 标记块内容由 checks/render_facts.js 从结构化事实生成（C5 货币性检查守护——改了事实忘改文档会被 commit 门禁拦）。
