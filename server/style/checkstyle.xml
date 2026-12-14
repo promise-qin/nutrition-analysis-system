@@ -12,7 +12,7 @@
   作用域红线：本配置经 maven-checkstyle-plugin 的 includes 白名单仅作用于自建代码
   （OpenApiSpecTest / IsPathValidTest 及未来自建模块）——vendored 芋道上游存量零触碰。
 
-  相对 ContiNew 原版的裁剪/适配（4 项，逐项留痕）：
+  相对 ContiNew 原版的裁剪/适配（5 项，逐项留痕）：
   1. 删除 Indentation——palantir-java-format 输出 2 空格缩进（固定风格不可配），
      与 basicOffset=4 硬冲突；缩进归 Spotless 单点管（Apache Maven 项目自身配置
      文件名 maven_checks_nocodestyle.xml 即此分工的 canonical 先例；本项目前端
@@ -96,7 +96,7 @@
         <module name="RedundantImport"/>
         <!-- CustomImportOrder 删除（裁剪项 5）：palantir-java-format 实证会清理并重排 import
              （apply 删除未用 import、按 static 置顶 + 单组字母序输出），与 ContiNew 的
-             STATIC###THIRD_PARTY###SPECIAL_IMPORTS(JDK 置尾) 三分组方案永久互斥——格式器
+             STATIC###THIRD_PARTY_PACKAGE###SPECIAL_IMPORTS(JDK 置尾) 三分组方案永久互斥——格式器
              每次都重排回自身规范，任何要求不同分组的规则都会被反复打破。import 秩序归
              Spotless 单点管，Checkstyle 保留 star/未用/冗余三禁。P3C 的 import 顺序为
              推荐级非强制级（2026-12-14 实测登记） -->
