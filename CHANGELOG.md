@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-14 000-scaffolding implement：T16 @PermitAll 全仓清单化审计（审计遗留第一项）
+- **31 处命中全列逐条判定**（28 真注解[10 个 controller]+3 机制注释行[安全框架]）落 `specs/000-scaffolding/permitall-audit.md`——判定分布：**合理 18 / 需关注 4 / 需处理 6 / 非端点 3**（合计=31=verify 命中数 ✓）
+- **判定全部基于源码级核实**（规划阶段亲读 10 个 controller+安全框架+service 行为链：验证码开关、三层频控配置值、四渠道回调 parseSmsReceiveStatus 零验签、VO 字段集、UUID 熵源、sql 种子默认值）；判定依据锚 Jakarta EE @PermitAll 官方语义 + OWASP API Top10 API1/API2/API4 + ASVS V2.2.1/V6.3.8（网络检索核实成熟规范）
+- **需处理 6 项全部挂明确触发时点**（零代码改动、当前实际暴露全为零）：SMS 回调验签（挂首次启用短信渠道——零渠道配置在档）、FileController.getFileContent 加固（挂切片 1 首个业务文件暴露前——plan 风险 1 既定口径 #1188）、/test 端点删除（挂上线部署前）——转 `memory/pending-rules.md` 任务待办区 3 条
+- **需关注 4 项**（register sql 种子默认开 / 租户存在性与名单枚举 / 字典结构枚举）属多租户 B 端功能性取舍，清单内登记知悉与部署评估项
+- 配置层补充事实登记：`yudao.security.permit-all-urls` 仅 1 条 `/admin-api/mp/open/**`（mp 模块已禁用落 501，配置层死规则备查）
+- 000-scaffolding 完成 **16/19**，余 T17（isPathValid 补丁）/T19（三坑断言）
+- 下一任务：T17/T19（审计遗留收尾，每任务新会话）
+
 ### Added — 2026-12-14 000-scaffolding implement：T15 治理回填（implement 收尾）
 - **全链实跑取证先行**（用户拍板范围）：后端 5 命令（`mvn compile` 55s 全 21 模块 / 契约导出 `openapi.write=true` 1m08s 后黄金文件 `git diff` **零 diff**——T10 LF 钉版跨平台确定性本轮复验实证 / 契约断言 1/1 绿 / `spotless:check checkstyle:check` 8.9s / `dependency:tree` 全 21 模块）+ 前端 4 命令（frozen install / typecheck / gen:api+check:api / lint）全绿后回填——防幽灵命令纪律的当轮证据链
 - **CODEBUDDY §3 真实命令回填**（两条独立命令：`mvn compile` 与 `openapi.write` 契约导出分别可跑+前端 pnpm+compose+env 复制说明；pnpm 双通道口径：本机 corepack+npmmirror / CI pnpm/setup，packageManager 三方锚一致）；§2 目录行与 §5 占位尾注清理
