@@ -37,15 +37,14 @@ function main() {
       '--file', 'CODEBUDDY.md', '--min-score', String(MIN_SCORE)]);
     if (e1.code === 0 || (e1.code !== null && !/timed out|ENOENT|not recognized|fetch failed|ETARGET|E404/i.test(e1.out))) {
       // 工具真实运行：npx 退出码反映 --min-score/--no-fail 语义。我们传了 --min-score 60：
-      // 评分达标（当前基线 B75>60）时 npx 退出码 0；工具 error 行仍输出供参考。
-      // 已知豁免（000-scaffolding 实建前的预期空位，不计失败）：missing-dev-env-instructions / missing-test-instructions
-      const realFindings = e1.out.split('\n').filter((l) =>
-        /error\s+\w/.test(l) && !/missing-dev-env-instructions|missing-test-instructions/.test(l));
-      console.log(`[engine:agentsmd-lint] 评分门槛 ${MIN_SCORE} 通过（明细见其输出；豁免项：dev-env/test 待 000-scaffolding）`);
+      // 评分达标时 npx 退出码 0；工具 error 行仍输出供参考。
+      // dev-env/test 豁免已于 T15 治理回填解除（CODEBUDDY §3 已回填真实 install/dev/test 命令）——error 不再过滤。
+      const realFindings = e1.out.split('\n').filter((l) => /error\s+\w/.test(l));
+      console.log(`[engine:agentsmd-lint] 评分门槛 ${MIN_SCORE} 通过（明细见其输出）`);
       if (e1.out) console.log(e1.out.split('\n').slice(0, 12).join('\n'));
       if (realFindings.length > 0) {
         failed = true;
-        console.error(`[engine:agentsmd-lint] 不可豁免 error ${realFindings.length} 条：\n${realFindings.join('\n')}`);
+        console.error(`[engine:agentsmd-lint] error ${realFindings.length} 条：\n${realFindings.join('\n')}`);
       }
     } else {
       // 降级：工具不可用（网络/平台/包问题）≠ 漂移——警告不失败

@@ -20,7 +20,7 @@
 
 - 正面：上下文预算受控（自动注入仅 CODEBUDDY.md+3 条 always+元数据）；SDD 工件与硬约束挂钩（tasks verify→checks→Stop hook）；跨工具迁移成本低。
 - 负面/权衡：CODEBUDDY.md 锁定 CodeBuddy 方言（可接受，单工具现状）；hooks 实装延后到技术栈拍板；端级规则正文为空占位待填。
-- 待办（2026-12-03 更新；**注记 2026-12-12**：hooks 与 checks 脚本已实装完毕——见增补三/五/六/九；frontend-web 正文填充挂 T15，desktop/mobile 挂切片 3）：技术栈拍板后填 frontend-web/desktop/mobile 正文与 checks 脚本、实装两个 hook；specs 编号已定 000 留脚手架。
+- 待办（2026-12-03 更新；**注记 2026-12-12**：hooks 与 checks 脚本已实装完毕——见增补三/五/六/九；**注记 2026-12-14**：frontend-web 正文已随 T15 治理回填落地（真实命令锚），desktop/mobile 挂切片 3——原待办仅余切片 3 项）：技术栈拍板后填 frontend-web/desktop/mobile 正文与 checks 脚本、实装两个 hook；specs 编号已定 000 留脚手架。
 
 ## 增补（2026-12-03）
 
