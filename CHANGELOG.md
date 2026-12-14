@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-14 000-scaffolding implement：T15 治理回填（implement 收尾）
+- **全链实跑取证先行**（用户拍板范围）：后端 5 命令（`mvn compile` 55s 全 21 模块 / 契约导出 `openapi.write=true` 1m08s 后黄金文件 `git diff` **零 diff**——T10 LF 钉版跨平台确定性本轮复验实证 / 契约断言 1/1 绿 / `spotless:check checkstyle:check` 8.9s / `dependency:tree` 全 21 模块）+ 前端 4 命令（frozen install / typecheck / gen:api+check:api / lint）全绿后回填——防幽灵命令纪律的当轮证据链
+- **CODEBUDDY §3 真实命令回填**（两条独立命令：`mvn compile` 与 `openapi.write` 契约导出分别可跑+前端 pnpm+compose+env 复制说明；pnpm 双通道口径：本机 corepack+npmmirror / CI pnpm/setup，packageManager 三方锚一致）；§2 目录行与 §5 占位尾注清理
+- **frontend-web 规则正文填充**：技术栈版本链/packageManager 钉版+engine-strict/gen:api/check:api 管线与锚点/date-time string+zod 占位约定（plan C 三坑①前端面承载，实装挂切片 0）
+- **run_all 豁免解除**：dev-env/test 豁免 regex+固定文案两处清理——**agentsmd-lint 评分 75/B→100/A（0 error），SC-003 达成**（豁免解除后一次到位零迭代）
+- **SBOM 闭包核对**（用户拍板纳入，UPSTREAM.md 登记"核对归 T15"承接）：15 条声明=解析一致+mysql-connector-j 实值 9.7.0（SB BOM 传递管理）补入+flowable 依赖树零命中（未启用注记属实）；temp 依赖树产物即焚
+- **scaffolding-000 翻 decided + C6 清光**：红出 6 处（README GOV-FACTS 1+context-injection 5，与预期清单吻合）逐一修复——README 走 render_facts 模板+`--write` 再生成（C5 正确路径）；扫描集外人工清账 3 处（ADR 002:67/ADR 001:23/UPSTREAM.md:54）
+- **pending-rules 暂存区批量分流**（用户拍板顺带）：3 条转任务待办区（EARS lint——000 spec 校准/语义级破坏性变更门禁——切片 1/doc-map——触发已满足）、1 条按 YAGNI 销项（agentsmd/ctxtruth 重评估）；#6 端级规则条目收口（frontend-web 完成，desktop/mobile 拆出挂切片 3）
+- FR-006 收口，FR-001~FR-007 全部完成；implement 相位收口，000-scaffolding 完成 15/19，余 T16/T17/T19 审计遗留（每任务新会话）
+- 下一任务：T16/T17/T19（审计遗留，每任务新会话）
+
 ### Added — 2026-12-14 000-scaffolding implement：T12+T13 CI 双 job + T14 契约破坏 CI 红绿（PR #53，同批顺跑）
 - **T12 backend job**：JDK 21+Maven 缓存+MySQL/Redis service 容器（**端口同构**——service 发布 13306/16379 到 runner localhost，application-local.yaml 零改动）+ mvn verify（契约断言+lint 单命令）；镜像 digest 钉版（zizmor pedantic unpinned-images 硬要求，本地 Docker 实取已验证字节）；MySQL TCP 健康检查防 init 假阳；services.command 键 actionlint#644 不认故不传 server 参数（utf8mb4/时间戳 8.4 默认同构，collation/lctn 差异显式登记——sql 大小写双向兼容已论证）。**首跑零迭代绿（6m47s→缓存后 2m24s）**——异构 Linux runner 首验 T6/T10 平台耦合修复的跨平台确定性
 - **T13 frontend job**：pnpm/setup v3.1.2 单步 action（SHA 双通道验证；**corepack 方案被 pnpm.io 官方文档推翻**："Do not use Corepack"）——装 pnpm+Node22+store 缓存+自动 frozen install 四合一，working-directory 适配 web/ 子目录（版本源=packageManager 三方锚一致）；首跑零迭代绿（39s）
