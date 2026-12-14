@@ -1,28 +1,26 @@
 package cn.iocoder.yudao.server;
 
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.core.util.DefaultIndenter;
+import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * OpenAPI 契约黄金文件测试（specs/000-scaffolding T6 / plan A.3）。
@@ -84,30 +82,38 @@ class OpenApiSpecTest {
         }
         String expected = Files.readString(GOLDEN_FILE, StandardCharsets.UTF_8);
         if (!expected.equals(current)) {
-            fail("OpenAPI spec 与黄金文件不一致（契约变更未同步，请运行导出模式重新生成并随代码提交）。"
-                    + firstDifference(expected, current));
+            fail("OpenAPI spec 与黄金文件不一致（契约变更未同步，请运行导出模式重新生成并随代码提交）。" + firstDifference(expected, current));
         }
     }
 
     private String fetchSpec() throws Exception {
         return mockMvc.perform(get(API_DOCS_PATH).accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
     }
 
     /**
      * 规范化：解析 JSON → 剥离 servers 段（springdoc 默认写入运行时地址，跨环境不稳定）
      * → 转 Map 按键字母序 pretty 序列化（schema 属性名源自反射扫描，原始顺序 JVM 间不稳定；
-     * 键序排序消除该噪声，diff 仅反映契约语义变化）
+     * 键序排序消除该噪声，diff 仅反映契约语义变化）。缩进换行显式钉 LF——Jackson
+     * DefaultIndenter 默认取 System.lineSeparator()（Windows 产 CRLF），黄金文件在
+     * git 仓内恒为 LF（.gitattributes 规范化），不钉 LF 时 Windows 断言即第 1 行红
+     * （T10 回归时揭出的 T6 平台耦合隐患，2026-12-14 修复）
      */
     private String pretty(String rawSpec) throws Exception {
         JsonNode root = objectMapper.readTree(rawSpec);
         ((ObjectNode) root).remove("servers");
         Map<?, ?> map = objectMapper.treeToValue(root, Map.class);
-        return objectMapper.writeValueAsString(map);
+        return objectMapper
+                .writer(new DefaultPrettyPrinter().withObjectIndenter(new DefaultIndenter("  ", "\n")))
+                .writeValueAsString(map);
     }
 
-    /** 生成失败信息的 diff 摘要（首个差异行附近片段），完整差异看文件 diff */
+    /**
+     * 生成失败信息的 diff 摘要（首个差异行附近片段），完整差异看文件 diff
+     */
     private static String firstDifference(String expected, String current) {
         String[] expectedLines = expected.split("\n", -1);
         String[] currentLines = current.split("\n", -1);
@@ -134,7 +140,10 @@ class OpenApiSpecTest {
     private static Path resolveGoldenFile() {
         try {
             Path classLocation = Paths.get(OpenApiSpecTest.class
-                    .getProtectionDomain().getCodeSource().getLocation().toURI());
+                    .getProtectionDomain()
+                    .getCodeSource()
+                    .getLocation()
+                    .toURI());
             // classLocation = server/yudao-server/target/test-classes → 上溯三次到 server/
             Path serverDir = classLocation.getParent().getParent().getParent();
             return serverDir.resolve("docs").resolve("openapi.json");
@@ -143,5 +152,4 @@ class OpenApiSpecTest {
             return Paths.get("..", "docs", "openapi.json");
         }
     }
-
 }
