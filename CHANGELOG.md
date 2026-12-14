@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-14 治理：C8 禁改名注解扫描入链（T19③ 遗留决策收口，PR #57）
+- **prop_name_scan.js 入链 doc_consistency 挂 C8**（用户拍板三项设计：**模块复用**——扫描函数 `collectRenameFindings(projectDir)` module.exports 导出，doc_consistency require 挂 C8 单进程单退出码（ESLint 规则"可独立跑可聚合跑"同型），CLI 独立形态经 `require.main` 守卫保留；**error 档**——T19 红绿实录已完成等价观察期且纯二元确定性（ADR 001 增补五），改名即 error（commit 门禁/Stop hook 双阻断）；**CI 浅克隆 fail-open**——checks job fetch-depth:1 下 git diff 锚点抛错属预期，warn 跳过（C4b 在 CI fail-open 同先例），本地全量生效）
+- **fail-closed 语义补齐**：空清单（T1 锚点失效）→ error；自建文件读失败 → error；模块导出形态损坏 → error（防裸栈）；CLI git 失败从原版未捕获栈崩溃改为 warn exit 0（行为改进，与 C8 档一致）
+- **红绿矩阵九项实录**：绿基线 / 反例 error（`[C8] @JsonProperty("renamedProbe") 改名字段 originalFieldName` 行锚定）/ 反例 hook exit 2（HARD_BLOCK）/ 反例 gate exit 1（commit 门禁）/ CLI exit 1（独立形态保持）/ 空清单 fail-closed / `C8_FORCE_GIT_UNAVAILABLE=1` seam fail-open / 复原绿 / run_all 全链绿（agentsmd-lint 100/A）
+- **文档同步 C1-C7→C1-C8 七处**：checks/README（引擎 2 行+表 C8 行+新小节）/ CODEBUDDY §2+§3 / run_all.js 两注释 / render_facts.js 模板行+README GOV-FACTS 再生成；CI 侧验证锚点=checks job 日志须现 `[C8] git 历史不可用` warn（fail-open 实跑实证）
+- 决策登记：memory/decisions.md 一行；C3 脚本存在断言 +prop_name_scan.js
+
+### Added — 2026-12-14 000-scaffolding implement：T17 isPathValid 补丁 + T19 三坑断言，000 收口 19/19（PR #56）
+- **T17 isPathValid 控制字符拒绝**（芋道 issue #1350 FTP CRLF 命令注入，修复建议①逐字对应）：先写 IsPathValidTest 复现红（DEL \u007F 未拒）→ `Character.isISOControl` 全集补丁转绿（红 1 → 绿 5/5）；契约零影响实证（调用方 13 处全在 infra 内部，黄金文件零 diff）；UPSTREAM.md 修改摘要 +1 行（vendored 补丁溯源，advisory watch 对照点）
+- **T19 三坑断言**：① date-time 恒 string（OpenAPI 官方规范 v3.0.3 §4.4 口径，JsonNode 递归遍历+空转防护）；② required 映射（NotifyTemplateSendReqVO 正反两面：三校验字段入 required+minLength:1 痕迹+无注解 templateParams 排除——隔离局限如实登记：芋道 VO 双标惯例，归因隔离断言留未来首个自建 VO）；③ 禁改名扫描 checks/prop_name_scan.js（T1 squash 锚点+工作区未跟踪合流，@JsonProperty/@JSONField 含全限定名形态；实施中自抓自修 P3×2：正则不认全限定名、清单漏未跟踪文件）——三路红绿探针全实录
+- tasks.md 19/19 收口+FR-003 完成（头部 16/19 计数漂移一并修正）；specs/README 状态行；render_facts 模板已实建行同步；简化复审核记 PR-56.md（11/11 可验断言实跑吻合，纯新测试+一行 vendored 补丁+断言方法档位）
+- 发现并登记文档-代码不一致（CODEBUDDY §4.7）：UPSTREAM.md SBOM "fastjson2=业务代码主 JSON 库" vs 代码实态 JsonUtils 全走 Jackson——以代码为准，扫描两注解形态同扫
+
 ### Added — 2026-12-14 000-scaffolding implement：T16 @PermitAll 全仓清单化审计（审计遗留第一项）
 - **31 处命中全列逐条判定**（28 真注解[10 个 controller]+3 机制注释行[安全框架]）落 `specs/000-scaffolding/permitall-audit.md`——判定分布：**合理 18 / 需关注 4 / 需处理 6 / 非端点 3**（合计=31=verify 命中数 ✓）
 - **判定全部基于源码级核实**（规划阶段亲读 10 个 controller+安全框架+service 行为链：验证码开关、三层频控配置值、四渠道回调 parseSmsReceiveStatus 零验签、VO 字段集、UUID 熵源、sql 种子默认值）；判定依据锚 Jakarta EE @PermitAll 官方语义 + OWASP API Top10 API1/API2/API4 + ASVS V2.2.1/V6.3.8（网络检索核实成熟规范）
