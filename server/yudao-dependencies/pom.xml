@@ -911,6 +911,24 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- 后端 lint（000-scaffolding T10）：本 BOM 模块无 parent（不继承根 pom），须显式
+                 声明 Spotless 插件，否则 CLI 直调（mvn spotless:check/apply 全 reactor）触发
+                 Spotless 3.x 防误伤校验"Spotless plugin absent from the project"而失败。
+                 本模块零 Java 源码，空声明即零执行量（includes 白名单也匹配不到任何文件） -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <!-- 字面量版本（本模块无 parent 不继承根 pom 属性；与根 pom spotless.version 同源，升级时两处同步） -->
+                <version>3.12.0</version>
+                <configuration>
+                    <java>
+                        <includes>
+                            <include>**/OpenApiSpecTest.java</include>
+                            <include>**/IsPathValidTest.java</include>
+                        </includes>
+                    </java>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 

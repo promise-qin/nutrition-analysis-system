@@ -38,6 +38,9 @@
 | 2026-12-12 | `yudao-server/src/main/resources/application-local.yaml` | 修改 | master/slave 数据源与 redis 指向本地 compose（3306→13306、6379→16379）；密码改 `${MYSQL_ROOT_PASSWORD:nutrition_dev}` 与 compose 默认值同源（T5，.env 通道闭环） |
 | 2026-12-12 | `yudao-server/pom.xml` | 修改 | 新增 spring-boot-starter-test 依赖（test scope，T6 OpenApiSpecTest 黄金文件测试——SB BOM 管版本免声明；落点依据=Spring 官方多模块指南"test 依赖声明在实际使用的子模块"+Maven 官方依赖机制共识） |
 | 2026-12-12 | `yudao-server/src/test/`、`docs/` | 新增 | T6 自建工程基建测试（OpenApiSpecTest）与契约黄金文件 docs/openapi.json（本仓自建产物非上游内容，登记以对称记录 vendored 树内的新增路径——subtree pull 时无冲突风险） |
+| 2026-12-14 | `pom.xml` | 修改 | 新增后端 lint 双插件（T10 / plan D）：spotless-maven-plugin 3.12.0（palantir-java-format 2.103.0 显式 pin）+ maven-checkstyle-plugin 3.6.0（checkstyle core 14.5.0 override），validate 阶段绑定，includes 白名单仅自建代码（OpenApiSpecTest/IsPathValidTest），vendored 存量零触碰 |
+| 2026-12-14 | `yudao-dependencies/pom.xml` | 修改 | 该 BOM 模块无 parent 不继承根 pom，显式声明 spotless 插件（含白名单 includes 配置但本模块零 Java 源码零匹配、字面量版本）——否则 CLI 直调全 reactor 触发 Spotless 3.x 防误伤校验失败（T10 实测） |
+| 2026-12-14 | `style/` | 新增 | T10 自建 Checkstyle 规则集 checkstyle.xml（ContiNew Admin ocn-checkstyle.xml 基础裁剪 5 项，Apache-2.0 来源与裁剪留痕见文件头注释；自建产物非上游内容） |
 
 保留项说明：`pom.xml`/`lombok.config`/`.gitignore`（构建功能件）、`sql/`（T4 官方初始化脚本依赖）、
 `LICENSE`（MIT 随附义务）、`README.md`（上游月度发版必改文件，删除会放大 subtree pull 冲突面；

@@ -2,7 +2,7 @@
 
 三端互通（Web / Windows 桌面联网+离线 / 移动端）的膳食营养分析软件。以 VibeCoding（agentic engineering）方式开发，SDD 全链流程，主力工具 CodeBuddy。
 
-> **last_reviewed: 2026-12-12**（活文档集统一要求，C4 守护；改内容时同步更新）
+> **last_reviewed: 2026-12-14**（活文档集统一要求，C4 守护；改内容时同步更新——本次 server/ 目录行同步 T10）
 
 远程：`https://github.com/promise-qin/nutrition-analysis-system`（私有；HTTPS + Git Credential Manager 认证）
 
@@ -18,7 +18,7 @@ constitution.md           # 项目宪法（SDD 相位前读）
 specs/                    # SDD 活工件（每功能 NNN-目录，完成后归档 docs/archive/specs/）
 plans/                    # 轻量计划（小任务双轨）
 checks/                   # 可机械验证检查脚本（doc_consistency.js + commit 门禁联动）
-server/                   # 后端工程（芋道精简版 subtree vendored，溯源见 server/UPSTREAM.md；T3 首建已过、T6 契约黄金文件已落（server/docs/openapi.json），命令回填归 T15）
+server/                   # 后端工程（芋道精简版 subtree vendored，溯源见 server/UPSTREAM.md；T3 首建已过、T6 契约黄金文件已落、T10 后端 lint 已落（Spotless+Checkstyle，白名单仅自建代码，style/checkstyle.xml），命令回填归 T15）
 web/                      # 前端工程（Vite + React 18 + TypeScript + antd 6；T8 骨架+T9 类型生成管线（gen:api/check:api）+T11 lint 已落；noUncheckedIndexedAccess 已开（PR #47）；pnpm 走 corepack+npmmirror 通道，命令回填归 T15）
 memory/                   # 仓库级知识流水（决策/踩坑/术语/挂起事实，6 文件）
 docker-compose.yml        # 本地开发环境（mysql:8.4 + redis:7.4，非默认端口 13306/16379）
