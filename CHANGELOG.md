@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-15 治理：第九轮全仓时新性审计（PR #56-59 四 PR 后外围引用者漂移 8 处收口）
+- **审计方式**（历史模式同型：机械链+独立代理+主线程逐点亲验）：机器层全绿（agentsmd-lint 100/A+C1-C11 零 warning——**结构化事实面无漂移**）；独立 Explore 代理全仓扫描 15 候选面；P1×4/P2×4 全部主线程亲验复现后修复
+- **P1×4（事实漂移——PR 同步面外的外围引用者，"PR 改动后外围文档零传播"第三次同型形态）**：①pending-rules 000 milestone 行停在 T16+残留"15/19"中间态 → 追加 T17/T19 完成+19/19 收口（PR #56 叙述补入；C8-C11 治理工作归各自待办销项行不进 milestone——口径判断）②context-injection §十"审计遗留 T17/T19 解锁待做" → 19/19 收口+T1-T19 ③context-injection §四检查链枚举停在 C7 → 补全 C8-C11（+指针 checks/README）④ADR 002:67"implement 已完成至 T15" → 已收口 19/19（去数字指针化表述）
+- **P2×3 顺修**：CODEBUDDY §4.4+context-injection §八.8"按红项修"枚举收敛为"C1-C11 全系列（清单见 checks/README）"（去枚举化——与本句"同步对象不靠枚举"精神自洽）；specs/README"待办 #9"失效编号 → 无编号条目引用；pending-rules 数据源"暂缓"理由句时效注记（时点理由已失效，决策状态 open 不变+标注当前主线下一硬门）
+- **P2-4 HANDOFF.md（本地 gitignored）不代改**——12-12 交接快照严重过时（Next Steps 停在 T5/T6），供用户决定刷新
+- **P3 时点快照判界（不动）**：tasks.md T19"独立脚本"（登记时点事实，PR #57 入链为后续演进已由 decisions/CHANGELOG 承载）、CHANGELOG/decisions 历史条目、UPSTREAM SBOM fastjson2 已知登记项——均维持
+- 机器链为何抓不到：C5 标记块只护 README/注入说明 hook 表；C10 映射 `checks/*`→checks/README 不含 context-injection §四检查链散文行——代理建议"C 系列范围表述建单一事实源"登记观察（非本批强制）
+
 ### Added — 2026-12-15 治理：C9/C10/C11 三检查入链（待办 #4/#6/#15① 收口，PR #59）
 - **C9 EARS 句式**（待办 #4，error 档）：specs/*/spec.md 功能需求节（_templates 豁免）三规则+空转防护——六句型定式命中（EARS 官方五句型+组合=仓内速查表，`normalizeEarsLine` 剥星号/列表标记/FR 前缀统一匹配）/一行一"系统应"/句型多样性 ≥2/零 EARS 行 fail-closed。**校准驱动修正三轮**：子行缩进形态（首版行首锚漏缩进子行 7 处误报）→ FR 前缀形态 → 事件驱动收尾词扩"后"（FR-005"当…且…后"复合触发，005 校准实证）。**C9d 范围决策（登记不静默缺漏）**：原待办"响应可测性锚点"经 000 spec.md（Approved）逐行校准——合规行半数无机械锚定词（"构建成功/页面可访问"类），可测性检查无法不误报机械化，按判据三问归指令层（模板"可测性纪律"注释承载）。红绿四探针：非定式行/双"系统应"/单句型（补改基线行后触发——首探针漏改基线行属探针设计错误非检查缺陷）/零 EARS 行
 - **C10 doc-map 提醒**（待办 #6，warn 档）：源码改动（porcelain 工作区+暂存含未跟踪）↔ 关联治理文档映射（server/**→UPSTREAM / Controller+VO→openapi.json / web package.json→CODEBUDDY / checks/*→checks/README / render_facts→README / hooks→context-injection），改码未触关联文档 → warn（提醒非阻断：机器只提醒"可能漏了"，是否真需同步属判断层；commit_gate --gate 与 Stop hook 自动透传，零新接线）。红绿：改码未触 README → warn 精确出现；真实触 README → warn 消（touch 不行——porcelain 只看内容差异，用真实内容修改验证）
