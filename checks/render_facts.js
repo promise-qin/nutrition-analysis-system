@@ -45,10 +45,25 @@ function collectFacts() {
   const memoryFiles = fs.readdirSync(path.join(PROJECT_DIR, 'memory'))
     .filter((f) => f.endsWith('.md')).sort();
 
+  // specs 相位（待办 #15①：相位状态入结构化数据源——三件套 spec.md Status 头扫描）
+  const specsDir = path.join(PROJECT_DIR, 'specs');
+  const specPhases = [];
+  if (fs.existsSync(specsDir)) {
+    for (const d of fs.readdirSync(specsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!d.isDirectory() || d.name === '_templates') continue;
+      const specPath = path.join(specsDir, d.name, 'spec.md');
+      if (!fs.existsSync(specPath)) continue;
+      const head = fs.readFileSync(specPath, 'utf8').split(/\r?\n/).slice(0, 4).join('\n');
+      const status = (head.match(/\*\*Status\*\*:\s*(\w+)/) || [])[1] || 'unknown';
+      specPhases.push(`${d.name}=${status}`);
+    }
+  }
+
   return {
     settings, hookEvents, always, requested, checksScripts,
     hardBlock: hardBlockMatch ? hardBlockMatch[1] === 'true' : false,
     memoryFiles,
+    specPhases,
   };
 }
 
@@ -57,7 +72,8 @@ function renderGovBlock(f) {
   return [
     `- 治理资产：规则 ${f.always + f.requested} 个（${f.always} always + ${f.requested} agent-requested）；hook 事件 ${f.hookEvents.length} 个；checks 脚本 ${f.checksScripts.length} 个；memory 文件 ${f.memoryFiles.length} 个`,
     `- 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=${f.hardBlock ? 'true 阻断' : 'false 观察期不阻断'}）`,
-    `- 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C8）`,
+    `- 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C11）`,
+    `- spec 相位（结构化扫描 specs/*/spec.md Status 头）：${f.specPhases.length > 0 ? f.specPhases.join('；') : '（无）'}`,
     `- 已实建：000-scaffolding 脚手架（T1-T19 全 19 任务收口，见 specs/README.md 活状态行与 CODEBUDDY §3 真实命令）；待定：营养数据源技术决策（[fact:data-source]，切片 0 数据模型 schema 定稿前）；技术栈已定（ADR 002）`,
   ].join('\n');
 }
