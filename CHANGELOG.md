@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-15 web：pnpm overrides 迁移 pnpm-workspace.yaml（eslint-scope 钉版复活，PR #58）
+- **首次全栈启动验证暴露**（用户在 IDEA 实跑 `corepack pnpm install`）：pnpm 12 打 WARN `"pnpm" field in package.json is no longer read`——`web/package.json` 的 `pnpm.overrides.eslint-scope: 9.1.2` 钉版**静默失效**（pnpm v11+ 不再读 package.json#pnpm，官方迁移指南 pnpm.io/migration 核实）。当时零功能影响（锁文件已解析 9.1.2 唯一、CI frozen install 按锁装），风险在未来本地重新解析时钉版不生效、eslint-scope 漂移
+- **迁移（用户拍板方案①）**：新建 `web/pnpm-workspace.yaml`（overrides 钉版+注释；packages 省略=workspace 仅含根包，单项目无 monorepo 副作用——官方 settings 文档）+ 删 package.json 死配置 5 行。官方 codemod 存在但单键 3 行手写（引工具属过度工程）
+- **验证三面**：①绿基线——install WARN 消失+lockfile 仅 +3 行（pnpm 12 把生效中的 overrides 记入锁文件 settings 段——**钉版生效的机器可读证据**，探索期"锁文件无 overrides 快照"的观察是旧配置失效态下的现象）；②钉版红绿探针（三步纪律）——workspace 改 9.1.0 → lockfile 解析条目即变 9.1.0（override 真生效非摆设）→ 复原 → 9.1.2 唯一零漂移；③frozen install exit 0（CI pnpm/setup 同型通道）+ lint/build/run_all 全绿
+- **语义澄清（防历史登记误导）**：T11"pnpm-workspace.yaml 豁免痕迹不入库"针对 minimumReleaseAge **豁免清单**（策略弱化痕迹）；本次入库的是**版本钉版**（策略强化）——语义相反故正常入库，历史四处登记（tasks.md:34 等）当时表述属实不改
+- 悬空承诺闭环（coding-discipline 第 9 条）：上轮问答会话口头说"该记入待办"未落仓库，本次随任务一并登记销项
+
 ### Added — 2026-12-14 治理：C8 禁改名注解扫描入链（T19③ 遗留决策收口，PR #57）
 - **prop_name_scan.js 入链 doc_consistency 挂 C8**（用户拍板三项设计：**模块复用**——扫描函数 `collectRenameFindings(projectDir)` module.exports 导出，doc_consistency require 挂 C8 单进程单退出码（ESLint 规则"可独立跑可聚合跑"同型），CLI 独立形态经 `require.main` 守卫保留；**error 档**——T19 红绿实录已完成等价观察期且纯二元确定性（ADR 001 增补五），改名即 error（commit 门禁/Stop hook 双阻断）；**CI 浅克隆 fail-open**——checks job fetch-depth:1 下 git diff 锚点抛错属预期，warn 跳过（C4b 在 CI fail-open 同先例），本地全量生效）
 - **fail-closed 语义补齐**：空清单（T1 锚点失效）→ error；自建文件读失败 → error；模块导出形态损坏 → error（防裸栈）；CLI git 失败从原版未捕获栈崩溃改为 warn exit 0（行为改进，与 C8 档一致）
