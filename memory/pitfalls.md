@@ -162,6 +162,7 @@
 - 现象：装 eslint@^10.17.0 时 pnpm 以"发布未满冷却期"拒绝安装（eslint 10.17.0 与传递依赖 eslint-scope 9.1.3 均为 2026-12-11 前一日发布，未过约 12h 冷却线）；且 pnpm 自动在 web/ 下写 pnpm-workspace.yaml 的 minimumReleaseAgeExclude 排除清单绕过——该文件属策略豁免痕迹，不应入库。降级版本直接重装也会被旧 lockfile 条目拦（lockfile 含 9.1.3 时 install 即拒）。
 - 根因：pnpm 12 的供应链保护默认对 lockfile 中"刚发布"的包做时间校验；npm registry 元数据 `time.modified` 与具体版本发布时间是两个字段（后者在 `time` 对象的版本键下）；豁免清单是 pnpm 提示生成的本地绕过通道，与版本锁定的确定性目标冲突。
 - 规避法：①新包当日发布被拦时锁前一稳定版（eslint ~10.16.0——恰为 create-vite 官方模板同版）；②传递依赖用 `pnpm.overrides` 钉住旧版（eslint-scope 9.1.2）+ `pnpm clean --lockfile` 重建解析让 override 生效；③pnpm 自动生成的 pnpm-workspace.yaml 豁免文件删除（根治验证：移走后 install --frozen-lockfile 仍 exit 0 即说明 override 已吸收）；④T13 CI 引用本坑（同环境同策略会再现）。
+- 后续（2026-12-15，PR #58）：本坑规避法②的载体 `package.json#pnpm.overrides` 在 pnpm v11+ **整体停读**（首次全栈启动 WARN 暴露——"pnpm field no longer read"，属版本升级配置盲区；WARN 文本是唯一线索，工具不报错只忽略）。根治=迁移 `web/pnpm-workspace.yaml`（钉版复活，红绿探针实证生效：改 9.1.0→lockfile 即变）。新知：生效中的 overrides 会记入锁文件 settings 段（+3 行机器证据）；"workspace 文件不入库"立场不变——针对豁免清单（弱化），钉版（强化）正常入库。
 
 ## 2026-12-12 登记行号随格式化折行漂移（第三次跨任务复发——T9 复审 P2）
 

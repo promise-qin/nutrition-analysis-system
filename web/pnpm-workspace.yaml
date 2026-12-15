@@ -1,0 +1,7 @@
+# pnpm 12 配置载体（v11+ 不再读 package.json#pnpm——官方迁移指南 pnpm.io/migration）
+# packages 省略 = workspace 仅含根包（单项目工程，无 monorepo 副作用——官方 settings 文档）
+overrides:
+  # 钉版复活（自 web/package.json pnpm.overrides 迁移，2026-12-15）；
+  # 注意与 T11 时期"pnpm-workspace.yaml 豁免痕迹不入库"语义相反——豁免是策略弱化痕迹，
+  # 此处是版本钉版（策略强化），故入库
+  eslint-scope: 9.1.2
