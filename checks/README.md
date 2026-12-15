@@ -4,12 +4,12 @@
 > 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
 > 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口由端级工程承载（web lint 已随 T11 落地 web/package.json、后端测试已随 T6 落地 OpenApiSpecTest——checks/ 侧不重复包装），CODEBUDDY §3 端级命令已随 T15 治理回填落位。
 
-> **last_reviewed: 2026-12-14**（活文档集统一要求，C4 守护；改内容时同步更新——本次 T15 治理回填：状态行豁免表述清理）
+> **last_reviewed: 2026-12-15**（活文档集统一要求，C4 守护；改内容时同步更新——本次 T15 治理回填：状态行豁免表述清理）
 
 ## 总入口：run_all.js（ADR 001 增补七，双引擎）
 
 - 引擎 1（通用面）：@agentwares/agentsmd-lint（npx 零安装）——dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分；--min-score 60 门槛（dev-env/test 豁免已随 T15 治理回填解除——CODEBUDDY §3 已有真实命令）。不可用时降级警告不失败。
-- 引擎 2（项目事实面）：doc_consistency.js（C1-C8，零依赖 Node）。
+- 引擎 2（项目事实面）：doc_consistency.js（C1-C11，零依赖 Node）。
 - 调用：`node checks/run_all.js`（日常）/ `--gate`（PreToolUse commit_gate 调用，跳过引擎 1）；Stop hook 直调 `node checks/doc_consistency.js --hook`（不经 run_all——hook 模式免引擎 1 的 npx 延迟）。
 
 ## 禁改名注解扫描：prop_name_scan.js（C8 载体，双形态）
@@ -51,6 +51,9 @@
 | C6 事实引用 | 活文档中 `[fact:id]` 标记 ↔ memory/open-facts.md 登记表：id 未登记 → error；登记表 `decided` 但标记行仍含"待"字 → error（决策落地时顺标记找出所有引用者） | error |
 | C7 目录地图反向比对 | git ls-files 顶层实态（含已暂存）− README 规范结构树/CODEBUDDY §2 地图并集 − 豁免清单 → warn（实态有文档未列——第五轮审计反向盲区收口；正向死路径由 C1 反引号 token 覆盖）。2026-12-12 实装 | warn 观察期（零误报后升 error：函数内 warn→err 一行 + 登记） |
 | C8 禁改名注解 | prop_name_scan.js 模块复用：自建代码（T1 squash 锚点 1ee71f6cc4 后新增 .java ∪ 工作区未跟踪）中 @JsonProperty/@JSONField 改名注解与字段名不一致 → error（plan C 坑 3，三端契约漂移源；T19 红绿实录已完成等价观察期，纯二元确定性）。git 历史不可用（CI 浅克隆）→ warn fail-open；空清单（锚点失效）→ error fail-closed。2026-12-14 入链（用户拍板：模块复用/error 档/CI fail-open） | error（git 不可用降 warn 跳过） |
+| C9 EARS 句式 | specs/*/spec.md 功能需求节（_templates 豁免）：①含"系统应"的行必须匹配六句型定式（事件驱动/状态驱动/可选特性/异常/复合条件/无条件基线——EARS 官方五句型+组合，速查表 specs/_templates/spec.md）②一行一"系统应"③全 spec 句型多样性 ≥2 ④零 EARS 行=fail-closed 空转防护。校准对象 000 spec.md（Approved）。**范围决策（C9d）**：原待办"响应可测性锚点"经校准无法不误报机械化（合规行半数无机械锚定词）→ 归指令层（模板"可测性纪律"注释承载）。2026-12-15 实装（待办 #4 收口） | error |
+| C10 doc-map 提醒 | 源码改动（git status 工作区+暂存，含未跟踪）触发关联治理文档检查：server/**→UPSTREAM.md / Controller+VO→openapi.json / web/package.json→CODEBUDDY / checks/*→checks/README / render_facts→README / hooks→context-injection——改码未触关联文档 → warn（提醒档非阻断：是否真需同步属判断层，机器只提醒"可能漏了"；commit 门禁 --gate 与 Stop hook 自动透传生效）。2026-12-15 实装（待办 #6 收口） | warn（提醒） |
+| C11 计数双向比对 | ①ADR 清单：docs/decisions/README.md"现有"行 ↔ 目录实态（漏列/幽灵双向 error）②准则计数：CODEBUDDY §4.2"agent 工作流 N 条" ↔ coding-discipline §5 实数（漂移 error——12-08 审计 context-injection 漂移同型根治）。specs 相位结构化归 render_facts（GOV-FACTS"spec 相位"行，C5 守护）。2026-12-15 实装（待办 #15① 收口） | error |
 
 设计原则：宁可漏报不误报（二元确定性→error；启发式→warn）。升级路径已完成：观察期 exit 2（agent 自观察）零误报收束 → **2026-12-04 HARD_BLOCK=true 阻断档**——commit 门禁 deny JSON 阻断、Stop exit 2 强制处理；误报回退=开关改回 false + pitfalls 登记 + 告知用户。Stop hook 同档（单开关，doc_consistency.js 头部）。检查项来源与决策依据见 ADR 001 增补五/六。
 

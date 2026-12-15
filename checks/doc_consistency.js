@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 文档一致性检查（C1-C8）——治理层漂移的机械守卫。
+ * 文档一致性检查（C1-C11）——治理层漂移的机械守卫。
  * 用途：1) 日常手动运行；2) Stop hook 完成契约调用（--hook 模式）。
  * 设计原则（ADR 001 增补五）：宁可漏报不误报——二元确定性检查设 error，
  * 启发式检查（新鲜度阈值）设 warn；零依赖（Node 标准库），与 hooks 同构。
@@ -520,6 +520,219 @@ function checkRenameAnnotations() {
   }
 }
 
+// ---------- C9 EARS 句式（spec 验收标准）：六句型定式/一行一"系统应"/句型多样性 ----------
+// 待办 #4 收口（2026-12-14 分流转正，触发已满足：000 spec.md 即首个校准对象——Approved 且 EARS 合规）。
+// 依据 EARS 官方句型（Mavin 2009 五句型 + 组合=仓内六句型速查表，specs/_templates/spec.md:53）：
+//   事件驱动（当…时，系统应）/ 状态驱动（当系统处于…期间，系统应）/ 可选特性（若启用…，系统应）/
+//   异常（若…，系统应）/ 复合条件（若…且…，系统应）/ 无条件基线（系统应）
+// 三条二元确定性规则（error）：①含"系统应"的 FR 行必须匹配六句型定式之一；②一行一"系统应"；
+// ③全 spec 句型多样性 ≥2（防全是 WHEN 单句型）；④零 EARS 行=断言空转 fail-closed。
+// 范围：specs/*/spec.md 功能需求节（_templates 模板豁免——示例行非真需求）。
+// C9d 范围决策（pending-rules #4 原文"响应可测性锚点"）：经 000 spec.md（Approved）逐行校准，
+// 半数合规行无机械锚定词（"构建成功/页面可访问"类）——可测性检查无法不误报地机械化，
+// 按判据三问归指令层承载（模板注释"可测性纪律"段已锚定），本检查不实现（登记不静默缺漏）。
+// EARS 行规范化：剥粗体星号、行首空白与列表标记（- / 父行编号前缀），统一成句首形态后匹配。
+// 覆盖父行（- **FR-001**…：**当**…）与子行（  - **当**…）两种缩进。
+function normalizeEarsLine(text) {
+  return text
+    .replace(/\*\*/g, '')              // 剥粗体
+    .replace(/^[\s>]*[-*]\s*/, '')     // 剥行首引用/列表标记（父行与缩进子行）
+    .replace(/^[\s>]+/, '')            // 剥残留缩进
+    .trim();
+}
+const EARS_PATTERNS = [
+  // 事件驱动：当 <触发> 时/后，系统应 <响应>（收尾词含"后"——FR-005"当…且…后，系统应"复合触发形态，005 校准实证）
+  { type: '事件驱动', re: /^(?:[A-Z]{2}-\d+[（(][^）)]*[）)]?[：:]?\s*)?当.+[时后][，,]\s*系统应/ },
+  // 状态驱动：当系统处于 <状态> 期间，系统应
+  { type: '状态驱动', re: /当系统处于.+期间[，,]\s*系统应/ },
+  // 可选特性：若启用 <开关/角色>，系统应
+  { type: '可选特性', re: /若启用.+[，,]\s*系统应/ },
+  // 复合条件：若 <条件> 且 <条件>，系统应（先于异常判——"且"是复合标志）
+  { type: '复合条件', re: /^(?:[A-Z]{2}-\d+[（(][^）)]*[）)]?[：:]?\s*)?若.+.+且.+[，,]\s*系统应/ },
+  // 异常：若 <异常条件>，系统应（非"若启用"、非含"且"的纯异常形态）
+  { type: '异常', re: /^(?:[A-Z]{2}-\d+[（(][^）)]*[）)]?[：:]?\s*)?若(?!启用)[^，,]*[，,]\s*系统应/ },
+  // 无条件基线：系统应 <要求>（句首即系统应——含 FR 前缀形态）
+  { type: '无条件基线', re: /^(?:[A-Z]{2}-\d+[（(][^）)]*[）)]?[：:]?\s*)?系统应/ },
+];
+function checkEarsSyntax() {
+  const specsDir = path.join(PROJECT_DIR, 'specs');
+  if (!fs.existsSync(specsDir)) return; // C1 已报目录缺失
+  const specFiles = [];
+  for (const d of fs.readdirSync(specsDir, { withFileTypes: true })) {
+    if (!d.isDirectory() || d.name === '_templates') continue;
+    const p = path.join(specsDir, d.name, 'spec.md');
+    if (fs.existsSync(p)) specFiles.push(`specs/${d.name}/spec.md`);
+  }
+  if (specFiles.length === 0) return; // 无 spec 文件不检查（C1 兜底目录结构）
+  for (const spec of specFiles) {
+    const lines = readLines(spec);
+    if (!lines) continue;
+    // 只扫"功能需求"节至下一 ## 节（该节外"系统应"是散文引用非需求行）
+    let inFR = false;
+    let earsLines = 0;
+    const seenTypes = new Set();
+    lines.forEach((text, i) => {
+      if (/^##\s*功能需求/.test(text)) { inFR = true; return; }
+      if (inFR && /^##\s/.test(text)) { inFR = false; return; }
+      if (!inFR || !text.includes('系统应')) return;
+      // 需求行=非注释非空；含"系统应"即纳入 EARS 校验
+      const trimmed = text.trim();
+      if (!trimmed || trimmed.startsWith('<!--') || trimmed.startsWith('|')) return;
+      earsLines++;
+      // ② 一行一"系统应"（出现≥2次即违规——000 评审曾抓出并拆行的同款纪律）
+      if ((text.match(/系统应/g) || []).length > 1) {
+        err(spec, i + 1, 'C9', `一行两处"系统应"——拆子行（EARS 纪律：一行一需求）`);
+        return;
+      }
+      // ① 六句型定式命中（规范化剥星号/列表标记/FR 前缀后按句首匹配）
+      const normalized = normalizeEarsLine(text);
+      const matched = EARS_PATTERNS.filter((p) => p.re.test(normalized));
+      if (matched.length === 0) {
+        err(spec, i + 1, 'C9', `含"系统应"的行不匹配 EARS 六句型定式（当…时/当系统处于…期间/若启用/若…/若…且…/基线）——改写或拆分（速查表见 specs/_templates/spec.md）`);
+      } else {
+        for (const m of matched) seenTypes.add(m.type);
+      }
+    });
+    // ④ 零 EARS 行=断言空转（spec 有功能需求节却无 EARS 行）
+    if (earsLines === 0) {
+      const hasFRSection = lines.some((t) => /^##\s*功能需求/.test(t));
+      if (hasFRSection) {
+        err(spec, 0, 'C9', '功能需求节存在但零 EARS 行——断言空转 fail-closed（验收标准须用六句型定式）');
+      }
+    } else if (seenTypes.size < 2) {
+      // ③ 句型多样性 ≥2
+      err(spec, 0, 'C9', `EARS 句型多样性不足（仅 ${seenTypes.size} 种 <2）——单句型全量易遗漏异常/状态路径（模板纪律：至少覆盖 2 种）`);
+    }
+  }
+}
+
+// ---------- C10 doc-map 代码级触发映射：改码未触关联治理文档 → warn 提醒 ----------
+// 待办 #6 收口（触发已满足：server/ web/ 自建源码已存在）。档位 warn（提醒非阻断——改码是否真需改文档
+// 属判断层，机器只负责提醒"可能漏了"；commit_gate --gate 透传/Stop hook 自动生效，零新接线）。
+// 扫描面：工作区+暂存 diff（git status --porcelain 含未跟踪——PR 未成型时的真实改动面）。
+const DOC_MAP = [
+  { glob: 'server/**/*.java', doc: 'server/UPSTREAM.md', note: 'vendored 树内改动须登记修改摘要' },
+  { glob: /server\/.*Controller.*\.java$|server\/.*vo\/.*\.java$/, doc: 'server/docs/openapi.json', note: '接口/VO 改动须跑契约导出（openapi.write=true）同步黄金文件' },
+  { glob: 'web/package.json', doc: 'CODEBUDDY.md', note: '依赖/脚本变更可能需同步 §3 命令表' },
+  { glob: /web\/src\/.*/, doc: null, note: null }, // web/src 无强关联文档（纯提醒豁免占位——不产生提醒）
+  { glob: 'checks/*.js', doc: 'checks/README.md', note: '检查脚本变更须同步 README 检查表与 C 系列说明' },
+  { glob: 'checks/render_facts.js', doc: 'README.md', note: '事实镜像模板变更须 --write 再生成 GOV-FACTS' },
+  { glob: '.codebuddy/hooks/*.js', doc: 'docs/context-injection.md', note: 'hook 变更须同步注入说明 hook 表' },
+];
+// glob→前缀匹配：把目录段前的通配符剥掉（'checks/*.js'→'checks/'、'server/**/*.java'→'server/'）。
+// 提醒粒度按目录前缀足够（精确到文件名的 glob 语义对"提醒"过严——同目录源码即提示评估）。
+function globToPrefix(glob) {
+  const star = glob.indexOf('*');
+  return star === -1 ? glob : glob.slice(0, star);
+}
+// porcelain 行→路径：**逐行 trim** 后按状态码与路径间首个空格切分。
+// 陷阱（复审 P1-2 亲验实录）：execGit 的整体 trim 只剥第一行行首空格，第 2 行起 ' M path'
+// 行首空格保留——indexOf(' ') 返回 0，slice 把状态码 'M' 混入路径（多文件未暂存即触发，
+// 单文件探针恰好被整体 trim 掩盖）；per-line trim 后两种状态码宽度（'M'/'??'）统一可切。
+function porcelainPath(line) {
+  const t = line.trim();
+  if (!t) return null;
+  const sp = t.indexOf(' ');
+  if (sp === -1) return null;
+  const file = t.slice(sp + 1).trim().replace(/^"|"$/g, '');
+  return file || null;
+}
+function checkDocMap() {
+  const status = execGit('-c core.quotepath=false status --porcelain', 'C10');
+  if (status === null) return; // git 不可用已降级 warn
+  const statusLines = status.split(/\r?\n/);
+  const changed = new Map(); // doc → [来源文件...]（**全收集不 break**——复审 P1-1 修复：
+  // 一个源文件可关联多文档，Controller/VO 改动应同时提醒 UPSTREAM（vendored 摘要）与
+  // openapi.json（契约同步），break 首中即停会令后位规则永久死配置）
+  for (const line of statusLines) {
+    const file = porcelainPath(line);
+    if (!file) continue;
+    for (const m of DOC_MAP) {
+      if (m.doc === null) continue; // 豁免占位（web/src）——不产生提醒
+      const hit = typeof m.glob === 'string' ? file.startsWith(globToPrefix(m.glob)) : m.glob.test(file);
+      if (hit) {
+        if (!changed.has(m.doc)) changed.set(m.doc, []);
+        changed.get(m.doc).push(file);
+      }
+    }
+  }
+  if (changed.size === 0) return;
+  for (const [doc, srcs] of changed) {
+    const note = DOC_MAP.find((m) => m.doc === doc);
+    // doc 自身也在改动集=已同步；否则提醒（doc 未跟踪或不存在同样视为未触——新建也是触）
+    const docChanged = statusLines.some((l) => {
+      const f = porcelainPath(l);
+      return f !== null && (f === doc || f.startsWith(doc + '/'));
+    });
+    if (!docChanged) {
+      warn(doc, 0, 'C10', `改码未触关联文档（${srcs.slice(0, 3).join('、')}${srcs.length > 3 ? ' 等' : ''}）——${note ? note.note : '评估是否需同步'}；确无关请在 commit 中说明`);
+    }
+  }
+}
+
+// ---------- C11 计数类事实双向比对：登记清单 ↔ 实态（漂移即红） ----------
+// 待办 #15① 收口（12-08 审计"计数漂移三批实证"机器化）。两条二元确定性比对（error）：
+// ① ADR 清单：docs/decisions/README.md "现有"行枚举 ↔ docs/decisions/*.md 实态；
+// ② 准则计数：CODEBUDDY §4.2 "agent 工作流 11 条" ↔ coding-discipline.md §5 实际条数。
+// specs 相位结构化归 render_facts 模板（C5 守护），本检查不重复。
+function checkCountFacts() {
+  // ① ADR 清单
+  const adDir = path.join(PROJECT_DIR, 'docs', 'decisions');
+  const actual = fs.existsSync(adDir)
+    ? fs.readdirSync(adDir).filter((f) => /^\d{3}-/.test(f)).sort()
+    : [];
+  const readmeLines = readLines('docs/decisions/README.md');
+  if (readmeLines) {
+    const listLine = readmeLines.find((t) => /现有[:：]/.test(t));
+    if (!listLine) {
+      err('docs/decisions/README.md', 0, 'C11', '缺"现有"清单行——ADR 清单双向比对锚点失效');
+    } else {
+      const mentioned = (listLine.match(/ADR \d{3}/g) || []);
+      const actualIds = actual.map((f) => `ADR ${f.slice(0, 3)}`);
+      const missingInReadme = actualIds.filter((x) => !mentioned.includes(x));
+      const ghostInReadme = mentioned.filter((x) => !actualIds.includes(x));
+      if (missingInReadme.length > 0) {
+        err('docs/decisions/README.md', 0, 'C11', `清单漏列实存 ADR：${missingInReadme.join('、')}（新 ADR 须同 commit 更新清单行）`);
+      }
+      if (ghostInReadme.length > 0) {
+        err('docs/decisions/README.md', 0, 'C11', `清单列出不存在的 ADR：${ghostInReadme.join('、')}（幽灵条目——目录已无此文件）`);
+      }
+    }
+  }
+  // ② 准则计数（CODEBUDDY §4.2 ↔ coding-discipline §5 实数——数字条目 1./2./… 计数）
+  // 防御等级对称（复审 P3-4 修复）：锚行/文件缺失即 err（fail-closed），与 ①ADR 侧一致——
+  // 锚点消失属检查失效形态，静默跳过会让计数比对悄悄变空转
+  const cdLines = readLines('.codebuddy/rules/coding-discipline.md');
+  const cbLines = readLines('CODEBUDDY.md');
+  if (!cdLines) {
+    err('.codebuddy/rules/coding-discipline.md', 0, 'C11', '准则计数源文件不可读——比对锚点失效');
+  } else if (!cbLines) {
+    err('CODEBUDDY.md', 0, 'C11', 'CODEBUDDY.md 不可读——准则计数声明锚点失效');
+  } else {
+    let inSection5 = false;
+    let count = 0;
+    for (const t of cdLines) {
+      if (/^##\s*5\./.test(t)) { inSection5 = true; continue; }
+      if (inSection5 && /^##\s/.test(t)) break;
+      if (inSection5 && /^\d+\.\s/.test(t)) count++;
+    }
+    // 锚行匹配与数字提取用同一正则（防"锚行命中但提取 NaN"的分支落错——行内其他"N 条"字样
+    // 会令宽匹配 find 命中而严提取失败；统一后两者恒一致）
+    const ANCHOR_COUNT_RE = /agent 工作流[^\d]*(\d+)\s*条/;
+    const cbLine = cbLines.find((t) => ANCHOR_COUNT_RE.test(t));
+    if (!cbLine) {
+      err('CODEBUDDY.md', 0, 'C11', '缺"agent 工作流 N 条"声明行——准则计数比对锚点失效（复审 P3-4：fail-closed 对称）');
+    } else if (count === 0) {
+      err('.codebuddy/rules/coding-discipline.md', 0, 'C11', '§5 数字条目计数为零——节结构变更致锚点失效');
+    } else {
+      const declared = Number((cbLine.match(ANCHOR_COUNT_RE) || [])[1]);
+      if (declared !== count) {
+        err('CODEBUDDY.md', 0, 'C11', `准则计数漂移：§4.2 声明 agent 工作流 ${declared} 条，coding-discipline §5 实数 ${count} 条——双向对齐（12-08 审计 context-injection:74 漂移同型根治）`);
+      }
+    }
+  }
+}
+
 // ---------- 汇总输出 ----------
 function main() {
   checkDeadPaths();
@@ -530,6 +743,9 @@ function main() {
   checkFactRefs();
   checkDirMap();
   checkRenameAnnotations();
+  checkEarsSyntax();
+  checkDocMap();
+  checkCountFacts();
 
   const nErr = errors.length;
   const nWarn = warnings.length;

@@ -2,7 +2,7 @@
 
 三端互通（Web / Windows 桌面联网+离线 / 移动端）的膳食营养分析软件。以 VibeCoding（agentic engineering）方式开发，SDD 全链流程，主力工具 CodeBuddy。
 
-> **last_reviewed: 2026-12-14**（活文档集统一要求，C4 守护；改内容时同步更新——本次 server/ 目录行同步 T10）
+> **last_reviewed: 2026-12-15**（活文档集统一要求，C4 守护；改内容时同步更新——本次 server/ 目录行同步 T10）
 
 远程：`https://github.com/promise-qin/nutrition-analysis-system`（私有；HTTPS + Git Credential Manager 认证）
 
@@ -41,7 +41,8 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 <!-- BEGIN:GOV-FACTS -->
 - 治理资产：规则 9 个（3 always + 6 agent-requested）；hook 事件 5 个；checks 脚本 5 个；memory 文件 6 个
 - 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断）
-- 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C8）
+- 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C11）
+- spec 相位（结构化扫描 specs/*/spec.md Status 头）：000-scaffolding=Approved
 - 已实建：000-scaffolding 脚手架（T1-T19 全 19 任务收口，见 specs/README.md 活状态行与 CODEBUDDY §3 真实命令）；待定：营养数据源技术决策（[fact:data-source]，切片 0 数据模型 schema 定稿前）；技术栈已定（ADR 002）
 <!-- END:GOV-FACTS -->
 

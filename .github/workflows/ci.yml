@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # job1 治理面：双引擎检查链（agentsmd-lint + doc_consistency C1-C8）
+  # job1 治理面：双引擎检查链（agentsmd-lint + doc_consistency C1-C11）
   checks:
     name: 治理检查（run_all）
     runs-on: ubuntu-latest

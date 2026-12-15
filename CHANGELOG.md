@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-15 治理：C9/C10/C11 三检查入链（待办 #4/#6/#15① 收口，PR #59）
+- **C9 EARS 句式**（待办 #4，error 档）：specs/*/spec.md 功能需求节（_templates 豁免）三规则+空转防护——六句型定式命中（EARS 官方五句型+组合=仓内速查表，`normalizeEarsLine` 剥星号/列表标记/FR 前缀统一匹配）/一行一"系统应"/句型多样性 ≥2/零 EARS 行 fail-closed。**校准驱动修正三轮**：子行缩进形态（首版行首锚漏缩进子行 7 处误报）→ FR 前缀形态 → 事件驱动收尾词扩"后"（FR-005"当…且…后"复合触发，005 校准实证）。**C9d 范围决策（登记不静默缺漏）**：原待办"响应可测性锚点"经 000 spec.md（Approved）逐行校准——合规行半数无机械锚定词（"构建成功/页面可访问"类），可测性检查无法不误报机械化，按判据三问归指令层（模板"可测性纪律"注释承载）。红绿四探针：非定式行/双"系统应"/单句型（补改基线行后触发——首探针漏改基线行属探针设计错误非检查缺陷）/零 EARS 行
+- **C10 doc-map 提醒**（待办 #6，warn 档）：源码改动（porcelain 工作区+暂存含未跟踪）↔ 关联治理文档映射（server/**→UPSTREAM / Controller+VO→openapi.json / web package.json→CODEBUDDY / checks/*→checks/README / render_facts→README / hooks→context-injection），改码未触关联文档 → warn（提醒非阻断：机器只提醒"可能漏了"，是否真需同步属判断层；commit_gate --gate 与 Stop hook 自动透传，零新接线）。红绿：改码未触 README → warn 精确出现；真实触 README → warn 消（touch 不行——porcelain 只看内容差异，用真实内容修改验证）
+- **C11 计数双向比对**（待办 #15①，error 档）：①ADR 清单双向（README"现有"行↔目录实态——漏列/幽灵双向红）②准则计数双向（CODEBUDDY §4.2"N 条"↔coding-discipline §5 实数）——12-08 审计"计数漂移三批实证"根治。**specs 相位入结构化数据源**：render_facts 增 `spec 相位`行（GOV-FACTS，三件套 spec.md Status 头扫描，C5 守护——Status 翻转探针即红）+ C1-C8→C1-C11 文档同步八处（checks/README 表三行/CODEBUDDY §2§3/run_all 两注释/ci.yml:22——PR #57 同位置漏网教训内化）
+- **实施中自抓三处实现 bug**（红绿验证环节的价值实证，testing.md §3）：①C10 porcelain 偏移坑——execGit 返回值整体 trim 剥掉行首空格+状态码宽度不一（"M"1 字符/"??"2 字符），固定 slice 偏移切不可靠，改按状态码与路径间首个空格切分；②C10 glob→前缀误算——`'checks/*.js'.replace(/\*/g,'')` 得 `'checks/.js'`（通配符后缀残留），改 globToPrefix（通配符前目录段）；③C9 探针③首版漏改基线行（spec 实际两句型≥2 合规，非检查缺陷）——探针设计本身也需校准
+- **合并前独立证伪复审（全流程档）抓出 P1×2/P2×1/P3×6 当场修复闭环**：**P1-1 C10 映射遮蔽**——DOC_MAP 首中即 break 令 Controller/VO→openapi.json 与 render_facts→README 两条映射永久死配置（前缀规则吞掉全部 server/ 与 checks/ 文件）→ 修复=**全收集不 break**（语义升级：Controller 改动同时提醒 UPSTREAM+openapi.json 双文档——本就该如此）；**P1-2 C10 多行未暂存解析缺陷**——整体 trim 只剥第一行行首，第 2 行起状态码 'M' 混入路径（单文件探针恰好被掩盖）→ 修复=porcelainPath per-line trim；**P2-1 本 PR 未 bump last_reviewed 自引 3 条 C4b warn**（检查链自抓现行——修复=三文件 bump 12-15）；P3-4 C11 锚行缺失 fail-open 不对称 → fail-closed 对称修复（含锚行正则统一——宽匹配 find+严提取 NaN 分支落错问题）；P3-1/2/3/6 正则边角潜在面登记观察（单字符复合条件/FR 前缀变体/无锚句中匹配/注释块中缝——现无触发形态，Surgical Changes 不动）；P3-5 计数口径修正（"八处"实为含 checks/README:12 引擎行+doc_consistency.js:3 头注的完整同步面）
+- 红绿实录：C9×4 / C10×2+修复后双映射亲验 / C11×3+P3-4 锚点红 / 相位×1（Status 翻转→C5 红）；全链 run_all exit 0（复审修复后 0 warning）
+
 ### Fixed — 2026-12-15 web：pnpm overrides 迁移 pnpm-workspace.yaml（eslint-scope 钉版复活，PR #58）
 - **首次全栈启动验证暴露**（用户在 IDEA 实跑 `corepack pnpm install`）：pnpm 12 打 WARN `"pnpm" field in package.json is no longer read`——`web/package.json` 的 `pnpm.overrides.eslint-scope: 9.1.2` 钉版**静默失效**（pnpm v11+ 不再读 package.json#pnpm，官方迁移指南 pnpm.io/migration 核实）。当时零功能影响（锁文件已解析 9.1.2 唯一、CI frozen install 按锁装），风险在未来本地重新解析时钉版不生效、eslint-scope 漂移
 - **迁移（用户拍板方案①）**：新建 `web/pnpm-workspace.yaml`（overrides 钉版+注释；packages 省略=workspace 仅含根包，单项目无 monorepo 副作用——官方 settings 文档）+ 删 package.json 死配置 5 行。官方 codemod 存在但单键 3 行手写（引工具属过度工程）
