@@ -3,7 +3,7 @@
  * 总入口：双引擎检查链（ADR 001 增补七）——成熟基座 + 自研完善。
  * 引擎 1（通用面）：@agentwares/agentsmd-lint —— dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分。
  *   零安装调用（npx -y）；不可用时降级为警告不失败（工具缺失≠漂移）。
- * 引擎 2（项目事实面）：doc_consistency.js —— C1-C11 项目特有断言（C5 事实镜像/C4b 日期滞后/C7 目录地图反向/C8 禁改名注解/C9 EARS 句式/C10 doc-map 提醒/C11 计数比对）。
+ * 引擎 2（项目事实面）：doc_consistency.js —— C1-C12 项目特有断言（C5 事实镜像/C4b 日期滞后/C7 目录地图反向/C8 禁改名注解/C9 EARS 句式/C10 doc-map 提醒/C11 计数比对/C12 C 系列表述单一事实源）。
  * 用法：node checks/run_all.js [--hook|--gate]
  *   --hook：Stop hook 模式——透传 doc_consistency --hook 语义（HARD_BLOCK 联动不变）。
  *   --gate：PreToolUse commit_gate 门禁语境——跳过引擎 1（npx 延迟+豁免噪音），引擎 2 普通模式（exit 1=有 error）。
@@ -52,7 +52,7 @@ function main() {
     }
   }
 
-  // --- 引擎 2：自研层（C1-C11；--hook 语义透传；--gate 普通模式跑：exit 1=有 error，输出即门禁 detail）---
+  // --- 引擎 2：自研层（C1-C12；--hook 语义透传；--gate 普通模式跑：exit 1=有 error，输出即门禁 detail）---
   const dcArgs = HOOK_MODE ? ['checks/doc_consistency.js', '--hook'] : ['checks/doc_consistency.js'];
   const e2 = runEngine('doc_consistency', 'node', dcArgs);
   if (GATE_MODE && e2.code === 1) {
