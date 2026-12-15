@@ -63,7 +63,7 @@
          季度审查删除过时内容（宪法 §文档即活工件为锚点）；
          规则/宪法变更→当次核对 .codebuddy/hooks/ 注入内容一致性（双 hook 为正文的摘录）；
          同步对象不靠枚举（2026-12-07 事故：固定四项漏了 15 个文件）→ 跑 `node checks/doc_consistency.js` 按红项修：
-         C1 死路径 / C2 清单 / C4 活文档 last_reviewed / C5 事实镜像 / C6 事实引用
+         C1-C11 全系列（清单见 checks/README.md——同步对象不靠枚举）
          （另：收尾两清单见 coding-discipline 第 9 条——Left undone/Decisions for you，承诺落 pending-rules 任务待办区）
      4.7 文档与事实冲突：文档与代码/ADR/登记表冲突时，以代码和 ADR 为准，并在回复中列出发现的不一致——
          不改代码迁就文档（agent 对过时指令的盲从是实证风险，arXiv 2610.30571）

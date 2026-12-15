@@ -1,6 +1,6 @@
 # 项目结构与上下文注入说明
 
-> **last_reviewed: 2026-12-14**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档——本次 T15 治理回填：§二 CODEBUDDY 职责行、§三 rules 表 frontend-web 行、§三 hooks 待实装行、§四 checks 端级入口行、§七 五层程序化行、§十 空置表改切片 3+T15 收口口径）
+> **last_reviewed: 2026-12-15**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档——本次 T15 治理回填：§二 CODEBUDDY 职责行、§三 rules 表 frontend-web 行、§三 hooks 待实装行、§四 checks 端级入口行、§七 五层程序化行、§十 空置表改切片 3+T15 收口口径）
 > 本文是《VibeCoding 规范与最佳实践研究报告》（docs/research/）与 ADR 001 在本项目的操作手册：
 > 谁在什么时候被自动注入、谁需要显式触发、各目录职责与相互影响。
 > 机制依据：CodeBuddy 官方文档《规则》《记忆》《Skills》《Hooks》《上下文》五页 + CLI《权限规则》《安全中心》两页。
@@ -137,7 +137,7 @@
 ### checks/（可机械验证检查脚本）
 
 - **职责**：lint/typecheck/test 入口脚本，供 tasks.md verify 步骤引用、Stop hook 完成契约调用。命名小写下划线、退出码 0/1。
-- **已实装**：`doc_consistency.js`（纯 Node 零依赖）——治理层漂移守卫：C1 死路径（8 个核心治理文档）/ C2 memory 清单双向一致性 / C3 关键声明断言（always 规则、hook 文件、settings 五事件、.gitkeep 跟踪态等）/ C4 新鲜度（缺 last_reviewed → error；>90 天 → warn）/ C4b 日期滞后启发式 / C5 事实镜像 / C6 事实引用 / C7 目录地图反向比对。挂 Stop hook（--hook 模式，HARD_BLOCK=true 阻断档，2026-12-04 观察期零误报后翻转）。决策依据 ADR 001 增补五/增补九。
+- **已实装**：`doc_consistency.js`（纯 Node 零依赖）——治理层漂移守卫：C1 死路径（8 个核心治理文档）/ C2 memory 清单双向一致性 / C3 关键声明断言（always 规则、hook 文件、settings 五事件、.gitkeep 跟踪态等）/ C4 新鲜度（缺 last_reviewed → error；>90 天 → warn）/ C4b 日期滞后启发式 / C5 事实镜像 / C6 事实引用 / C7 目录地图反向比对 / C8 禁改名注解 / C9 EARS 句式 / C10 doc-map 提醒 / C11 计数比对（清单见 checks/README.md）。挂 Stop hook（--hook 模式，HARD_BLOCK=true 阻断档，2026-12-04 观察期零误报后翻转）。决策依据 ADR 001 增补五/增补九。
 - **端级入口实态（T15 回填后）**：端级 lint/test 入口由工程承载（web=`pnpm lint`/`pnpm typecheck`，server=OpenApiSpecTest+Spotless/Checkstyle，命令集见 CODEBUDDY §3），checks/ 侧不重复包装；Stop 完成契约扩展至代码维度挂首个业务代码相位。
 
 ---
@@ -221,7 +221,7 @@
 5. **always 配额纪律**：新增 always 需极强理由；默认走 agent-requested。单条 >1 万字符或 always 合计 >10 万字符触发官方告警线。
 6. **CODEBUDDY.md 有无的连锁**：存在时 AGENTS.md 失效；将来跨工具协作建薄 AGENTS.md 指针即可（切换成本 ≈ 1 文件，ADR 001 决策）。
 7. **约束四层分工**：判断型→规则（ceiling）；必达文本→双 hook 注入（软送达）；人审→ask；硬红线→deny/未来 PreToolUse+Stop（floor）。"enforce the floor, instruct the ceiling"。
-8. **同步义务（§4.5）**：结构性变化（规则/hooks/permissions/目录增删）当次同步受影响文档——同步对象不靠枚举（2026-12-07 事故：固定四项漏了 15 个文件），跑 `node checks/doc_consistency.js` 按红项修（C1 死路径/C2 清单/C4 活文档/C5 事实镜像/C6 事实引用）。防"靠记忆执行同步"的失效（ADR 001 增补四/增补九教训）。
+8. **同步义务（§4.5）**：结构性变化（规则/hooks/permissions/目录增删）当次同步受影响文档——同步对象不靠枚举（2026-12-07 事故：固定四项漏了 15 个文件），跑 `node checks/doc_consistency.js` 按红项修（C1-C11 全系列，清单见 checks/README.md）。防"靠记忆执行同步"的失效（ADR 001 增补四/增补九教训）。
 9. **渐进式规范**（§4.4）：新要求发现→memory/pending-rules.md 暂存→判据三问分流→批量定稿；分界口诀：要 agent 做或不做→规范要求；仅记录知识→文档。
 
 ---
@@ -242,4 +242,4 @@
 | desktop/mobile 端级规则正文 | .codebuddy/rules/desktop\|mobile.md | 占位骨架，正文填充挂切片 3（2026-12-08 壳取舍拍板）——frontend-web 已随 T15 落地（真实命令锚） |
 | 代码维度 hooks 扩展 | .codebuddy/hooks/ + settings.json | PreToolUse 危险命令拦截 + Stop 完成契约扩展至代码维度（文档维度与 commit 门禁已实装；端级命令已回填 CODEBUDDY §3；实施标准见 ADR 001 增补三，挂首个业务代码相位） |
 | 契约细则 | .codebuddy/rules/api-contracts.md + specs/*/contracts/ | 三端数据模型与变更流程 |
-| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | spec/plan/tasks 三件套已过评审门（PR #19/#22/#25）；implement 相位 T1-T16 已完成（T1 vendor PR #27 / T2 compose / T4 sql 导入 / T8 前端骨架 / T18 trailer 验证 / T3 后端首建 / T5 启动健康 / T6+T7 契约黄金文件+红绿 / T9+T11 类型管线+lint / T10 后端 lint / T12+T13+T14 CI 双 job+契约红绿 PR #53 / T15 治理回填 / T16 @PermitAll 全仓审计——31 处判定落 permitall-audit.md，处理项 3 条转 pending-rules）；审计遗留 T17/T19 解锁待做（每任务新会话，进度见 specs/README.md 活状态行） |
+| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | spec/plan/tasks 三件套已过评审门（PR #19/#22/#25）；implement 相位 T1-T19 已完成（T1 vendor PR #27 / T2 compose / T4 sql 导入 / T8 前端骨架 / T18 trailer 验证 / T3 后端首建 / T5 启动健康 / T6+T7 契约黄金文件+红绿 / T9+T11 类型管线+lint / T10 后端 lint / T12+T13+T14 CI 双 job+契约红绿 PR #53 / T15 治理回填 / T16 @PermitAll 全仓审计——31 处判定落 permitall-audit.md，处理项 3 条转 pending-rules）；**T17 isPathValid 补丁+T19 三坑断言已完成（PR #56）——implement 相位 19/19 全部收口（2026-12-14）；治理后续 C8-C11 入链见 PR #57/#59；进度见 specs/README.md 活状态行** |
