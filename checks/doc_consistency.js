@@ -625,26 +625,34 @@ function globToPrefix(glob) {
   const star = glob.indexOf('*');
   return star === -1 ? glob : glob.slice(0, star);
 }
+// porcelain 行→路径：**逐行 trim** 后按状态码与路径间首个空格切分。
+// 陷阱（复审 P1-2 亲验实录）：execGit 的整体 trim 只剥第一行行首空格，第 2 行起 ' M path'
+// 行首空格保留——indexOf(' ') 返回 0，slice 把状态码 'M' 混入路径（多文件未暂存即触发，
+// 单文件探针恰好被整体 trim 掩盖）；per-line trim 后两种状态码宽度（'M'/'??'）统一可切。
+function porcelainPath(line) {
+  const t = line.trim();
+  if (!t) return null;
+  const sp = t.indexOf(' ');
+  if (sp === -1) return null;
+  const file = t.slice(sp + 1).trim().replace(/^"|"$/g, '');
+  return file || null;
+}
 function checkDocMap() {
   const status = execGit('-c core.quotepath=false status --porcelain', 'C10');
   if (status === null) return; // git 不可用已降级 warn
-  const changed = new Map(); // doc → [来源文件...]
-  for (const line of status.split(/\r?\n/)) {
-    // execGit 返回值已整体 trim——porcelain 行首空格被剥；状态码宽度不一（"M" 1 字符 / "??" 2 字符），
-    // 固定偏移切不可靠——按状态码与路径间的首个空格切分（execGit 的 trim 是既有契约，适配而非改它）
-    if (!line.trim()) continue;
-    const sp = line.indexOf(' ');
-    if (sp === -1) continue;
-    const file = line.slice(sp + 1).trim().replace(/^"|"$/g, ''); // 剥状态码与引号（中文路径）
+  const statusLines = status.split(/\r?\n/);
+  const changed = new Map(); // doc → [来源文件...]（**全收集不 break**——复审 P1-1 修复：
+  // 一个源文件可关联多文档，Controller/VO 改动应同时提醒 UPSTREAM（vendored 摘要）与
+  // openapi.json（契约同步），break 首中即停会令后位规则永久死配置）
+  for (const line of statusLines) {
+    const file = porcelainPath(line);
     if (!file) continue;
     for (const m of DOC_MAP) {
+      if (m.doc === null) continue; // 豁免占位（web/src）——不产生提醒
       const hit = typeof m.glob === 'string' ? file.startsWith(globToPrefix(m.glob)) : m.glob.test(file);
       if (hit) {
-        if (m.doc) {
-          if (!changed.has(m.doc)) changed.set(m.doc, []);
-          changed.get(m.doc).push(file);
-        }
-        break;
+        if (!changed.has(m.doc)) changed.set(m.doc, []);
+        changed.get(m.doc).push(file);
       }
     }
   }
@@ -652,11 +660,9 @@ function checkDocMap() {
   for (const [doc, srcs] of changed) {
     const note = DOC_MAP.find((m) => m.doc === doc);
     // doc 自身也在改动集=已同步；否则提醒（doc 未跟踪或不存在同样视为未触——新建也是触）
-    const docChanged = status.split(/\r?\n/).some((l) => {
-      const sp = l.indexOf(' ');
-      if (sp === -1) return false;
-      const f = l.slice(sp + 1).trim().replace(/^"|"$/g, '');
-      return f === doc || f.startsWith(doc + '/');
+    const docChanged = statusLines.some((l) => {
+      const f = porcelainPath(l);
+      return f !== null && (f === doc || f.startsWith(doc + '/'));
     });
     if (!docChanged) {
       warn(doc, 0, 'C10', `改码未触关联文档（${srcs.slice(0, 3).join('、')}${srcs.length > 3 ? ' 等' : ''}）——${note ? note.note : '评估是否需同步'}；确无关请在 commit 中说明`);
@@ -694,9 +700,15 @@ function checkCountFacts() {
     }
   }
   // ② 准则计数（CODEBUDDY §4.2 ↔ coding-discipline §5 实数——数字条目 1./2./… 计数）
+  // 防御等级对称（复审 P3-4 修复）：锚行/文件缺失即 err（fail-closed），与 ①ADR 侧一致——
+  // 锚点消失属检查失效形态，静默跳过会让计数比对悄悄变空转
   const cdLines = readLines('.codebuddy/rules/coding-discipline.md');
   const cbLines = readLines('CODEBUDDY.md');
-  if (cdLines && cbLines) {
+  if (!cdLines) {
+    err('.codebuddy/rules/coding-discipline.md', 0, 'C11', '准则计数源文件不可读——比对锚点失效');
+  } else if (!cbLines) {
+    err('CODEBUDDY.md', 0, 'C11', 'CODEBUDDY.md 不可读——准则计数声明锚点失效');
+  } else {
     let inSection5 = false;
     let count = 0;
     for (const t of cdLines) {
@@ -704,9 +716,16 @@ function checkCountFacts() {
       if (inSection5 && /^##\s/.test(t)) break;
       if (inSection5 && /^\d+\.\s/.test(t)) count++;
     }
-    const cbLine = cbLines.find((t) => /agent 工作流.*\d+\s*条/.test(t));
-    if (cbLine && count > 0) {
-      const declared = Number((cbLine.match(/agent 工作流[^\d]*(\d+)\s*条/) || [])[1]);
+    // 锚行匹配与数字提取用同一正则（防"锚行命中但提取 NaN"的分支落错——行内其他"N 条"字样
+    // 会令宽匹配 find 命中而严提取失败；统一后两者恒一致）
+    const ANCHOR_COUNT_RE = /agent 工作流[^\d]*(\d+)\s*条/;
+    const cbLine = cbLines.find((t) => ANCHOR_COUNT_RE.test(t));
+    if (!cbLine) {
+      err('CODEBUDDY.md', 0, 'C11', '缺"agent 工作流 N 条"声明行——准则计数比对锚点失效（复审 P3-4：fail-closed 对称）');
+    } else if (count === 0) {
+      err('.codebuddy/rules/coding-discipline.md', 0, 'C11', '§5 数字条目计数为零——节结构变更致锚点失效');
+    } else {
+      const declared = Number((cbLine.match(ANCHOR_COUNT_RE) || [])[1]);
       if (declared !== count) {
         err('CODEBUDDY.md', 0, 'C11', `准则计数漂移：§4.2 声明 agent 工作流 ${declared} 条，coding-discipline §5 实数 ${count} 条——双向对齐（12-08 审计 context-injection:74 漂移同型根治）`);
       }
