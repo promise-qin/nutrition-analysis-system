@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 文档一致性检查（C1-C11）——治理层漂移的机械守卫。
+ * 文档一致性检查（C1-C12）——治理层漂移的机械守卫。
  * 用途：1) 日常手动运行；2) Stop hook 完成契约调用（--hook 模式）。
  * 设计原则（ADR 001 增补五）：宁可漏报不误报——二元确定性检查设 error，
  * 启发式检查（新鲜度阈值）设 warn；零依赖（Node 标准库），与 hooks 同构。
@@ -733,6 +733,55 @@ function checkCountFacts() {
   }
 }
 
+// ---------- C12 C 系列表述单一事实源：结构性文档 C1-Cx 表述 ↔ 本文件实际实现上限 ----------
+// 根治待办（2026-12-15 登记，同批销项）：C 系列范围表述三次同型漂移（PR #39 漏 context-injection、
+// PR #57 漏 ci.yml:22、PR #59 再漏 context-injection §四）——人工枚举同步清单必然有漏。
+// 根治形态：**代码即单一事实源**——err/warn 调用的 'C\d+' 编号字面量集合 = 实际实现面，
+// 7 个结构性文档的 C1-Cx 表述与之双向比对（超前/落后均 error，纯二元确定性）。
+// 检查面（活描述文档）：CODEBUDDY / checks/README / checks/run_all / checks/render_facts /
+// README / docs/context-injection / .github/workflows/ci.yml（+本文件头注）。
+// 豁免（登记类文件，天然时点语义）：CHANGELOG（append-only）/ specs/**（快照+登记）/
+// memory/decisions+pitfalls（时点流水）。
+const C12_SCOPE_DOCS = [
+  'CODEBUDDY.md',
+  'checks/README.md',
+  'checks/run_all.js',
+  'checks/render_facts.js',
+  'README.md',
+  'docs/context-injection.md',
+  '.github/workflows/ci.yml',
+  'checks/doc_consistency.js', // 自身头注（本函数实装后先落后一格——首跑红项即工作演示）
+];
+function checkCSeriesRange() {
+  // 事实源：本文件源码中 'C\d+('C4b' 形态) 编号字面量 → 数字上限
+  const self = fs.readFileSync(path.join(PROJECT_DIR, 'checks', 'doc_consistency.js'), 'utf8');
+  const codes = new Set();
+  for (const m of self.matchAll(/'C(\d+)(b)?'/g)) codes.add(Number(m[1]));
+  if (codes.size === 0) {
+    err('checks/doc_consistency.js', 0, 'C12', '源码 C 编号字面量提取为零——事实源锚点失效');
+    return;
+  }
+  const actualMax = Math.max(...codes);
+  for (const doc of C12_SCOPE_DOCS) {
+    const lines = readLines(doc);
+    if (!lines) continue; // C1 已报缺失
+    lines.forEach((text, i) => {
+      // 历史叙事豁免（窄判据）：行内 C1-Cx 表述描述的是过去时点范围——判据=同句含过去式事故/
+      // 时点叙事标记（"漏网/事故形态/时点"）。宽日期豁免会误放活声明行（context-injection:224
+      // 含"2026-12-07 事故"字样但其 C 范围表述是当前活声明——首版教训，勿在豁免例子里写具体范围数字）。
+      if (/事故形态|漏网下|时点快照/.test(text)) return;
+      for (const m of text.matchAll(/C1-C(\d+)/g)) {
+        const declared = Number(m[1]);
+        if (declared > actualMax) {
+          err(doc, i + 1, 'C12', `超前声明 C1-C${declared}（实际实现至 C${actualMax}）——表述承诺了不存在的检查`);
+        } else if (declared < actualMax) {
+          err(doc, i + 1, 'C12', `落后声明 C1-C${declared}（实际已实现至 C${actualMax}）——新检查入链时漏同步本处（三次同型漂移根治对象）`);
+        }
+      }
+    });
+  }
+}
+
 // ---------- 汇总输出 ----------
 function main() {
   checkDeadPaths();
@@ -746,6 +795,7 @@ function main() {
   checkEarsSyntax();
   checkDocMap();
   checkCountFacts();
+  checkCSeriesRange();
 
   const nErr = errors.length;
   const nWarn = warnings.length;

@@ -9,7 +9,7 @@
 ## 总入口：run_all.js（ADR 001 增补七，双引擎）
 
 - 引擎 1（通用面）：@agentwares/agentsmd-lint（npx 零安装）——dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分；--min-score 60 门槛（dev-env/test 豁免已随 T15 治理回填解除——CODEBUDDY §3 已有真实命令）。不可用时降级警告不失败。
-- 引擎 2（项目事实面）：doc_consistency.js（C1-C11，零依赖 Node）。
+- 引擎 2（项目事实面）：doc_consistency.js（C1-C12，零依赖 Node）。
 - 调用：`node checks/run_all.js`（日常）/ `--gate`（PreToolUse commit_gate 调用，跳过引擎 1）；Stop hook 直调 `node checks/doc_consistency.js --hook`（不经 run_all——hook 模式免引擎 1 的 npx 延迟）。
 
 ## 禁改名注解扫描：prop_name_scan.js（C8 载体，双形态）

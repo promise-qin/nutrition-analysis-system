@@ -11,6 +11,7 @@
 - [ ] 已读全部删除行（`git diff origin/main...HEAD -U0 | grep -E '^-[^-]'`）——被删的错误处理/校验是静默行为变更
 - [ ] 新增的 `skip|disable|block|exclude|TODO` 均可追溯到任务
 - [ ] 规则/配置文件改动（`CODEBUDDY.md` `.codebuddy/`）已单列说明
+- [ ] 结构性表述变更（C 系列/任务计数/清单）已全仓 grep 引用核对——历史登记白名单（CHANGELOG/specs/memory 流水）外零残留（2026-12-15 立项：C 系列表述三次同型漂移根治配套；C12 会拦活文档，本条管登记豁免面）
 - [ ] `node checks/run_all.js` 全绿
 
 ## 合并前事实性复审（coding-discipline 第 11 条，2026-12-12 立规）

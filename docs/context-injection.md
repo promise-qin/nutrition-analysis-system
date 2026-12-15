@@ -221,7 +221,7 @@
 5. **always 配额纪律**：新增 always 需极强理由；默认走 agent-requested。单条 >1 万字符或 always 合计 >10 万字符触发官方告警线。
 6. **CODEBUDDY.md 有无的连锁**：存在时 AGENTS.md 失效；将来跨工具协作建薄 AGENTS.md 指针即可（切换成本 ≈ 1 文件，ADR 001 决策）。
 7. **约束四层分工**：判断型→规则（ceiling）；必达文本→双 hook 注入（软送达）；人审→ask；硬红线→deny/未来 PreToolUse+Stop（floor）。"enforce the floor, instruct the ceiling"。
-8. **同步义务（§4.5）**：结构性变化（规则/hooks/permissions/目录增删）当次同步受影响文档——同步对象不靠枚举（2026-12-07 事故：固定四项漏了 15 个文件），跑 `node checks/doc_consistency.js` 按红项修（C1-C11 全系列，清单见 checks/README.md）。防"靠记忆执行同步"的失效（ADR 001 增补四/增补九教训）。
+8. **同步义务（§4.5）**：结构性变化（规则/hooks/permissions/目录增删）当次同步受影响文档——同步对象不靠枚举（2026-12-07 事故：固定四项漏了 15 个文件），跑 `node checks/doc_consistency.js` 按红项修（C1-C12 全系列，清单见 checks/README.md）。防"靠记忆执行同步"的失效（ADR 001 增补四/增补九教训）。
 9. **渐进式规范**（§4.4）：新要求发现→memory/pending-rules.md 暂存→判据三问分流→批量定稿；分界口诀：要 agent 做或不做→规范要求；仅记录知识→文档。
 
 ---
