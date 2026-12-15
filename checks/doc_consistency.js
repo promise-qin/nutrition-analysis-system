@@ -741,7 +741,7 @@ function checkCountFacts() {
 // 检查面（活描述文档）：CODEBUDDY / checks/README / checks/run_all / checks/render_facts /
 // README / docs/context-injection / .github/workflows/ci.yml（+本文件头注）。
 // 豁免（登记类文件，天然时点语义）：CHANGELOG（append-only）/ specs/**（快照+登记）/
-// memory/decisions+pitfalls（时点流水）。
+// memory/decisions+pitfalls（时点流水）/ docs/decisions/**（ADR 历史时点叙事——复审 P2-3 补）。
 const C12_SCOPE_DOCS = [
   'CODEBUDDY.md',
   'checks/README.md',
@@ -753,7 +753,9 @@ const C12_SCOPE_DOCS = [
   'checks/doc_consistency.js', // 自身头注（本函数实装后先落后一格——首跑红项即工作演示）
 ];
 function checkCSeriesRange() {
-  // 事实源：本文件源码中 'C\d+('C4b' 形态) 编号字面量 → 数字上限
+  // 事实源：本文件源码中带单引号的 'C\d+'（含 'C4b' 形态）字面量集合 → 数字上限。
+  // 提取面=全文件带引号字面量（不限于 err/warn 调用——含 caller 参数/比较字面量，复审 P3-2
+  // 如实修正：当前等价 max 不变；保守性=残留低位字面量不抬高 max，无漏报风险）
   const self = fs.readFileSync(path.join(PROJECT_DIR, 'checks', 'doc_consistency.js'), 'utf8');
   const codes = new Set();
   for (const m of self.matchAll(/'C(\d+)(b)?'/g)) codes.add(Number(m[1]));
@@ -769,7 +771,7 @@ function checkCSeriesRange() {
       // 历史叙事豁免（窄判据）：行内 C1-Cx 表述描述的是过去时点范围——判据=同句含过去式事故/
       // 时点叙事标记（"漏网/事故形态/时点"）。宽日期豁免会误放活声明行（context-injection:224
       // 含"2026-12-07 事故"字样但其 C 范围表述是当前活声明——首版教训，勿在豁免例子里写具体范围数字）。
-      if (/事故形态|漏网下|时点快照/.test(text)) return;
+      if (/事故形态|时点快照/.test(text)) return;
       for (const m of text.matchAll(/C1-C(\d+)/g)) {
         const declared = Number(m[1]);
         if (declared > actualMax) {
