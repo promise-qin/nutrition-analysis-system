@@ -1,0 +1,18 @@
+// 001 T4：en 资源——镜像 typeof zh 的键结构（缺 key/多 key 编译红，防两语言键漂移）
+import type zh from './zh';
+
+// DeepMutable：剥离 as const 的 readonly 与字面量类型（值本身可不同语言），保留键形状
+type DeepMutable<T> = {
+  -readonly [K in keyof T]: T[K] extends string ? string : DeepMutable<T[K]>;
+};
+
+const en: DeepMutable<typeof zh> = {
+  notImplemented: {
+    title: 'This admin panel is not implemented',
+  },
+  common: {
+    toggleLanguage: 'Switch language',
+  },
+};
+
+export default en;
