@@ -10,7 +10,7 @@
 - **技术栈**：React 18.3.1 + TypeScript 5.9 + Vite 8.4.2 + antd 6.7.3 + ProComponents 3.1.16-1（000 骨架既有，ADR 002）。**新增依赖四件、全部精确钉版（无 `^`，ADR 002 版本链锁定纪律）**：
   - `react-router@7.18.7`——registry 核查：latest 8.5.4 的 peerDeps `react >=19.2.7` 与本仓 React 18.3.1 冲突；7.18.7 peerDeps `react >=18` 兼容、engines `node >=20`；MIT、Remix Software、SLSA provenance、maintainers brophawg11/mjackson
   - `swr@2.5.1`——已是 pro-components@3.1.16-1 传递依赖（提为直接依赖以稳定 API 面）；peerDeps `react ^16.11||^17||^18||^19` 兼容；MIT、vercel、provenance
-  - `i18next@27.2.13` + `react-i18next@18.0.3`——react-i18next peerDeps `react >=18` + `i18next >=27.0.1` 均满足；i18next engines `node >=22`（本仓 ≥22.12 兼容）；MIT、maintainers jamuhl/adrai、provenance
+  - `i18next@27.2.12` + `react-i18next@18.0.3`——react-i18next peerDeps `react >=18` + `i18next >=27.0.1` 均满足；i18next engines `node >=22`（本仓 ≥22.12 兼容）；MIT、maintainers jamuhl/adrai、provenance。**2026-12-16 tasks 相位复核修正：原核查版 27.2.13 发布于 2026-12-15（0 天冷却），pnpm 12 minimumReleaseAge 默认 1440 分钟会拦（T11 eslint 同型坑），改锁 27.2.12（2026-12-11 发布，同 minor 线，元数据逐项复验）**
 - **架构**：纯前端消费既有 API（spec 假设：零后端改动、零新契约）。Vite dev 代理 `/admin-api` → `http://127.0.0.1:48080`（**后端默认端口 48080**，`application-local.yaml:2`——复审修正：初稿误写 18080，该端口是 T5 验证端口覆盖机制的临时参数非运行配置）。类型一律取 `src/api/types/` 契约生成物（frontend-web 规则 §3，gen:api 管线复用）。web/src 目录结构：`api/`（client+手写类型）、`router/`、`layouts/`、`pages/`、`locales/`、`hooks/`、`theme/`（kebab-case 文件名，CODEBUDDY §5）。
 - **数据**：无新数据模型（59 表均为芋道既有）。前端持久化仅 localStorage 四键（accessToken/refreshToken/主题/语言）+ 租户选中 id；XSS 边界见风险节。
 - **合规**：每请求携带 `tenant-id` 请求头（TenantSecurityWebFilter 每请求强制校验，spec 假设）；租户隔离负向验证脚本化（SC-002）；Design Token only 禁硬编码色（FR-010）。
@@ -51,7 +51,7 @@
 ### D. 管理页（→ FR-003/FR-004/FR-005/FR-006）
 
 8. **五管理面**（`src/pages/`，ProTable + ModalForm/ProForm CRUD 模式）：
-   - 用户管理：分页列表（SWR）/创建/编辑/启停/重置密码/分配角色（`/system/user/create`、`/system/user/update`、`/system/user/update-status`、`/system/user/update-password` 等 33 个 system 控制器既有端点，openapi.json 契约类型直接引用）；停用即时生效（后端 validateUserStatus 拒绝登录）
+   - 用户管理：分页列表（**ProTable `request` 直调 client wrapper，分页/筛选由 ProTable 接管**——2026-12-16 tasks 相位用户拍板澄清：原稿"分页列表（SWR）"措辞与 ProTable 官方设计接口（request 自管分页触发重请求）有解释分歧，定案为 ProTable 管列表分页、SWR 承载非分页数据（菜单/权限信息/租户下拉/详情），SWRConfig 引入决策不变）/创建/编辑/启停/重置密码/分配角色（`/system/user/create`、`/system/user/update`、`/system/user/update-status`、`/system/user/update-password` 等 33 个 system 控制器既有端点，openapi.json 契约类型直接引用）；停用即时生效（后端 validateUserStatus 拒绝登录）
    - 角色管理：CRUD + **菜单权限分配**（`/system/permission/assign-role-menu`——MenuVO 树勾选 Tree 组件）；删除带用户时级联解除（后端 processRoleDeleted 既有）；内置角色删除被拒（FR-004）
    - 部门管理：树形展示（Tree）+ 新增/编辑/删除（含子部门拒绝——后端既有约束）
    - 租户管理：CRUD + 套餐绑定（TenantSaveReqVO：packageId）+ 启停（停用后 validTenant 1 分钟缓存窗口，spec 验收含容差）
@@ -67,6 +67,7 @@
     - localStorage 持久化 + 无选择时 `matchMedia('(prefers-color-scheme: dark)')` 监听系统偏好（FR-010 三条全落位）
     - Design Token only：组件色值一律 `theme.useToken()` 取，禁硬编码（PR 走查为主；implement 相位评估 stylelint 规则可行性，不强预设）
 11. **i18n 框架层**（`src/locales/`）：i18next + react-i18next，`useTranslation` 覆盖登录页+主布局框架文案（表单标签/按钮/菜单标题框架件）；antd `ConfigProvider locale` zh_CN/en_US 随语言联动；选择持久化 localStorage；**业务页面文案维持中文**（spec FR-011：全量 key 化属非目标）；后端错误消息中文属已知边界（spec 假设）
+    - **任务顺序注记（2026-12-16 tasks 相位用户拍板）**：i18n 框架层前移至登录页之前实施（react-i18next 官方口径"入口处一次性初始化，先于渲染"——后引入=登录页/主布局文案先写中文再 t() 化的双倍工）；本节技术内容不变，仅实施顺序调整
 
 ### F. 租户隔离验证脚本（→ FR-007/SC-002）
 
