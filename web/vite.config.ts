@@ -8,5 +8,13 @@ export default defineConfig({
   server: {
     host: '127.0.0.1',
     port: 5173,
+    // 001 T1：dev 代理 /admin-api → 后端 48080（application-local.yaml 实锚）
+    // dev 态同源规避 CORS；生产态 nginx 反代同构（代理行为实测挂 T5 活后端）
+    proxy: {
+      '/admin-api': {
+        target: 'http://127.0.0.1:48080',
+        changeOrigin: true,
+      },
+    },
   },
 });
