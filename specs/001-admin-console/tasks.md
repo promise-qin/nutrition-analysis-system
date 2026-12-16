@@ -1,6 +1,6 @@
 # Tasks: NNN-名称
 
-<!-- last_reviewed: 2026-12-07 -->
+<!-- last_reviewed: 2026-12-16 -->
 
 <!-- 从 _templates/ 复制本文件后：删除全部 HTML 注释，填实际内容。
      前提：plan.md 已过评审门。每任务一条，小到单个会话内可实现并验证。 -->
