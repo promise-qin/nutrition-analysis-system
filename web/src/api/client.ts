@@ -37,7 +37,9 @@ const BASE_URL = '/admin-api';
 
 const REQUEST_TIMEOUT_MS = 30_000;
 
-// token 注入白名单：后端 @PermitAll 无需凭证的端点（源码实锚 AuthController/TenantController）
+// token 注入白名单：001 前端实际消费的匿名端点（@PermitAll 源码实锚——AuthController/TenantController）。
+// 注意这是后端 @PermitAll 全集的子集（后端 admin 侧 @PermitAll 共 13 处）：新增匿名端点调用时同步扩此处；
+// 白名单外端点带过期 token 调用 @PermitAll 不报错（后端忽略该头），但属维护口径漂移。
 const TOKEN_SKIP_PATHS = [
   '/system/auth/login',
   '/system/auth/refresh-token',
