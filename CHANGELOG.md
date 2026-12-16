@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-16 治理：切片顺序重排拍板落盘（B 路线：001 管理端基础先行）
+- **决策内容（用户五轮讨论拍板）**：管理端基础前移为 specs/001（标准包起点：登录/主布局/用户/角色/部门/租户管理前端化+租户隔离负向验证——芋道 system 模块 33 管理控制器现成，纯前端化；登录方式留 spec 相位 [NEEDS CLARIFICATION] 三路选项评审门定）；营养口径底座后移为 specs/002（原切片 0 内容，切片 1+ 编号顺延）；数据源**调研与拍板一并推迟**到 specs/002 data-model 相位前（方向 C 的并行调研经用户确认撤回——"到闸门前再议"为真实意图）
+- **落盘五处**：memory/decisions.md 决策行（含理由与指向）/ pending-rules.md 里程碑条目追加 2026-12-16 注记+营养数据源条目触发条件改写（切片 0 → specs/002 data-model 相位前）/ 规划文档 §6 头部注记+§7-1 触发条件列 / specs/README.md 下一步行（last_reviewed bump 12-16）/ checks/render_facts.js GOV-FACTS 模板行（--write 再生成 README 标记块）
+- open-facts.md data-source 维持 open（未拍板，正确——拍板在闸门时由用户定）；检查链全绿：render_facts --write → doc_consistency（1 warning：C10 改 render_facts.js 未触 checks/README——事实镜像模板行改写、非检查机制变更，属 C10 映射面的已知提醒粒度，非真实同步义务）→ run_all exit 0
+- 三条安全待办维持原触发位不前移：FileController 加固（001 含文件上传 UI 时顺势触发）/ SMS 回调验签（短信投用前）/ /test 端点（上线前）——触发条件登记制不被绕过
+
 ### Added — 2026-12-15 治理：C12 C 系列表述单一事实源（漂移根因根治，PR #61）
 - **根因分析（三批同型漂移实证）**：PR #39 漏 context-injection+ci.yml:22 → PR #57 再漏 ci.yml:22（同一行第二次）→ PR #59 再漏 context-injection §四（第三次）——根因五层：①同步清单人工枚举必有漏②C1-Cx 表述散布 10+ 处无单一事实源（C5 标记块只护 README/注入说明两处）③C10 映射是源码→文档方向不含文档间表述传播④PR 模板自审无结构性表述锚定项⑤PR 内 run_all 全绿=同步面内自洽掩盖面外漂移
 - **根治（双管齐下）**：①**C12 检查**（error 档，纯二元确定性）——**代码即单一事实源**：本文件源码 'C\d+' 编号字面量集合=实现上限，8 个活描述文档（CODEBUDDY×3/checks README/run_all×2/render_facts/README/ci.yml/context-injection/自身头注）的 C1-Cx 表述双向比对，超前（承诺不存在的检查）/落后（新检查漏同步——三次漂移的形态）均 error；登记类文件（CHANGELOG append-only/specs 快照/memory 流水）天然豁免；②**PR 模板自审+1 条**（结构性表述变更全仓 grep 引用核对——C12 拦活文档，模板条管登记豁免面）
