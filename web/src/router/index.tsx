@@ -40,7 +40,7 @@ export const router = createBrowserRouter([
             children: [
               { path: 'user', lazy: () => import('../pages/user') },
               { path: 'role', lazy: () => import('../pages/role') },
-              { path: 'dept', lazy: () => import('../pages/not-implemented') },
+              { path: 'dept', lazy: () => import('../pages/dept') },
               {
                 path: 'tenant',
                 children: [
