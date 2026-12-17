@@ -15,3 +15,4 @@ export type AuthLoginRespVO = components['schemas']['AuthLoginRespVO'];
 export type TenantRespVO = components['schemas']['TenantRespVO'];
 export type AuthPermissionInfoRespVO =
   components['schemas']['AuthPermissionInfoRespVO'];
+export type MenuVO = components['schemas']['MenuVO'];

@@ -7,6 +7,10 @@ const zh = {
   common: {
     toggleLanguage: '切换语言',
   },
+  layout: {
+    logout: '登出',
+    toggleTheme: '切换主题',
+  },
   login: {
     title: '登录',
     tenant: '租户',

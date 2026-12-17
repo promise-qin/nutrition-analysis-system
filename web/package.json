@@ -18,6 +18,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@ant-design/icons": "6.3.4",
     "@ant-design/pro-components": "3.1.16-1",
     "antd": "^6.7.3",
     "dayjs": "1.11.23",

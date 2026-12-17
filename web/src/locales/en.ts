@@ -13,6 +13,10 @@ const en: DeepMutable<typeof zh> = {
   common: {
     toggleLanguage: 'Switch language',
   },
+  layout: {
+    logout: 'Sign out',
+    toggleTheme: 'Toggle theme',
+  },
   login: {
     title: 'Sign in',
     tenant: 'Tenant',
