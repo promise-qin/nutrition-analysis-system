@@ -16,3 +16,17 @@ export type TenantRespVO = components['schemas']['TenantRespVO'];
 export type AuthPermissionInfoRespVO =
   components['schemas']['AuthPermissionInfoRespVO'];
 export type MenuVO = components['schemas']['MenuVO'];
+
+/** T7 用户管理页契约类型（UserSaveReqVO 的 password 契约标 required 但后端 @AssertTrue
+ *  编辑态跳过——T19 同家族 schema 噪声；UserUpdatePasswordReqVO/UserUpdateStatusReqVO
+ *  字段级引用见各自表单） */
+export type UserRespVO = components['schemas']['UserRespVO'];
+export type UserSaveReqVO = components['schemas']['UserSaveReqVO'];
+export type UserUpdatePasswordReqVO =
+  components['schemas']['UserUpdatePasswordReqVO'];
+export type UserUpdateStatusReqVO =
+  components['schemas']['UserUpdateStatusReqVO'];
+export type RoleSimpleRespVO = components['schemas']['RoleSimpleRespVO'];
+export type DeptSimpleRespVO = components['schemas']['DeptSimpleRespVO'];
+export type PageResultUserRespVO =
+  components['schemas']['PageResultUserRespVO'];
