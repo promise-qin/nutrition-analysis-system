@@ -30,3 +30,11 @@ export type RoleSimpleRespVO = components['schemas']['RoleSimpleRespVO'];
 export type DeptSimpleRespVO = components['schemas']['DeptSimpleRespVO'];
 export type PageResultUserRespVO =
   components['schemas']['PageResultUserRespVO'];
+
+/** T8 角色管理页契约类型。注意：role/simple-list 端点契约返回实为
+ * CommonResultListRoleRespVO（RoleRespVO 而非 RoleSimpleRespVO——T7 复审 P3-1
+ * 实锚），消费方按 RoleRespVO 引用；RoleSimpleRespVO 仅 UserProfileRespVO.roles
+ * 内部引用，不直接消费 */
+export type RoleRespVO = components['schemas']['RoleRespVO'];
+export type RoleSaveReqVO = components['schemas']['RoleSaveReqVO'];
+export type MenuSimpleRespVO = components['schemas']['MenuSimpleRespVO'];

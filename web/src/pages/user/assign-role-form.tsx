@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { App, Form, Input, Modal, Select } from 'antd';
 import { request } from '../../api/client';
-import type { RoleSimpleRespVO, UserRespVO } from '../../api';
+import type { RoleRespVO, UserRespVO } from '../../api';
 
 // 001 T7：分配角色弹窗（plan D8——官方 UserAssignRoleForm 同形态）——
 // 打开时回显 list-user-roles(userId) + 拉取 role/simple-list 多选；
@@ -9,6 +9,8 @@ import type { RoleSimpleRespVO, UserRespVO } from '../../api';
 // 官方同款顶部展示 username/nickname（disabled），让用户确认操作对象。
 // 数据加载在独立子组件 AssignRoleFormInner：destroyOnHidden 卸载即清理，
 // 规避 react-hooks/set-state-in-effect（T5 登录页同型坑——effect 内同步 setState 拦截）。
+// T8 P3-1 修正（PR #79 复审）：role/simple-list 契约返回实为 RoleRespVO
+// （非 RoleSimpleRespVO）——类型引用更正，字段 id/name 两型同构无行为差异。
 
 function AssignRoleFormInner({
   target,
@@ -21,7 +23,7 @@ function AssignRoleFormInner({
 }) {
   const { message } = App.useApp();
   const [roleIds, setRoleIds] = useState<number[]>([]);
-  const [roleList, setRoleList] = useState<RoleSimpleRespVO[]>([]);
+  const [roleList, setRoleList] = useState<RoleRespVO[]>([]);
   const [rolesLoading, setRolesLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -35,7 +37,7 @@ function AssignRoleFormInner({
           request<number[]>('/system/permission/list-user-roles', {
             params: { userId: target.id },
           }),
-          request<RoleSimpleRespVO[]>('/system/role/simple-list'),
+          request<RoleRespVO[]>('/system/role/simple-list'),
         ]);
         if (!cancelled) {
           setRoleIds([...currentRoleIds]);

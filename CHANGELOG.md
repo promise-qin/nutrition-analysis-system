@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-17 001 T8 角色管理页三弹窗与菜单权限树（PR #80）
+- **角色管理页**（`web/src/pages/role/` 五文件 + 路由挂载）：ProTable 分页列表（type 文案化/status 只读 Tag——角色无 update-status 端点/删除级联确认文案）+ 创建/编辑 ModalForm 五字段 + **菜单权限分配弹窗**（回显只喂叶子——antd 联动算父半选；提交含半选父节点——gatherSubmitKeys 提交时纯函数计算不依赖 onCheck 累积；数据就绪三层防护防空集清绑——后端 assignRoleMenu 全量 diff 语义）+ **数据权限分配弹窗**（checkStrictly 严格模式——与官方默认联动的有意差异注释披露；dataScope 五选项+部门树勾选；用户拍板纳入超 tasks 范围登记收敛偏差）+ tree-utils 泛型树纯函数两弹窗复用
+- **P3-1 修正**（PR #79 复审遗留销项）：role/simple-list 契约返回实为 RoleRespVO 非 RoleSimpleRespVO——assign-role-form.tsx 类型引用更正
+- **两轮审视闭环**：主线程自审（全 diff 重读+antd 6.7.3 实装类型核验——modal.confirm thenable 语义实证+DB [4,23] 幂等闭环实证）揪 P1 空集清绑防护/虚拟滚动 height（3490 节点）/注释归因核正/删未消费导出；独立证伪复审（agent-b7d2015a，27 断言零 P1）P2-1 defaultExpandAll SWR 异步失效（rc-tree 仅首渲染计算展开集）→受控 expandedKeys 修正（两弹窗同修）
+- **走查降级偏差（如实登记）**：agent-browser daemon 通信故障（os error 10060 两会话复现）→API 层五场景 15 断言全 PASS（明细落 review-records/PR-80.md），UI 层实测挂 T13 收敛走查
+
 ### Added — 2026-12-17 001 T7 用户管理页与 usePermission（PR #79）
 - **用户管理页**（`web/src/pages/user/` 四文件）：ProTable 分页列表（request 直调 T2 client wrapper）+ 创建/编辑 ModalForm + 受控 Switch 启停（二次确认，React 受控免回滚）+ 重置密码 + 分配角色独立弹窗（单请求 assign-user-role 原子）；usePermission hook 按 permissions 精确匹配（复用 use-auth 同一 SWR key 零重复请求）；路由 system/user 挂真页面
 - **成熟规范调研（四份官方源码实读）**：芋道 index.vue/UserForm.vue/UserAssignRoleForm.vue + ProComponents ProTable/ModalForm 文档——**首轮"角色分配内嵌表单"推荐被证伪**（官方 UserForm 的 roleIds 为从不提交的残留死字段，实际为独立弹窗），用户重拍：独立弹窗 + 不做部门树侧栏（T9 复用补上）；antd Form.Item hidden 与 Vue v-if 本质差异（CSS 隐藏仍注册仍校验 vs 卸载不注册）为 P1 修复的关键认知
