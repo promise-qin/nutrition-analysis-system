@@ -8,3 +8,10 @@ import type { components } from './types';
 export type UserProfileRespVO = components['schemas']['UserProfileRespVO'];
 export type UserProfileLoginIp =
   components['schemas']['UserProfileRespVO']['loginIp'];
+
+/** T5 登录页契约类型（AuthLoginReqVO 的 required 含 captchaVerification/social*——上游 @Schema 双标噪声，T19 已登记同型） */
+export type AuthLoginReqVO = components['schemas']['AuthLoginReqVO'];
+export type AuthLoginRespVO = components['schemas']['AuthLoginRespVO'];
+export type TenantRespVO = components['schemas']['TenantRespVO'];
+export type AuthPermissionInfoRespVO =
+  components['schemas']['AuthPermissionInfoRespVO'];

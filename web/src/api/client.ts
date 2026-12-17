@@ -79,7 +79,8 @@ function redirectUnauthorizedToLogin(): void {
     `${window.location.pathname}${window.location.search}`,
   );
   // 整页跳转（芋道官方同款）：会话失效时清空 SWR 缓存与全部模块态，防换账号后缓存跨会话残留
-  window.location.href = `/login?from=${from}`;
+  // reason=expired 供登录页显示"登录已过期"（T5，pending-rules #14——区分守卫跳转的"无 token 深链"）
+  window.location.href = `/login?from=${from}&reason=expired`;
 }
 
 async function request<T>(path: string, options?: RequestOptions): Promise<T> {
@@ -113,10 +114,11 @@ async function request<T>(path: string, options?: RequestOptions): Promise<T> {
       body: options?.body === undefined ? null : JSON.stringify(options.body),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-  } catch (error) {
-    // 网络错误/超时（fetch 只 reject TypeError 与 AbortError）
+  } catch {
+    // 网络错误/超时（fetch 只 reject TypeError 与 AbortError）——统一包 ApiError(-1)
+    // （T5，pending-rules #13：SWR/调用方 rejected 类型统一为 ApiError，可按 code 分支）
     notifyError('网络连接异常，请稍后重试');
-    throw error;
+    throw new ApiError(-1, '网络连接异常，请稍后重试');
   }
 
   if (!response.ok) {
