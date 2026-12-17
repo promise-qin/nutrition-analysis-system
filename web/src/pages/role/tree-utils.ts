@@ -1,9 +1,10 @@
 import type { DeptSimpleRespVO, MenuSimpleRespVO } from '../../api';
 
 // 001 T8：菜单/部门树构建纯函数（plan D8——官方 RoleAssignMenuForm/
-// RoleDataPermissionForm 的 handleTree 等价物）。MenuSimpleRespVO 与
-// DeptSimpleRespVO 结构同为 {id,name,parentId}，单实现两处消费
-// （user-form.tsx 的 buildDeptTree 为先例，本函数为对偶收敛）。
+// RoleDataPermissionForm 的 handleTree 等价物）。MenuSimpleRespVO
+// {id,name,parentId,type} 与 DeptSimpleRespVO {id,name,parentId} 公共
+// 三字段同构（type 仅菜单有，消费侧不用——复审 P3-1 核正），单实现两处
+// 消费（user-form.tsx 的 buildDeptTree 为先例，本函数为对偶收敛）。
 // 树节点 key 转 string——antd Tree onCheck 回调 key 为 Key 联合类型，
 // string 全集保证提交前 Number() 转换单点可控。
 

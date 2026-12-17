@@ -84,6 +84,14 @@ function MenuAssignFormInner({
 
   const allKeys = useMemo(() => collectTreeKeys(tree), [tree]);
 
+  // 受控展开：数据到达时展开全部（defaultExpandAll 仅首渲染计算——SWR
+  // 异步数据下 keyEntities 为空时算出空集，属 rc-tree 实现语义，复审 P2-1
+  // 源码分析核正）；用户折叠后不再自动展开（userExpanded 覆盖派生）
+  const [userExpanded, setUserExpanded] = useState<Key[] | undefined>(
+    undefined,
+  );
+  const expandedKeys: Key[] = userExpanded ?? allKeys;
+
   // 勾选态：用户未触碰时为派生回显，触碰后为用户集（覆盖）
   const checkedKeys: Key[] = userChecked ?? leafChecked;
 
@@ -162,8 +170,8 @@ function MenuAssignFormInner({
               }}
             >
               {/* height=360 启用虚拟滚动——菜单 simple-list 全量 3490 节点
-                  （antd Tree 无 height 不虚拟滚动全量渲染必卡）；替代官方
-                  展开折叠开关的可用性职能（同为大体量树服务） */}
+                  （antd Tree 无 height 不虚拟滚动全量渲染必卡）；受控
+                  expandedKeys 保证异步数据到达后默认全展开（见上注释） */}
               <Tree
                 checkable
                 checkStrictly={false}
@@ -171,8 +179,11 @@ function MenuAssignFormInner({
                 onCheck={(keys) => {
                   setUserChecked(keys as Key[]);
                 }}
+                expandedKeys={expandedKeys}
+                onExpand={(keys) => {
+                  setUserExpanded(keys);
+                }}
                 treeData={tree}
-                defaultExpandAll
                 height={360}
               />
             </div>

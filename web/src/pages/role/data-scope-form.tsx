@@ -4,7 +4,7 @@ import type { Key } from 'react';
 import useSwr from 'swr';
 import { request } from '../../api/client';
 import type { DeptSimpleRespVO, RoleRespVO } from '../../api';
-import { buildSimpleTree } from './tree-utils';
+import { buildSimpleTree, collectTreeKeys } from './tree-utils';
 
 // 001 T8：数据权限分配弹窗（官方 RoleDataPermissionForm.vue 参照——
 // 用户拍板纳入，超 tasks.md 范围将登记收敛检查偏差）。
@@ -52,6 +52,14 @@ function DataScopeFormInner({
     target === undefined ? null : '/system/dept/simple-list',
   );
   const { tree } = useMemo(() => buildSimpleTree(deptList ?? []), [deptList]);
+
+  // 受控展开：数据到达时展开全部（defaultExpandAll 仅首渲染计算——SWR
+  // 异步数据下失效，rc-tree 实现语义，同 menu-assign-form 复审 P2-1 修正）
+  const allKeys = useMemo(() => collectTreeKeys(tree), [tree]);
+  const [userExpanded, setUserExpanded] = useState<Key[] | undefined>(
+    undefined,
+  );
+  const expandedKeys: Key[] = userExpanded ?? allKeys;
 
   // 回显勾选：行数据 dataScopeDeptIds（number[] → 树 key string）
   const initialChecked = useMemo(
@@ -122,7 +130,7 @@ function DataScopeFormInner({
             >
               {/* checkStrictly：严格模式父子不联动（与官方默认联动模式的
                   有意差异，见文件头注释）；回显集直接喂（严格模式无陷阱）；
-                  height 启用虚拟滚动（部门树体量虽小，与菜单树同口径） */}
+                  height 启用虚拟滚动 + 受控 expandedKeys（同上） */}
               <Tree
                 checkable
                 checkStrictly
@@ -132,8 +140,11 @@ function DataScopeFormInner({
                   const checked = Array.isArray(keys) ? keys : keys.checked;
                   setUserChecked(checked);
                 }}
+                expandedKeys={expandedKeys}
+                onExpand={(keys) => {
+                  setUserExpanded(keys);
+                }}
                 treeData={tree}
-                defaultExpandAll
                 height={320}
               />
             </div>
