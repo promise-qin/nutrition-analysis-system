@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-17 001 T7 用户管理页与 usePermission（PR #79）
+- **用户管理页**（`web/src/pages/user/` 四文件）：ProTable 分页列表（request 直调 T2 client wrapper）+ 创建/编辑 ModalForm + 受控 Switch 启停（二次确认，React 受控免回滚）+ 重置密码 + 分配角色独立弹窗（单请求 assign-user-role 原子）；usePermission hook 按 permissions 精确匹配（复用 use-auth 同一 SWR key 零重复请求）；路由 system/user 挂真页面
+- **成熟规范调研（四份官方源码实读）**：芋道 index.vue/UserForm.vue/UserAssignRoleForm.vue + ProComponents ProTable/ModalForm 文档——**首轮"角色分配内嵌表单"推荐被证伪**（官方 UserForm 的 roleIds 为从不提交的残留死字段，实际为独立弹窗），用户重拍：独立弹窗 + 不做部门树侧栏（T9 复用补上）；antd Form.Item hidden 与 Vue v-if 本质差异（CSS 隐藏仍注册仍校验 vs 卸载不注册）为 P1 修复的关键认知
+- **独立证伪复审揪出 P1 编辑态双阻断**：`hidden={isEdit}` 字段仍触发 required 校验（编辑点保存无反馈拦截）+ 请求体 username=undefined 被 JSON.stringify 省略触后端 @NotBlank 400（@AssertTrue 仅豁免 password）→ 修复：条件卸载 + body username 行数据回填（commit 610500b）；修复后补编辑走查闭环（昵称更新+username 保留）
+- **六场景走查全过**（agent-browser + curl 预置受限角色 242）：空表单逐字段阻断/创建启用/common 角色菜单一致/受限角色按钮全隐 Switch 全禁/停用拒登（1002000001）/重置密码新密码可登录；走查修正 createTime 毫秒格式化（TimestampLocalDateTimeSerializer 实返数字，契约 date-time 属类型层口径——代码注释登记）
+- P3 备查：role/simple-list 契约返回类型实为 RoleRespVO 非 RoleSimpleRespVO（结构子集兼容，T8 角色页核对修正）；mobile 前端正则简化口径（后端 @Mobile 号段细分更严）；核记 specs/001-admin-console/review-records/PR-79.md
+
 ### Changed — 2026-12-16 治理：切片顺序重排拍板落盘（B 路线：001 管理端基础先行）
 - **决策内容（用户五轮讨论拍板）**：管理端基础前移为 specs/001（标准包起点：登录/主布局/用户/角色/部门/租户管理前端化+租户隔离负向验证——芋道 system 模块 33 管理控制器现成，纯前端化；登录方式留 spec 相位 [NEEDS CLARIFICATION] 三路选项评审门定）；营养口径底座后移为 specs/002（原切片 0 内容，切片 1+ 编号顺延）；数据源**调研与拍板一并推迟**到 specs/002 data-model 相位前（方向 C 的并行调研经用户确认撤回——"到闸门前再议"为真实意图）
 - **落盘五处**：memory/decisions.md 决策行（含理由与指向）/ pending-rules.md 里程碑条目追加 2026-12-16 注记+营养数据源条目触发条件改写（切片 0 → specs/002 data-model 相位前）/ 规划文档 §6 头部注记+§7-1 触发条件列 / specs/README.md 下一步行（last_reviewed bump 12-16）/ checks/render_facts.js GOV-FACTS 模板行（--write 再生成 README 标记块）

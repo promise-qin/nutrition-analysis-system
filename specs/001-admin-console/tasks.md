@@ -1,8 +1,8 @@
 # Tasks: 001-admin-console（管理端基础）
 
-<!-- last_reviewed: 2026-12-17（T5 完成勾选+完成登记——登录页四场景走查全过+租户持久化实证修正（非受控 Select 默认选中不触发 onChange，tenantId 从不落库→受控+派生持久化双路径）；四路成熟规范调研（芋道官方 LoginForm 378 行实读：防双提交锁/失败不清表单/resolveLoginRedirect 站内路径守卫防开放跳转；react-router 官方 navigate replace；SWR 2.5.1 源码 errorRetryCount 无默认上限；antd Form onFinish 校验通过才触发）——站内守卫与 replace 两项为本任务新增采纳；此前 2026-12-16（tasks 相位起草：13 任务拆解——plan.md 方案点 A-F → FR/SC 映射 + 六路成熟规范调研结论（antd 静态方法陷阱/ProTable request 分管/i18n 先行/401 单飞锁/loader 守卫模式/任务粒度口径）；其中 ProTable 管列表分页+SWR 管非分页数据、i18n 框架层前移至登录页前两项经用户拍板（2026-12-16）；同日 implement 启动：T1 勾选（PR #73）+Status 行 In Progress；同日 T2 完成（PR #74）勾选+T3/T5 行回跳口径修正（loader redirect 无法携 location.state→from query，T2 相位调研+用户拍板）） -->
+<!-- last_reviewed: 2026-12-17（T7 完成勾选+完成登记——六场景走查全过+编辑态 P1 修复闭环（hidden≠卸载/username 回填，独立证伪复审揪出）+四份官方源码调研（芋道三组件+ProComponents 两文档，"内嵌表单"推荐证伪重拍独立弹窗）；此前同日（T5 完成勾选+完成登记——登录页四场景走查全过+租户持久化实证修正（非受控 Select 默认选中不触发 onChange，tenantId 从不落库→受控+派生持久化双路径）；四路成熟规范调研（芋道官方 LoginForm 378 行实读：防双提交锁/失败不清表单/resolveLoginRedirect 站内路径守卫防开放跳转；react-router 官方 navigate replace；SWR 2.5.1 源码 errorRetryCount 无默认上限；antd Form onFinish 校验通过才触发）——站内守卫与 replace 两项为本任务新增采纳；此前 2026-12-16（tasks 相位起草：13 任务拆解——plan.md 方案点 A-F → FR/SC 映射 + 六路成熟规范调研结论（antd 静态方法陷阱/ProTable request 分管/i18n 先行/401 单飞锁/loader 守卫模式/任务粒度口径）；其中 ProTable 管列表分页+SWR 管非分页数据、i18n 框架层前移至登录页前两项经用户拍板（2026-12-16）；同日 implement 启动：T1 勾选（PR #73）+Status 行 In Progress；同日 T2 完成（PR #74）勾选+T3/T5 行回跳口径修正（loader redirect 无法携 location.state→from query，T2 相位调研+用户拍板）） -->
 
-**Status**: In Progress（2026-12-16 implement 启动——tasks 已过用户评审门（PR #72）；T1 完成（PR #73）、T2 完成（PR #74）、T3 完成（PR #75）、T4 完成（PR #76）、T5 完成（PR #77，已合 main——原"PR 待合"为登记滞后，T6 收口时修正）、T6 完成（主布局——白名单交集过滤/图标静态映射/主题按钮禁用占位三项用户拍板，PR 待合），T7 起）
+**Status**: In Progress（2026-12-16 implement 启动——tasks 已过用户评审门（PR #72）；T1 完成（PR #73）、T2 完成（PR #74）、T3 完成（PR #75）、T4 完成（PR #76）、T5 完成（PR #77）、T6 完成（PR #78）、T7 完成（用户管理页+usePermission——角色分配独立弹窗/不做部门树侧栏两项用户拍板（首轮"内嵌表单"推荐经官方源码证伪后重拍）；独立证伪复审揪出 P1 编辑态双阻断（hidden≠卸载+username 回填）修复后合并 PR #79），T8 起）
 
 **Input**: specs/001-admin-console/spec.md（Approved，PR #70）+ plan.md（Approved，PR #71——含 2026-12-16 tasks 相位注记：D8 数据分工澄清与 i18n 前移）；成熟规范调研（2026-12-16 六路 web/GitHub 检索，结论入各任务行）。implement 每任务新会话（sdd-workflow §4）。
 
@@ -25,7 +25,11 @@
           ③**主题按钮 disabled 占位**——深色模式完整机制（algorithm/持久化/系统偏好/走查）归 T11，T6 不实现
           落点：web/src/hooks/use-auth.ts（SWR 承载 get-permission-info+logout 容错+整页跳转——防换账号后 SWR 缓存跨会话残留；T7 usePermission 届时从同 SWR key 派生）、web/src/layouts/menu.tsx（filterMenuTree/toMenuItems 纯函数）、web/src/layouts/main.tsx（Sider+inline Menu+顶栏四件套）、web/src/api/index.ts（补 MenuVO 契约导出）、zh/en 增 layout.* 键、not-implemented.tsx 移除临时语言按钮（T4 注记兑现）。
           verify 实录：三连全绿×2（中途两处修复后复跑——①filterMenuTree 递归漏传 parentPath 致子层路径拼错、菜单整树剪空（agent-browser 走查场景①发现：顶栏渲染而 menu 空 → eval 实查 API 数据正常 → 定位纯函数 bug）；②joinPath 空父串拼出 //system）；agent-browser 五场景全过——①admin/admin123 登录侧边栏仅渲染系统管理树（系统管理→租户管理[租户列表/租户套餐]/用户管理/角色管理/部门管理，7 图标位全映射，外链与未实现子树全剪）②点击用户管理→路由切换 /system/user（占位页）③顶栏语言按钮→登出文案即时中英切换（菜单名为后端数据中文，FR-011 已知边界）④登出→双 token 清除+整页跳 /login（logout API 失败容错路径走代码审查佐证——catch 后清态跳转）⑤登出后访问 /system/user→守卫拦至 /login?from=%2Fsystem%2Fuser（顺带佐证语言持久化：登出后登录页仍英文态）。收尾现场恢复：48080/5173 双进程停净（端口双确认）。 -->
-- [ ] T7  用户管理页 + usePermission hook（plan D8-D9，`web/src/pages/user/` + `web/src/hooks/use-permission.ts`）：ProTable 分页列表（**request 直调 T2 client wrapper，分页/筛选由 ProTable 接管**——T4 落定的数据分工）；创建/编辑（ModalForm+ProForm，契约类型直接引用 `src/api/types/`）/启停（`update-status`，停用即时生效——后端 validateUserStatus 拒绝登录）/重置密码/分配角色；usePermission 按 `permissions` 字符串数组判定（`system:user:create` 等）按钮 disabled/隐藏 → verify: dev 手动（前置同 T5）：SC-001 全链——纯 UI 新建用户（必填校验：空提交被阻断逐字段提示）→ 列表出现新记录状态启用 → 为新用户绑定角色 → 新账号登录 → 权限生效（可见/不可见特定菜单与按钮）；再手动停用该用户 → 其登录被拒（FR-003 三场景）+ `cd web && corepack pnpm build` exit 0          <!-- blocked by: T6 -->
+- [x] T7  用户管理页 + usePermission hook（plan D8-D9，`web/src/pages/user/` + `web/src/hooks/use-permission.ts`）：ProTable 分页列表（**request 直调 T2 client wrapper，分页/筛选由 ProTable 接管**——T4 落定的数据分工）；创建/编辑（ModalForm+ProForm，契约类型直接引用 `src/api/types/`）/启停（`update-status`，停用即时生效——后端 validateUserStatus 拒绝登录）/重置密码/分配角色；usePermission 按 `permissions` 字符串数组判定（`system:user:create` 等）按钮 disabled/隐藏 → verify: dev 手动（前置同 T5）：SC-001 全链——纯 UI 新建用户（必填校验：空提交被阻断逐字段提示）→ 列表出现新记录状态启用 → 为新用户绑定角色 → 新账号登录 → 权限生效（可见/不可见特定菜单与按钮）；再手动停用该用户 → 其登录被拒（FR-003 三场景）+ `cd web && corepack pnpm build` exit 0          <!-- blocked by: T6 -->
+          <!-- 2026-12-17 完成（PR #79，含复审 P1 修复 commit）：六场景走查全过——①空表单提交三必填逐字段阻断 ②创建 t7walkuser/312 列表即时刷新状态启用 ③common 角色新用户登录侧边菜单=系统管理树（角色∩路由白名单交集，与 admin 差异=少租户两项）④受限验证改道：curl 预置角色 242（menu 4+23 仅 query）→绑定后登录→用户管理页可见但新增按钮 0 个/操作列空/10 行 Switch 全 disabled ⑤停用后登录 1002000001「账号被禁用」⑥重置密码新密码可登录 code 0；修复后补编辑走查：昵称 t7walknick→t7walknick-edited 保存成功+username 保留（@NotBlank 过）。
+          成熟规范调研（官方源码实读）：芋道 index.vue/UserForm.vue/UserAssignRoleForm.vue 三份 + ProComponents ProTable/ModalForm 文档——**首轮"角色分配内嵌表单"推荐被证伪**（官方 UserForm 的 roleIds 是从不提交的残留死字段，实际为独立弹窗 UserAssignRoleForm），用户重拍独立弹窗（单请求 assign-user-role 原子性）+不做部门树侧栏（T9 复用补上）。
+          独立证伪复审（agent-f85e4135）：**P1 编辑态双阻断**——`hidden={isEdit}` 仅 CSS 隐藏（antd Form.Item hidden 仍注册仍校验，与官方 Vue v-if 卸载本质不同）→编辑点保存被隐藏必填字段拦截无反馈；且请求体 username=undefined 被 JSON.stringify 省略→后端 @NotBlank 400。修复：条件卸载 `{isEdit ? null : <ProFormText/>}` + body `username: values.username ?? record?.username` 回填（@AssertTrue 仅豁免 password，username 无编辑豁免——注释归因同步更正）。P2：mobile 前端正则简化口径注释更正（后端 @Mobile 号段细分更严，宽松项后端 400 兜底）。P3 四条登记 PR-79.md（role/simple-list 契约类型实为 RoleRespVO 转 T8 核对）。
+          走查实证修正：createTime 列后端实返毫秒数字（TimestampLocalDateTimeSerializer.writeNumber(toEpochMilli)），契约标 date-time(string) 属类型层口径——renderText dayjs 格式化兜底，代码注释登记。走查测试数据保留 dev 库（角色 242/用户 312，可复用 T8）。收尾现场恢复：48080/5173 双进程停净（端口双确认×2 轮）。 -->
 - [ ] T8  角色管理页（plan D8，`web/src/pages/role/`）：ProTable CRUD；**菜单权限分配**（`POST /system/permission/assign-role-menu`——MenuVO 树勾选 Tree 组件，勾选持久化后绑定用户下次登录生效）；删除带确认（绑定用户时级联解除——后端 processRoleDeleted 既有；内置角色删除被拒返回可读原因） → verify: dev 手动（前置同 T5）：①修改角色菜单权限 → 绑定用户重新登录导航菜单随之变化（FR-004 场景 3 与 T7 独立测试链）②删除绑定用户的角色 → 提示确认 → 级联解除后删除成功、该用户登录不再见原角色菜单 ③删除内置角色（super_admin）→ 拒绝并返回可读原因（FR-004 三场景）          <!-- blocked by: T7 -->
 - [ ] T9  部门管理页（plan D8，`web/src/pages/dept/`）：树形展示（Tree 组件）+ 新增/编辑/删除；删除含子部门被拒提示可读原因（芋道既有约束）；绑定用户后端不拦（spec Edge Cases 口径——前端确认提示属增强项不进验收） → verify: dev 手动（前置同 T5）：①新增子部门 → 树形展示即时一致 ②编辑部门名 → 持久化 ③删除含子部门的部门 → 拒绝并提示原因（FR-005 三场景）          [P]（blocked by: T6）
 - [ ] T10  租户管理 + 租户套餐页（plan D8，`web/src/pages/tenant/` + `web/src/pages/tenant-package/`）：租户 CRUD + 套餐绑定（TenantSaveReqVO：packageId，自带 username/password 管理员初始账号字段）+ 启停（停用后 validTenant 1 分钟缓存窗口——验收含 ≤1min 容差）；租户套餐简单 CRUD（菜单权限集合勾选） → verify: dev 手动（前置同 T5）：①创建租户绑套餐（含管理员账号）→ 用该管理员登录成功（租户下拉出现新租户）②停用该租户 → 等待 ≤1 分钟 → 该租户登录被拒且既有会话后续请求被拒（FR-006 两场景，容差口径）③租户套餐 CRUD 走查          [P]（blocked by: T6）
@@ -41,7 +45,7 @@
 |---|---|---|
 | FR-001（登录认证） | 待验 | T3（守卫）/ T5（登录场景 1/2）/ T2（401 拦截） |
 | FR-002（主布局与导航） | 待验 | T6 |
-| FR-003（用户管理） | 待验 | T7 |
+| FR-003（用户管理） | 完成（六场景+编辑补走查，PR #79） | T7 |
 | FR-004（角色管理） | 待验 | T8 |
 | FR-005（部门管理） | 待验 | T9 |
 | FR-006（租户管理） | 待验 | T10 |
@@ -50,7 +54,7 @@
 | FR-009（错误口径统一） | 待验 | T2（CommonResult 解包+统一呈现） |
 | FR-010（深色模式） | 待验 | T11 |
 | FR-011（国际化框架层） | 待验 | T4 |
-| SC-001（纯 UI 全程） | 待验 | T7（全链走查） |
+| SC-001（纯 UI 全程） | 完成（T7 全链走查，PR #79） | T7（全链走查） |
 | SC-002（隔离验证脚本化） | 待验 | T12 |
 | SC-003（≥1280px 无横向滚动错乱） | 待验 | T7-T10 各页面走查 + T13 终验 |
 | SC-004（typecheck/lint/build+契约断言全绿） | 待验 | T1-T11 各任务 + T13 终验 |
