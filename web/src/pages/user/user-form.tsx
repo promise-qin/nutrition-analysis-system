@@ -12,8 +12,10 @@ import type { DeptSimpleRespVO, UserRespVO, UserSaveReqVO } from '../../api';
 // 001 T7：用户创建/编辑 ModalForm（plan D8）——受控 open（编辑由行操作触发，
 // trigger 自动模式不适合）；编辑回显用 ProTable 行数据（page 接口返回 UserRespVO
 // 全量字段——省一次 getUser 请求，官方 UserForm 走 getUser 因其列表不带部门名等字段）；
-// username/password 仅创建态显示（官方 v-if 同款——后端 @NotBlank 创建必带，
-// 编辑态后端 @AssertTrue 跳过）；校验规则对齐后端注解（UserSaveReqVO 实锚）。
+// username/password 仅创建态渲染（官方 v-if 同款——条件卸载即不注册不校验；
+// 编辑态请求体 username 取行数据回填：后端 @NotBlank 无编辑豁免）；
+// 校验规则对齐后端注解（UserSaveReqVO 实锚；mobile 前端正则为简化口径——
+// 后端 @Mobile 号段细分正则更严，宽松放行项由后端 400 兜底）。
 
 export interface UserFormValues {
   username?: string;
@@ -98,11 +100,12 @@ export function UserForm({
 
   const handleFinish = async (values: UserFormValues) => {
     // 契约 UserSaveReqVO 的 username/nickname/password 标 required（T19 登记的
-    // schema 噪声家族——编辑态后端 @AssertTrue 跳过 password）：表单校验规则已
-    // 保证创建态必填字段存在，类型断言同 T5 登录页先例；编辑态 delete 后运行时省略
+    // schema 噪声家族——后端 @AssertTrue 仅豁免编辑态 password，username @NotBlank
+    // 编辑态同样必带——取行数据值回填）；表单校验规则已保证创建态必填字段存在，
+    // 类型断言同 T5 登录页先例；编辑态 delete 后运行时省略 password
     const body: Partial<UserSaveReqVO> = {
       id: record?.id,
-      username: values.username,
+      username: values.username ?? record?.username,
       nickname: values.nickname,
       password: values.password,
       deptId: values.deptId,
@@ -146,29 +149,31 @@ export function UserForm({
           { max: 30, message: '用户昵称长度不能超过 30 个字符' },
         ]}
       />
-      <ProFormText
-        name="username"
-        label="用户账号"
-        placeholder="请输入用户账号"
-        hidden={isEdit}
-        rules={[
-          { required: true, message: '用户账号不能为空' },
-          {
-            pattern: /^[a-zA-Z0-9]{4,30}$/,
-            message: '用户账号由数字、字母组成，长度 4-30 位',
-          },
-        ]}
-      />
-      <ProFormText.Password
-        name="password"
-        label="用户密码"
-        placeholder="请输入用户密码"
-        hidden={isEdit}
-        rules={[
-          { required: true, message: '用户密码不能为空' },
-          { min: 4, max: 16, message: '密码长度为 4-16 位' },
-        ]}
-      />
+      {isEdit ? null : (
+        <ProFormText
+          name="username"
+          label="用户账号"
+          placeholder="请输入用户账号"
+          rules={[
+            { required: true, message: '用户账号不能为空' },
+            {
+              pattern: /^[a-zA-Z0-9]{4,30}$/,
+              message: '用户账号由数字、字母组成，长度 4-30 位',
+            },
+          ]}
+        />
+      )}
+      {isEdit ? null : (
+        <ProFormText.Password
+          name="password"
+          label="用户密码"
+          placeholder="请输入用户密码"
+          rules={[
+            { required: true, message: '用户密码不能为空' },
+            { min: 4, max: 16, message: '密码长度为 4-16 位' },
+          ]}
+        />
+      )}
       <Form.Item name="deptId" label="归属部门">
         <TreeSelect
           treeData={deptTree}
