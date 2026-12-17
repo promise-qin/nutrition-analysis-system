@@ -6,11 +6,14 @@ import { request } from '../../api/client';
 import type { DeptSimpleRespVO, RoleRespVO } from '../../api';
 import { buildSimpleTree } from './tree-utils';
 
-// 001 T8：数据权限分配弹窗（官方 RoleDataPermissionForm.vue 同形态——
+// 001 T8：数据权限分配弹窗（官方 RoleDataPermissionForm.vue 参照——
 // 用户拍板纳入，超 tasks.md 范围将登记收敛检查偏差）。
-// 与菜单权限弹窗勾选口径相反（官方实锚）：dept 树 checkStrictly 严格模式
-// （父子不联动），勾选即所选，提交不含半选父节点；
-// dataScope≠2（指定部门）时 dataScopeDeptIds 提交空数组（官方同款）。
+// 勾选口径与官方默认相反（重读官方源码核正：其 checkStrictly ref 默认
+// true 但模板绑定 :check-strictly="!checkStrictly"=false——官方默认联动
+// 附开关可切严格）：本实现固定 checkStrictly 严格模式（父子不联动），
+// 勾选即所选、提交不含半选父、回显直接喂全集（无联动陷阱）——语义
+// 单义更不易错；dataScope≠2（指定部门）时 dataScopeDeptIds 提交空数组
+// （官方同款）。与官方默认的差异属有意决策，走查时如实登记。
 // 回显：RoleRespVO 行数据含 dataScope/dataScopeDeptIds（page 全量字段，
 // 无需 get 请求）——派生态模式（userChecked ?? 回显集），规避
 // react-hooks/set-state-in-effect（T5/T7 已知 lint 拦截项）。
@@ -112,15 +115,14 @@ function DataScopeFormInner({
           <Form.Item label="指定部门">
             <div
               style={{
-                maxHeight: 320,
-                overflow: 'auto',
                 border: `1px solid ${token.colorBorder}`,
                 padding: 8,
                 borderRadius: 6,
               }}
             >
-              {/* checkStrictly：严格模式父子不联动——官方数据权限树口径；
-                  回显集直接喂（严格模式无联动陷阱） */}
+              {/* checkStrictly：严格模式父子不联动（与官方默认联动模式的
+                  有意差异，见文件头注释）；回显集直接喂（严格模式无陷阱）；
+                  height 启用虚拟滚动（部门树体量虽小，与菜单树同口径） */}
               <Tree
                 checkable
                 checkStrictly
@@ -132,6 +134,7 @@ function DataScopeFormInner({
                 }}
                 treeData={tree}
                 defaultExpandAll
+                height={320}
               />
             </div>
           </Form.Item>

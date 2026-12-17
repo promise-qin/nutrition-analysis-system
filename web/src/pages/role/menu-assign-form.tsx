@@ -92,7 +92,16 @@ function MenuAssignFormInner({
     [checkedKeys],
   );
 
+  // 数据就绪防护：树未加载/回显在途或失败时禁止提交——空集提交会清光
+  // 角色全部菜单绑定（后端 assignRoleMenu 全量 diff 语义；回显失败 toast
+  // 已报，用户取消重开即可）
+  const ready =
+    tree.length > 0 && assignedIds !== undefined && assignedIds !== null;
+
   const handleOk = async () => {
+    if (!ready) {
+      return;
+    }
     setSubmitting(true);
     try {
       // 提交集：勾选 + 有勾选后代的祖先（半选父节点入库，纯函数计算）
@@ -119,6 +128,7 @@ function MenuAssignFormInner({
       onOk={() => void handleOk()}
       onCancel={onClose}
       confirmLoading={submitting}
+      okButtonProps={{ disabled: !ready }}
       width={520}
     >
       <Form labelCol={{ span: 5 }} style={{ marginTop: 16 }}>
@@ -146,13 +156,14 @@ function MenuAssignFormInner({
             </Checkbox>
             <div
               style={{
-                maxHeight: 360,
-                overflow: 'auto',
                 border: `1px solid ${token.colorBorder}`,
                 padding: 8,
                 borderRadius: 6,
               }}
             >
+              {/* height=360 启用虚拟滚动——菜单 simple-list 全量 3490 节点
+                  （antd Tree 无 height 不虚拟滚动全量渲染必卡）；替代官方
+                  展开折叠开关的可用性职能（同为大体量树服务） */}
               <Tree
                 checkable
                 checkStrictly={false}
@@ -162,6 +173,7 @@ function MenuAssignFormInner({
                 }}
                 treeData={tree}
                 defaultExpandAll
+                height={360}
               />
             </div>
           </Space>

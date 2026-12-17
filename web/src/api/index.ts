@@ -37,8 +37,4 @@ export type PageResultUserRespVO =
  * 内部引用，不直接消费 */
 export type RoleRespVO = components['schemas']['RoleRespVO'];
 export type RoleSaveReqVO = components['schemas']['RoleSaveReqVO'];
-export type PageResultRoleRespVO =
-  components['schemas']['PageResultRoleRespVO'];
 export type MenuSimpleRespVO = components['schemas']['MenuSimpleRespVO'];
-export type PermissionAssignRoleDataScopeReqVO =
-  components['schemas']['PermissionAssignRoleDataScopeReqVO'];
