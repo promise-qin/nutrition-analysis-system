@@ -13,6 +13,18 @@ const en: DeepMutable<typeof zh> = {
   common: {
     toggleLanguage: 'Switch language',
   },
+  login: {
+    title: 'Sign in',
+    tenant: 'Tenant',
+    username: 'Username',
+    password: 'Password',
+    submit: 'Sign in',
+    expiredTip: 'Your session has expired, please sign in again',
+    usernameRequired: 'Please input your username',
+    usernamePattern: 'Username must be 4-30 letters or digits',
+    passwordRequired: 'Please input your password',
+    passwordLength: 'Password must be 4-16 characters',
+  },
 };
 
 export default en;

@@ -7,6 +7,18 @@ const zh = {
   common: {
     toggleLanguage: '切换语言',
   },
+  login: {
+    title: '登录',
+    tenant: '租户',
+    username: '账号',
+    password: '密码',
+    submit: '登录',
+    expiredTip: '登录已过期，请重新登录',
+    usernameRequired: '请输入账号',
+    usernamePattern: '账号为 4-30 位字母或数字',
+    passwordRequired: '请输入密码',
+    passwordLength: '密码为 4-16 位',
+  },
 } as const;
 
 export default zh;
