@@ -84,9 +84,10 @@ export function Component() {
     }
     setSubmitting(true);
     try {
-      // 契约 required 含 captchaVerification/social*（上游双标，T19）——实际后端仅默认组校验
-      // username/password（captchaVerification @NotEmpty 带 CodeEnableGroup 分组不触发），
-      // social* 绝不发送（@AssertTrue 社交分支会被触发导致登录失败）
+      // 契约 required 含 captchaVerification/social*（上游 @Schema 噪声，T19 已登记同家族）——
+      // 实际后端仅默认组校验 username/password（captchaVerification @NotEmpty 带
+      // CodeEnableGroup 分组不触发）；social* 不发送时 @AssertTrue 因 socialType==null 恒过，
+      // 发送 socialType 而缺 socialCode/socialState 才会校验失败——故绝不发送 social*
       const resp = await request<AuthLoginRespVO>('/system/auth/login', {
         method: 'POST',
         body: {

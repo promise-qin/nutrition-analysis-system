@@ -9,7 +9,7 @@ export type UserProfileRespVO = components['schemas']['UserProfileRespVO'];
 export type UserProfileLoginIp =
   components['schemas']['UserProfileRespVO']['loginIp'];
 
-/** T5 登录页契约类型（AuthLoginReqVO 的 required 含 captchaVerification/social*——上游 @Schema 双标噪声，T19 已登记同型） */
+/** T5 登录页契约类型（AuthLoginReqVO 的 required 含 captchaVerification/social*——上游 @Schema 噪声，T19 已登记同家族（T19 指向 @NotNull 与 REQUIRED 并存型，此处为 schema 标 required 后端不校验型）） */
 export type AuthLoginReqVO = components['schemas']['AuthLoginReqVO'];
 export type AuthLoginRespVO = components['schemas']['AuthLoginRespVO'];
 export type TenantRespVO = components['schemas']['TenantRespVO'];
