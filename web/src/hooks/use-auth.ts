@@ -6,8 +6,9 @@ import type { AuthPermissionInfoRespVO } from '../api';
 // logout 单点收口（登出容错 + 整页跳转）。
 // T7 usePermission 届时从同一 SWR key 派生（SWR 按 key 去重，无重复请求）——本 hook 是其数据源单点。
 
-/** SWR key：get-permission-info（与 T5 主布局最小顶栏既有调用同 key，缓存不迁移成本） */
-const PERMISSION_INFO_KEY = '/system/auth/get-permission-info';
+/** SWR key：get-permission-info（与 T5 主布局最小顶栏既有调用同 key，缓存不迁移成本）。
+ * 001 T7 导出供 usePermission 共用——SWR 按 key 去重，同 key 无重复请求 */
+export const PERMISSION_INFO_KEY = '/system/auth/get-permission-info';
 
 export function useAuth(): {
   permissionInfo: AuthPermissionInfoRespVO | undefined;
