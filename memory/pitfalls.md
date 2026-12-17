@@ -187,3 +187,12 @@
 - 现象：T15 翻 scaffolding-000 为 decided 后做引用清账，主线程 grep 全仓 \"scaffolding-000\"（--include *.md）+C6 机械链共清 9 处并登记\"逐一清光\"；合并前独立证伪复审抓出第 10 处残留——.codebuddy/settings.json:2 的 _comment 尾句仍含 [fact:scaffolding-000]+\"待 000-scaffolding\"悬空句。同型前两次：2026-12-07 固定四项漏 15 文件、本轮同型。
 - 根因：①agent 的 grep 工具默认跳过点前缀目录（.codebuddy/）与指定 glob（--include *.md 漏 .json）；②C6 collectLiveDocs 的扫描集本身不含 settings.json（设计如此，属已知边界）——但人工清账时把\"grep 全仓\"当成了穷尽声明，未显式核对扫描面与真实全集的差异；③\"清光\"是穷尽性断言，支撑证据必须覆盖全集，工具默认值不是全集。
 - 规避法：①引用清点/\"清光\"类穷尽断言：grep 须显式含隐藏目录与非 .md 文件（--hidden 或全文件类型不带 glob 限定），或直接枚举扫描面（git ls-files + 隐藏目录专项）；②self_guard 保护集内的文件（settings.json/hooks）改动走补丁流程时，顺带核对其中引用标记；③穷尽性结论落地前跑一遍独立证伪（复审代理用不同工具参数扫）——本轮 P1 正是被 Explore 代理的隐藏目录专项扫描抓出。
+
+## 2026-12-17 T8 走查工具故障双坑（agent-browser daemon 通信挂起 + rc-tree defaultExpandAll 异步失效）
+
+- 现象①：agent-browser open 无限挂起（CLI 无输出无报错），close 报 os error 10060（连接超时）；default 与新会话名 t8walk 两会话独立复现；重装通道（agent-browser install 从 storage.googleapis.com 拉 Chrome 159）传输超时 3 连败——HTTP 200 可达但下载不完整；系统 Chrome 存在（engine 配置=chrome）但守护进程与浏览器通信层异常。排障烧约 25 分钟后降级 curl API 层验证（15 断言全 PASS）。
+- 根因①：守护进程启动/通信链路故障（10060 为 Windows 连接超时语义）；agent-browser 0.31.1 在本机的 daemon-CLI 通道不稳定（T5-T7 同机同版可用——环境态漂移，非版本回归；具体断点未定位，重装浏览器不治此病属误诊方向）。
+- 规避法①：CLI 挂起超过 60 秒即止损（第一次 install 超时就该停）——不再闷头修环境，把走查替代方案上会用户拍板；降级路径：curl API 层实测（脚本化断言清单明细落 review-records 核记防"不可验"）+ UI 层挂收敛走查补；恢复通道待下次会话新起 daemon 验证（close 后清 pid/port 会话文件）。
+- 现象②：antd Tree defaultExpandAll 在 SWR 异步数据下不生效（树折叠呈现）——rc-tree getDerivedStateFromProps 仅首渲染（!prevProps）时计算展开集，此时 keyEntities 为空算出空集，数据到达后不重算。独立证伪复审 P2-1 揪出（主线程实现+自审两轮都没看出来）。
+- 根因②：default* 系 prop 是挂载时一次性语义，与 SWR 异步数据天然错配（数据未到先渲染空树，展开集已定型为空）。
+- 规避法②：异步树数据一律受控 expandedKeys（派生全集=collectTreeKeys(tree) + 用户折叠 userExpanded 覆盖派生）；两弹窗同修（commit 6a8be6b）。检查清单：SWR/异步数据 + 组件 default* prop = 疑点。
