@@ -12,7 +12,8 @@ import type { MenuVO } from '../api';
 
 // 001 T6：菜单白名单交集过滤 + Iconify 图标静态映射（用户拍板 2026-12-17）。
 // 过滤口径：后端菜单树 ∩ 静态路由注册表（T3 router/index.tsx）——admin（super_admin）
-// 拿全量 882 节点/27 顶级目录，其中 26 个目录的 API 在 vendored 后端不存在（仅 system+infra）；
+// 拿全量 882 节点/27 顶级目录，其中 25 个模块目录的 API 在 vendored 后端不存在
+// （仅 system+infra 两模块，/infra 白名单无命中同剪）；
 // vue-element-admin filterAsyncRoutes / element-plus-admin componentMap+剪枝同型。
 // 图标口径：白名单内 icon 全集恰 7 个（种子 SQL 实证），静态映射零新依赖零网络；
 // 未识别 icon 无图标兜底（不报错）；002+ 菜单大增时再评估 Iconify 本地集（芋道同款方案）。
