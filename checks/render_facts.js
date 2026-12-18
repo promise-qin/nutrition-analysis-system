@@ -74,7 +74,7 @@ function renderGovBlock(f) {
     `- 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=${f.hardBlock ? 'true 阻断' : 'false 观察期不阻断'}）`,
     `- 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C12）`,
     `- spec 相位（结构化扫描 specs/*/spec.md Status 头）：${f.specPhases.length > 0 ? f.specPhases.join('；') : '（无）'}`,
-    `- 已实建：000-scaffolding 脚手架（T1-T19 全 19 任务收口，见 specs/README.md 活状态行与 CODEBUDDY §3 真实命令）；待定：营养数据源技术决策（[fact:data-source]，specs/002 data-model 相位前——2026-12-16 顺序重排：001 管理端基础先行）；技术栈已定（ADR 002）`,
+    `- 已实建：000-scaffolding 脚手架（T1-T19 全收口）+ 001-admin-console 管理端基础（T1-T13 全收口，2026-12-18 归档 docs/archive/specs/）；待定：营养数据源技术决策（[fact:data-source]，specs/003 营养口径底座 data-model 相位前——2026-12-18 顺序改写：002 让位整体 UI 设计、营养顺延 003，用户拍板）；技术栈已定（ADR 002）`,
   ].join('\n');
 }
 
