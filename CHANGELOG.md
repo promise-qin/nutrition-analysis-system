@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-18 001 T11 深色模式（三态主题：浅色/深色/跟随系统）
+- **主题机制**（`web/src/theme/index.ts` 新建 ~95 行 + `web/src/hooks/use-theme.ts`）：模块级 store 镜像 i18n.ts "先于渲染初始化"模式——preference 三态（'system' 时移除 localStorage 键，"无存储=跟随系统"语义）+ matchMedia('(prefers-color-scheme: dark)') change 订阅（跟随系统动态切换且不写存储）+ syncThemeSideEffects 单点（html[data-theme] + style.colorScheme——原生控件/滚动条/overscroll 画布随主题）；React 消费 useSyncExternalStore（与 useLocale 的 i18next 事件订阅形态对齐）；ConfigProvider theme 恒传对象（antd FAQ：undefined↔object 切换触发重挂载）algorithm 双算法切换；AppShell div 铺 colorBgLayout（body 取不到 --ant-* 实证陷阱）；Design Token only——全仓唯一硬编码色 `color:'#fff'` → colorTextLightSolid 清除；zh/en 增三键
+- **三态 Dropdown 控件**（用户拍板，超 tasks 字面两态口径）：antd 官方"菜单可选选择"模式（selectable+selectedKeys）——浅色/深色/跟随系统三选一，恢复跟随系统无需清存储；T6 disabled 占位按钮转正
+- **六路成熟规范调研**（用户要求调研先行）：antd 官方 FAQ theme 恒传对象 / next-themes 官方源码全文实读（三态双层模型 theme+resolvedTheme 同构）/ antd 6.0 发布公告（纯 CSS Variables 默认）/ shadcn Vite 官方（SPA 无 blocking script）/ Dropdown selectable 官方示例 / GitHub gist useSyncExternalStore+matchMedia 惯用模式；API 三项本仓 node_modules 实装验证（darkAlgorithm/colorTextLightSolid/cssVar 零幻觉）
+- **走查通道偏差（如实登记）**：agent-browser daemon 第四次故障（open 挂起 70s+2.5min 两次止损，T10 自愈未复现）→ playwright-cli 通道四场景全过（真浏览器）：①三态切换即时生效（登录页+主布局+五管理页+toast）②刷新持久 ③跟随系统（CDP Emulation.setEmulatedMedia 模拟系统深浅色双向+显式选择不被系统覆盖+显式回归跟随系统）④五页深浅两态 token 断言（antd 官方深色值域比对：#141414/rgb(29,29,29)/rgba(255,255,255,.85)/toast rgb(31,31,31)）；**视觉目验降级 DOM/CSS 层**（agent 视觉通道不可用，全页人工目验挂 T13 终验）
+- 走查数据无残留（纯前端改动零后端数据）；核记 specs/001-admin-console/review-records/PR-84.md（本 PR 复审）
+
 ### Added — 2026-12-18 001 T10 租户管理与租户套餐页（PR #83）
 - **两页交付**（`web/src/pages/tenant/` + `web/src/pages/tenant-package/` 四文件 + 路由挂载 + 契约导出四型）：租户页官方全列集（套餐 Tag 映射/packageId=0 系统租户 Tag/账号额度/过期时间/域名 Tag 循环）+ 完全官方搜索口径（5 字段含 createTime 范围——client buildUrl 数组改重复 key 序列化，LocalDateTime[] 表单绑定通道 API 层实证）+ 批量删除；租户表单 username/password 仅创建态条件卸载（后端 @AssertTrue id≠null 免校验源码实锚——T7 同型坑提前排除）+ expireTime DatePicker 提交毫秒（T19 噪声家族 unknown 断言）+ websites Select mode="tags" + 换套餐确认提示（本仓增强）；套餐表单菜单树复用 T8 联动模式（gatherSubmitKeys 半选父提交+空集防护+回显在途禁树）+ 级联确认提示（本仓增强——后端 updateTenantPackage 级联实锚）
 - **成熟规范调研**（用户要求充分网络调研）：芋道官方前端四文件实读（组织已迁 yudaocode、tenantPackage 驼峰目录——tenant/index.vue、TenantForm.vue、tenantPackage/index.vue、TenantPackageForm.vue）+ 本地后端三源码实锚（TenantServiceImpl/TenantPackageServiceImpl/TenantSaveReqVO）；用户五项拍板：本会话开工/agent-browser 先试失败降级（实际自愈）/批量删除纳入/表单 status radio（租户无 update-status 端点）/完全官方搜索口径
