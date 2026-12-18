@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-18 001 T13 收敛检查收口（PR #86）
+- **收敛表 16 条零待验**（FR-001~011+SC-001~005 逐条结论）：T8/T9 UI 层欠账收口（三弹窗——菜单权限树虚拟滚动[3490 节点 97720px 容器]+受控展开+勾选交互；数据权限指定部门树；部门树行展开/折叠+sort 升序）；SC-003 六页面 1280×800 无横向滚动断言全过；SC-004 四命令当日复跑全绿（typecheck/lint/build/check:api）；SC-005 两态切换三联动复证+22 张截图
+- **走查零 UI 缺陷**；两个初测疑点复验排除（toast×5=嵌套 DOM 选择器计数假象[精确计数 1]；数据权限树不渲染=dataScope=2 条件渲染预期行为——读码核实）；实录落 specs/001-admin-console/review-records/T13-convergence-walkthrough.md
+- **SC-005 视觉目验降级与回签**：agent 视觉通道本会话实测不可用（与 T11 同型）→ 用户人工抽查 22 张截图回签无问题，终验闭合后截图删除
+- **通道事件**：agent-browser 第六次 daemon 故障经 close --all 重启自愈（未降级 playwright-cli）；daemon 相对路径截图落 workspace 外（cwd 为盘根）
+
+### Added — 2026-12-18 001 归档+顺序再改写（sdd-workflow §5 首归档）
+- **001-admin-console git mv → docs/archive/specs/**（首个归档件）：specs/README 收口行改归档态（开放项移交 pending-rules 原触发位）；根 README 目录地图+GOV-FACTS 再生（render_facts 实调：001 补入已实建并标注归档）
+- **002 编号让位整体 UI 设计**（用户拍板：界面显示设计从未专门讨论过，要求正式为产品设计界面）；营养口径底座顺延 003——数据源闸门改挂 specs/003 data-model 相位前；回填五处：pending-rules #5/#11、open-facts data-source、render_facts、planning §6/§7、HANDOFF
+
 ### Added — 2026-12-18 001 T12 租户隔离验证脚本（checks/tenant_isolation.js）
 - **交付物**：`checks/tenant_isolation.js`（214 行[wc -l 实测]，node ≥22 原生 fetch 零依赖，spec 开放问题定夺的 checks/ 形态）——**20 项断言（运行时执行口径：静态 assert 文本行 18，其中 2 行在 for 循环各执行 2 次）**：断言组①登录联通 5 条（无 tenant-id 头 400/错误密码非 0/正确登录 code=0+accessToken 非空两条/无 token 401）+ 断言组②隔离负向 11 条（b0 正向控制×2/b1 越权头业务码非 0+403 两条/b2 诚实头 data=null+canary 两条/b3 列表×3/b4 对称×2）+ 收尾 4 条（删除×2+还原核对×2，循环展开）；测试租户自建路径（createTenant 自带管理员——种子租户 121/122 密码未知不可依赖，plan F12 口径）；手动执行不接 run_all 链
 - **断言口径用户拍板（双路径全验，2026-12-18）**：越权头（A 会话+tenant-id=B）业务码 403——spec 场景 2 字面路径（TenantSecurityWebFilter:76-83）；诚实头（A 会话+A 头+B userId）code:0 ∧ data:null——行级过滤实证路径（MyBatis-Plus tenant_id 条件）；偏差登记 specs/001 tasks.md 偏差清单

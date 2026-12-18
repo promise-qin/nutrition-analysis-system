@@ -24,6 +24,7 @@
 - `node checks/render_facts.js --write`：再生成 README 状态段（GOV-FACTS）与注入说明 hook 表（HOOK-FACTS）标记块内容（四分支安全 upsert，无标记报错不追加，幂等）。
 - 事实源：settings.json/rules frontmatter/checks 清单/HARD_BLOCK/memory 清单——结构化可读，非散文。
 - C5 货币性检查：干跑比对现文件，事实变了忘更新即 error（被 commit 门禁拦）。
+- 2026-12-18：GOV-FACTS"已实建/待定"行随 001 归档+顺序改写实调（001 补入已实建并标注归档；数据源闸门 specs/002→003 顺延——002 让位整体 UI 设计，用户拍板）。
 
 ## 租户隔离验证：tenant_isolation.js（001 T12 / FR-007 / SC-002）
 
