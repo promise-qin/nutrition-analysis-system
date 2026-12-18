@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-18 001 T12 租户隔离验证脚本（checks/tenant_isolation.js）
+- **交付物**：`checks/tenant_isolation.js`（214 行[wc -l 实测]，node ≥22 原生 fetch 零依赖，spec 开放问题定夺的 checks/ 形态）——**20 项断言（运行时执行口径：静态 assert 文本行 18，其中 2 行在 for 循环各执行 2 次）**：断言组①登录联通 5 条（无 tenant-id 头 400/错误密码非 0/正确登录 code=0+accessToken 非空两条/无 token 401）+ 断言组②隔离负向 11 条（b0 正向控制×2/b1 越权头业务码非 0+403 两条/b2 诚实头 data=null+canary 两条/b3 列表×3/b4 对称×2）+ 收尾 4 条（删除×2+还原核对×2，循环展开）；测试租户自建路径（createTenant 自带管理员——种子租户 121/122 密码未知不可依赖，plan F12 口径）；手动执行不接 run_all 链
+- **断言口径用户拍板（双路径全验，2026-12-18）**：越权头（A 会话+tenant-id=B）业务码 403——spec 场景 2 字面路径（TenantSecurityWebFilter:76-83）；诚实头（A 会话+A 头+B userId）code:0 ∧ data:null——行级过滤实证路径（MyBatis-Plus tenant_id 条件）；偏差登记 specs/001 tasks.md 偏差清单
+- **调研采纳（四路信源：TestChimp/Phenomic/ONES/SaaS API checklist）**：正向控制（防"后端全拒绝也全绿"假阴性）/canary 无泄露（b2 整包扫描+b3 字段精确比对）/无 token 401 边界/双租户种子形态佐证；写探测（A 改 B 数据）YAGNI 不做（FR-007 锁读形态，登记偏差清单）
+- **幂等策略拍板（先删后建）**：模拟崩溃残留租户实证清理分支（#182/#183 删除后重建）
+- **verify 四态实录**：绿态 20/20 PASS exit 0（租户 #174/#175 自建）；红态——翻转 b1 期望 → 19/20 1 FAIL exit 1 → 复原复绿 20/20。**计数口径定版注**：中间版 b365527 曾按静态 assert 行数改"18/18"（方向反——运行时恰 20），复审 P2 逐行核实后回正；幂等两分支（无残留跳过+有残留删除）均全绿；后端日志双佐证（越权 ERROR 行 `租户(184) User(324) 越权访问租户(185)` + 行级过滤 `id=325 AND tenant_id=184 → Total: 0`）；48080 收尾停净
+- 治理同步：checks/README 新节 + render_facts --write（GOV-FACTS checks 5→6）+ run_all 全绿（引擎 100/A + C 系列 0 warn——C4b 补 bump：两活文档本 PR 有内容变更，复审 P1-2 发现合入态 2 warn 后已 bump 12-18）；核记 specs/001-admin-console/review-records/PR-85.md（本 PR 复审：P1×3 全在登记文档层已闭环，脚本实现层零缺陷）
+
 ### Added — 2026-12-18 001 T11 深色模式（三态主题：浅色/深色/跟随系统）
 - **主题机制**（`web/src/theme/index.ts` 新建 89 行[wc -l 实测] + `web/src/hooks/use-theme.ts`）：模块级 store 镜像 i18n.ts "先于渲染初始化"模式——preference 三态（'system' 时移除 localStorage 键，"无存储=跟随系统"语义）+ matchMedia('(prefers-color-scheme: dark)') change 订阅（跟随系统动态切换且不写存储）+ syncThemeSideEffects 单点（html[data-theme] + style.colorScheme——原生控件/滚动条/overscroll 画布随主题）；React 消费 useSyncExternalStore（与 useLocale 的 i18next 事件订阅形态对齐）；ConfigProvider theme 恒传对象（antd FAQ：undefined↔object 切换触发重挂载）algorithm 双算法切换；AppShell div 铺 colorBgLayout（body 取不到 --ant-* 实证陷阱）；Design Token only——全仓唯一硬编码色 `color:'#fff'` → colorTextLightSolid 清除；zh/en 增三键
 - **三态 Dropdown 控件**（用户拍板，超 tasks 字面两态口径）：antd 官方"菜单可选选择"模式（selectable+selectedKeys）——浅色/深色/跟随系统三选一，恢复跟随系统无需清存储；T6 disabled 占位按钮转正
