@@ -2,7 +2,7 @@
 
 三端互通（Web / Windows 桌面联网+离线 / 移动端）的膳食营养分析软件。以 VibeCoding（agentic engineering）方式开发，SDD 全链流程，主力工具 CodeBuddy。
 
-> **last_reviewed: 2026-12-18**（活文档集统一要求，C4 守护；改内容时同步更新——本次 GOV-FACTS 检查脚本计数 5→6 随 T12 落地；复审 P1-2 补 bump）
+> **last_reviewed: 2026-12-18**（活文档集统一要求，C4 守护；改内容时同步更新——本次 001 归档+顺序改写：GOV-FACTS 镜像随 render_facts 再生（001 移出 specs/ 扫描集）；待定行 002→003 顺延改写；目录地图归档行标注首归档；上一轮 GOV-FACTS 检查脚本计数 5→6 随 T12 落地）
 
 远程：`https://github.com/promise-qin/nutrition-analysis-system`（私有；HTTPS + Git Credential Manager 认证）
 
@@ -30,7 +30,7 @@ docs/
   research/               # 调研报告（VibeCoding 规范研究等）
   prd.md                  # B 端产品需求文档（功能全景 PRD）
   ecosystem-index.md      # 生态资源索引（带评估结论，C4 新鲜度监控）
-  archive/specs/          # 已完成功能 spec 归档
+  archive/specs/          # 已完成功能 spec 归档（2026-12-18 首个：001-admin-console）
 temp/                     # 一次性产物（收尾即删，gitignore）
 ```
 
@@ -42,8 +42,8 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 - 治理资产：规则 9 个（3 always + 6 agent-requested）；hook 事件 5 个；checks 脚本 6 个；memory 文件 6 个
 - 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断）
 - 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C12）
-- spec 相位（结构化扫描 specs/*/spec.md Status 头）：000-scaffolding=Approved；001-admin-console=Approved
-- 已实建：000-scaffolding 脚手架（T1-T19 全 19 任务收口，见 specs/README.md 活状态行与 CODEBUDDY §3 真实命令）；待定：营养数据源技术决策（[fact:data-source]，specs/002 data-model 相位前——2026-12-16 顺序重排：001 管理端基础先行）；技术栈已定（ADR 002）
+- spec 相位（结构化扫描 specs/*/spec.md Status 头）：000-scaffolding=Approved
+- 已实建：000-scaffolding 脚手架（T1-T19 全收口）+ 001-admin-console 管理端基础（T1-T13 全收口，2026-12-18 归档 docs/archive/specs/）；待定：营养数据源技术决策（[fact:data-source]，specs/003 营养口径底座 data-model 相位前——2026-12-18 顺序改写：002 让位整体 UI 设计、营养顺延 003，用户拍板）；技术栈已定（ADR 002）
 <!-- END:GOV-FACTS -->
 
 > 标记块内容由 checks/render_facts.js 从结构化事实生成（C5 货币性检查守护——改了事实忘改文档会被 commit 门禁拦）。
