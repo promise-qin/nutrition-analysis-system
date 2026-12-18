@@ -174,8 +174,9 @@ async function main() {
   assert('b1 拒绝码为 403（TenantSecurityWebFilter 越权）', b1.json ? b1.json.code : null, 403);
 
   // b2: 诚实头（A 会话 + A 头 + B 的 userId）→ code:0 且 data:null（行级过滤不泄露）
+  //    注：success(null) 序列化得 "data":null；data 键缺失（undefined≠null）按隔离失败处理（fail-closed）
   const b2 = await apiFetch('GET', `/system/user/get?id=${userIdB}`, { token: tokenA, tenantId: idA });
-  assert('b2 A 诚实头查 B 用户 data=null（行级过滤）', b2.json ? b2.json.data : 'non-null', null);
+  assert('b2 A 诚实头查 B 用户 data=null（行级过滤）', b2.json && 'data' in b2.json ? b2.json.data : 'missing-key', null);
   assert('b2 响应体全文不含 B 管理员用户名（canary 无泄露）', b2.text.includes(CANARY), false);
 
   // b3: A 用户列表仅含本租户用户（不含 B 管理员 userId 与 canary）
@@ -201,7 +202,7 @@ async function main() {
     assert(`还原核对 ${t.name} 已不存在`, lookup.json ? lookup.json.data : 'still-exists', null);
   }
 
-  // ---------- 红绿摘要 ----------
+  // ---------- 红绿摘要（计数= assert 调用数 18；results 含 2 行流程行不计断言） ----------
   const total = pass + failCount;
   process.stdout.write(`\n租户隔离验证（tenant_isolation.js）—— 共 ${total} 项断言\n`);
   process.stdout.write(results.join('\n'));
