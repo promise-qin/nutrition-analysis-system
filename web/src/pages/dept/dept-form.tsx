@@ -158,9 +158,13 @@ export function DeptForm({
 
   const handleFinish = async (values: DeptFormValues) => {
     // 契约 DeptSaveReqVO 的 name/sort/status 标 required——表单校验规则已
-    // 保证创建/编辑态均存在，类型断言同 T5/T7 先例；可选字段 undefined 时
-    // JSON.stringify 省略（清空可选字段提交不会置空后端字段——MyBatis-Plus
-    // updateById 忽略 null，官方 Vue 表单同款行为）
+    // 保证创建/编辑态均存在，类型断言同 T5/T7 先例。可选字段清空行为三态
+    // （复审 P2-1 核正）：leaderUserId 经 Select allowClear 得 undefined →
+    // JSON.stringify 省略键 → 后端 null → MyBatis-Plus updateById 忽略 null
+    // ——清空负责人静默不生效（已知限制，登记待用户拍板后端补清空语义）；
+    // phone/email 退格清空得 ''（非 undefined）→ 序列化为空串 → NOT_NULL
+    // 策略只判 null → 空串进 SET 可清空。三字段行为不一致属后端既有机制，
+    // T9 纯前端范围不修。
     const body: DeptSaveReqVO = {
       id: record?.id,
       parentId: values.parentId,

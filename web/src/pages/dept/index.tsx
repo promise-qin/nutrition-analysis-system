@@ -13,9 +13,11 @@ import { DeptForm } from './dept-form';
 // 001 T9：部门管理页（plan D8——官方 system/dept/index.vue 同形态的 antd 等价物）。
 // 树形展示=ProTable children 嵌套树行（官方 el-table 树行同型——部门多字段
 // 实体的表格承载；与 tasks.md「Tree 组件」字面属有意偏差，用户拍板
-// 2026-12-17，收敛检查登记）；建树前同父分组按 sort 升序（后端无 ORDER BY，
-// 官方零处理——有意差异，用户拍板）；受控展开（defaultExpandAllRows 仅初始
-// 计算、异步数据下失效——pro-components 维护者 issue #8980 分诊结论）。
+// 2026-12-17，收敛检查登记）；建树前同父分组按 sort 升序（后端 Service 层
+// getDeptList 已全局 sort 排序——DeptServiceImpl:229，前端分组排序为幂等
+// 冗余的确定性保险，非「官方零处理」的有意差异——P2-2 复审核正）；受控展开
+// （defaultExpandAllRows 仅初始计算、异步数据下失效——pro-components
+// 维护者 issue #8980 分诊结论，复审 P3-1 标注不可验）。
 // 批量删除=官方同款（rowSelection 多选 + delete-list 端点——超 tasks.md
 // 字面范围，T8 数据权限纳入同款偏差登记）。
 
