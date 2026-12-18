@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-17 001 T9 部门管理页树形 CRUD（PR #81）
+- **部门管理页**（`web/src/pages/dept/` 两文件 + 路由挂载 + 契约导出三型）：ProTable children 嵌套树行（建树前同父分组按 sort 升序——幂等保险，后端 Service 层已全局排序）+ 受控展开（expandedRowKeys=派生父节点全集+用户折叠覆盖，request 重查重置）+ 批量删除（rowSelection+delete-list 端点，用户拍板纳入）+ DeptForm 七字段两态同构（parentId TreeSelect 头插虚拟根「顶级部门」value=0——后端 PARENT_ID_ROOT 放行源码实锚+受控展开）；负责人列/下拉=user simple-list 映射 nickname；api/index.ts 契约导出 DeptRespVO/DeptSaveReqVO/UserSimpleRespVO
+- **六项用户拍板**：表格树行（vs tasks 字面「Tree 组件」——官方 el-table 树行同型佐证）/agent-browser 优先走查/本会话直接开工/批量删除纳入/官方精简列（无电话/邮箱列）/前端 sort 排序（复审核正为幂等保险非有意差异）
+- **独立证伪复审**（agent-faa517c3，15 断言核验零 P1）：P2-1 可选字段清空三态不一致（leaderUserId 清空静默不生效——后端 updateById 忽略 null 既有机制，登记已知限制挂用户拍板；phone/email 空串可清）；P2-2 排序归因失实修正（commit 3ab82a8——「官方零处理」实为 Service 层已排，前端幂等冗余）；P3 四条登记 PR-81.md
+- **走查降级偏差（如实登记）**：agent-browser daemon 故障本会话第三次复现（60 秒止损执行）→API 层四场景 10 断言全 PASS（①create→list 呈现 ②编辑持久化 ③删含子部门 1002004003 拒绝 ④批量含子部门整体拒绝+单删叶子成功+还原零残留），UI 层实测挂 T13 收敛走查；核记 specs/001-admin-console/review-records/PR-81.md
+
 ### Added — 2026-12-17 001 T8 角色管理页三弹窗与菜单权限树（PR #80）
 - **角色管理页**（`web/src/pages/role/` 五文件 + 路由挂载）：ProTable 分页列表（type 文案化/status 只读 Tag——角色无 update-status 端点/删除级联确认文案）+ 创建/编辑 ModalForm 五字段 + **菜单权限分配弹窗**（回显只喂叶子——antd 联动算父半选；提交含半选父节点——gatherSubmitKeys 提交时纯函数计算不依赖 onCheck 累积；数据就绪三层防护防空集清绑——后端 assignRoleMenu 全量 diff 语义）+ **数据权限分配弹窗**（checkStrictly 严格模式——与官方默认联动的有意差异注释披露；dataScope 五选项+部门树勾选；用户拍板纳入超 tasks 范围登记收敛偏差）+ tree-utils 泛型树纯函数两弹窗复用
 - **P3-1 修正**（PR #79 复审遗留销项）：role/simple-list 契约返回实为 RoleRespVO 非 RoleSimpleRespVO——assign-role-form.tsx 类型引用更正
