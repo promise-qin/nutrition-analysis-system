@@ -10,6 +10,9 @@ const zh = {
   layout: {
     logout: '登出',
     toggleTheme: '切换主题',
+    themeLight: '浅色',
+    themeDark: '深色',
+    themeSystem: '跟随系统',
   },
   login: {
     title: '登录',
