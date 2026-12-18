@@ -38,3 +38,11 @@ export type PageResultUserRespVO =
 export type RoleRespVO = components['schemas']['RoleRespVO'];
 export type RoleSaveReqVO = components['schemas']['RoleSaveReqVO'];
 export type MenuSimpleRespVO = components['schemas']['MenuSimpleRespVO'];
+
+/** T9 部门管理页契约类型（DeptSimpleRespVO 已于 T7 导出——user-form 消费）。
+ * 注意：DeptSaveReqVO 的 name/sort/status 契约标 required（后端 @NotBlank/
+ * @NotNull 实校验，非 T19 登记的 schema 噪声家族）；UserSimpleRespVO 为
+ * 负责人下拉与列表负责人列映射用（user/simple-list 端点） */
+export type DeptRespVO = components['schemas']['DeptRespVO'];
+export type DeptSaveReqVO = components['schemas']['DeptSaveReqVO'];
+export type UserSimpleRespVO = components['schemas']['UserSimpleRespVO'];
