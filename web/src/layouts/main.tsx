@@ -1,4 +1,5 @@
-import { Button, Layout, Menu, Space, Typography } from 'antd';
+import { Button, Dropdown, Layout, Menu, Space, Typography, theme } from 'antd';
+import type { MenuProps } from 'antd';
 import {
   BgColorsOutlined,
   LogoutOutlined,
@@ -8,20 +9,33 @@ import { useTranslation } from 'react-i18next';
 import { Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/use-auth';
 import { useLocale } from '../hooks/use-locale';
+import { useTheme } from '../hooks/use-theme';
 import { filterMenuTree, toMenuItems } from './menu';
+import type { ThemePreference } from '../theme';
 
 // 001 T3：主布局（pathless layout route 的组件侧——<Outlet/> 承载子路由）。
 // 001 T5：最小顶栏落位（用户拍板——nickname 提前使 T5 verify 按字面可验收）。
 // 001 T6：完整主布局——Sider 菜单（白名单交集过滤，见 menu.tsx 注释）+ 顶栏四件套
-// （用户信息/语言切换/主题按钮[disabled 占位——深色模式机制归 T11]/登出）。
+// （用户信息/语言切换/主题切换/登出）。
+// 001 T11：主题按钮从 disabled 占位转正为三态 Dropdown（浅色/深色/跟随系统，
+// 用户拍板 2026-12-18——超 tasks 字面两态口径，恢复跟随系统无需清存储）。
 // 数据：get-permission-info 经 SWR（T4 数据分工——非分页数据 SWR 承载）。
 export function Component() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { permissionInfo, logout } = useAuth();
   const { locale, changeLocale } = useLocale();
+  const { preference, changeTheme } = useTheme();
+  const { token } = theme.useToken();
 
   const menuItems = toMenuItems(filterMenuTree(permissionInfo?.menus));
+
+  // 三态菜单（antd Dropdown 官方"菜单可选选择"模式：selectable + selectedKeys）
+  const themeMenuItems: MenuProps['items'] = [
+    { key: 'light', label: t('layout.themeLight') },
+    { key: 'dark', label: t('layout.themeDark') },
+    { key: 'system', label: t('layout.themeSystem') },
+  ];
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -35,7 +49,7 @@ export function Component() {
         }}
       >
         <Space>
-          <Typography.Text style={{ color: '#fff' }}>
+          <Typography.Text style={{ color: token.colorTextLightSolid }}>
             {permissionInfo?.user?.nickname ?? ''}
           </Typography.Text>
           <Button
@@ -45,14 +59,25 @@ export function Component() {
             onClick={() => changeLocale(locale === 'zh' ? 'en' : 'zh')}
             title={t('common.toggleLanguage')}
           />
-          {/* 主题切换 disabled 占位——深色模式（algorithm/持久化/系统偏好）归 T11 */}
-          <Button
-            size="small"
-            ghost
-            disabled
-            icon={<BgColorsOutlined />}
-            title={t('layout.toggleTheme')}
-          />
+          <Dropdown
+            trigger={['click']}
+            menu={{
+              selectable: true,
+              selectedKeys: [preference],
+              items: themeMenuItems,
+              onClick: ({ key }) => {
+                // 三项字面量固定（themeMenuItems），收窄安全
+                changeTheme(key as ThemePreference);
+              },
+            }}
+          >
+            <Button
+              size="small"
+              ghost
+              icon={<BgColorsOutlined />}
+              title={t('layout.toggleTheme')}
+            />
+          </Dropdown>
           <Button
             size="small"
             ghost

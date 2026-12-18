@@ -1,4 +1,4 @@
-import { App as AntApp, ConfigProvider } from 'antd';
+import { App as AntApp, ConfigProvider, theme as antdTheme } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import enUS from 'antd/locale/en_US';
 import { RouterProvider } from 'react-router';
@@ -7,6 +7,7 @@ import { router } from './router';
 import { AppFeedbackBridge } from './api/feedback';
 import { request } from './api/client';
 import { useLocale } from './hooks/use-locale';
+import { useTheme } from './hooks/use-theme';
 
 // 001 T3：ConfigProvider > antd <App>（holder 桥 React 树侧落点）> RouterProvider
 // antd 官方要求 App 组件在 ConfigProvider 之下（Design Token 生效前提）；
@@ -14,10 +15,24 @@ import { useLocale } from './hooks/use-locale';
 // 001 T4：AppRoot 调 useLocale 驱动 ConfigProvider locale 联动（zh_CN/en_US）；
 // SWRConfig 全局配置——fetcher 绑 T2 request，revalidateOnFocus 关（B 端防误刷），
 // 其余项保持官方默认（shouldRetryOnError 等）；数据分工注记见 src/api/index.ts。
+// 001 T11：ConfigProvider theme.algorithm 随 resolvedTheme 切换（antd 官方换肤
+// 唯一入口）；theme 恒传对象——undefined↔object 切换会改变 Provider 结构触发
+// 组件重挂载（antd 官方 FAQ）。AppShell 铺 colorBgLayout：antd CSS 变量挂
+// ConfigProvider 渲染的 div 上，body 取不到 --ant-*（生产案例实证陷阱）。
 export function AppRoot() {
   const { locale } = useLocale();
+  const { resolvedTheme } = useTheme();
+
   return (
-    <ConfigProvider locale={locale === 'en' ? enUS : zhCN}>
+    <ConfigProvider
+      locale={locale === 'en' ? enUS : zhCN}
+      theme={{
+        algorithm:
+          resolvedTheme === 'dark'
+            ? antdTheme.darkAlgorithm
+            : antdTheme.defaultAlgorithm,
+      }}
+    >
       <AntApp>
         <AppFeedbackBridge />
         <SWRConfig
@@ -26,9 +41,20 @@ export function AppRoot() {
             revalidateOnFocus: false,
           }}
         >
-          <RouterProvider router={router} />
+          <AppShell />
         </SWRConfig>
       </AntApp>
     </ConfigProvider>
+  );
+}
+
+/** 001 T11：Shell div——页面底色铺 colorBgLayout（theme.useToken 取 Design Token） */
+function AppShell() {
+  const { token } = antdTheme.useToken();
+
+  return (
+    <div style={{ minHeight: '100vh', background: token.colorBgLayout }}>
+      <RouterProvider router={router} />
+    </div>
   );
 }

@@ -16,6 +16,9 @@ const en: DeepMutable<typeof zh> = {
   layout: {
     logout: 'Sign out',
     toggleTheme: 'Toggle theme',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    themeSystem: 'Follow system',
   },
   login: {
     title: 'Sign in',
