@@ -25,6 +25,13 @@
 - 事实源：settings.json/rules frontmatter/checks 清单/HARD_BLOCK/memory 清单——结构化可读，非散文。
 - C5 货币性检查：干跑比对现文件，事实变了忘更新即 error（被 commit 门禁拦）。
 
+## 租户隔离验证：tenant_isolation.js（001 T12 / FR-007 / SC-002）
+
+- **手动执行（需活后端，不接 run_all 链——run_all 零后端依赖的既有设计不破坏）**：`node checks/tenant_isolation.js`。前置：`docker compose up -d` 双容器 healthy + 后端启动（48080，健康检查见 CODEBUDDY §3 同口径）。
+- 断言组①登录联通（无 tenant-id 头 400/错误密码非 0/正确登录 0/无 token 401）+ 断言组②隔离负向双路径（越权头 403 业务码拒绝 + 诚实头行级过滤 data:null 且 canary 无泄露）+ 正向控制（A 自读成功，防全拒绝假阴性）。测试租户自建路径（createTenant 自带管理员，种子租户 121/122 密码未知不可依赖）；幂等先删后建（2026-12-18 拍板，软删数据行级过滤不可见）。
+- 退出码：0 断言全过；1 任一失败（跑完全量再报）。红绿验证法：临时改断言期望 → exit 1 → 复原复绿。
+- 详见脚本头部注释（断言口径与 2026-12-18 调研参照来源）。
+
 ## API 后备推送：github_api_push.js（不是检查脚本，是 agent 工具）
 
 - `node checks/github_api_push.js`（**无参数**，只操作当前分支）：`git push` 因 `github.com` 冷窗口失败（502/schannel/Empty reply）时用——走恒稳的 `api.github.com` 逐对象推送（blob → tree → commit → ref）。pull 不适用（等窗口或稍后重试）。详见 memory/pitfalls.md。

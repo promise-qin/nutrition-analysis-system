@@ -39,7 +39,7 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 ## 当前状态
 
 <!-- BEGIN:GOV-FACTS -->
-- 治理资产：规则 9 个（3 always + 6 agent-requested）；hook 事件 5 个；checks 脚本 5 个；memory 文件 6 个
+- 治理资产：规则 9 个（3 always + 6 agent-requested）；hook 事件 5 个；checks 脚本 6 个；memory 文件 6 个
 - 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断）
 - 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C12）
 - spec 相位（结构化扫描 specs/*/spec.md Status 头）：000-scaffolding=Approved；001-admin-console=Approved

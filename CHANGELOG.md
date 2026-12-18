@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-18 001 T12 租户隔离验证脚本（checks/tenant_isolation.js）
+- **交付物**：`checks/tenant_isolation.js`（~230 行，node ≥22 原生 fetch 零依赖，spec 开放问题定夺的 checks/ 形态）——断言组①登录联通 4 条（无 tenant-id 头 400/错误密码非 0/正确登录 0/无 token 401）+ 断言组②隔离负向 9 条（双路径：越权头 403 业务码拒绝+诚实头行级过滤 data:null；正向控制 b0 防全拒绝假阴性；canary 无泄露响应体全文扫描；b4 对称补强）+ 幂等清理/收尾/还原核对 7 条；测试租户自建路径（createTenant 自带管理员——种子租户 121/122 密码未知不可依赖，plan F12 口径）；手动执行不接 run_all 链
+- **断言口径用户拍板（双路径全验，2026-12-18）**：越权头（A 会话+tenant-id=B）业务码 403——spec 场景 2 字面路径（TenantSecurityWebFilter:76-83）；诚实头（A 会话+A 头+B userId）code:0 ∧ data:null——行级过滤实证路径（MyBatis-Plus tenant_id 条件）；偏差登记 specs/001 tasks.md 偏差清单
+- **调研采纳（四路信源：TestChimp/Phenomic/ONES/SaaS API checklist）**：正向控制（防"后端全拒绝也全绿"假阴性）/canary 标记无泄露（比判空更严）/无 token 401 边界/双租户种子形态佐证；写探测（A 改 B 数据）YAGNI 不做（FR-007 锁读形态，登记偏差清单）
+- **幂等策略拍板（先删后建）**：模拟崩溃残留租户实证清理分支（#182/#183 删除后重建）
+- **verify 四态实录**：绿态 20/20 PASS exit 0（租户 #174/#175 自建）；红态——翻转 b1 期望 → 19/20 1 FAIL exit 1 → 复原复绿 20/20；幂等两分支（无残留跳过+有残留删除）均全绿；后端日志双佐证（越权 ERROR 行 `租户(184) User(324) 越权访问租户(185)` + 行级过滤 `id=325 AND tenant_id=184 → Total: 0`）；48080 收尾停净
+- 治理同步：checks/README 新节 + render_facts --write（GOV-FACTS checks 5→6）+ run_all 全绿（引擎 100/A + C 系列 0 warn）；核记 specs/001-admin-console/review-records/PR-85.md（本 PR 复审）
+
 ### Added — 2026-12-18 001 T11 深色模式（三态主题：浅色/深色/跟随系统）
 - **主题机制**（`web/src/theme/index.ts` 新建 89 行[wc -l 实测] + `web/src/hooks/use-theme.ts`）：模块级 store 镜像 i18n.ts "先于渲染初始化"模式——preference 三态（'system' 时移除 localStorage 键，"无存储=跟随系统"语义）+ matchMedia('(prefers-color-scheme: dark)') change 订阅（跟随系统动态切换且不写存储）+ syncThemeSideEffects 单点（html[data-theme] + style.colorScheme——原生控件/滚动条/overscroll 画布随主题）；React 消费 useSyncExternalStore（与 useLocale 的 i18next 事件订阅形态对齐）；ConfigProvider theme 恒传对象（antd FAQ：undefined↔object 切换触发重挂载）algorithm 双算法切换；AppShell div 铺 colorBgLayout（body 取不到 --ant-* 实证陷阱）；Design Token only——全仓唯一硬编码色 `color:'#fff'` → colorTextLightSolid 清除；zh/en 增三键
 - **三态 Dropdown 控件**（用户拍板，超 tasks 字面两态口径）：antd 官方"菜单可选选择"模式（selectable+selectedKeys）——浅色/深色/跟随系统三选一，恢复跟随系统无需清存储；T6 disabled 占位按钮转正
