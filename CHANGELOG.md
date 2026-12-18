@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-18 001 T10 租户管理与租户套餐页（PR #83）
+- **两页交付**（`web/src/pages/tenant/` + `web/src/pages/tenant-package/` 四文件 + 路由挂载 + 契约导出四型）：租户页官方全列集（套餐 Tag 映射/packageId=0 系统租户 Tag/账号额度/过期时间/域名 Tag 循环）+ 完全官方搜索口径（5 字段含 createTime 范围——client buildUrl 数组改重复 key 序列化，LocalDateTime[] 表单绑定通道 API 层实证）+ 批量删除；租户表单 username/password 仅创建态条件卸载（后端 @AssertTrue id≠null 免校验源码实锚——T7 同型坑提前排除）+ expireTime DatePicker 提交毫秒（T19 噪声家族 unknown 断言）+ websites Select mode="tags" + 换套餐确认提示（本仓增强）；套餐表单菜单树复用 T8 联动模式（gatherSubmitKeys 半选父提交+空集防护+回显在途禁树）+ 级联确认提示（本仓增强——后端 updateTenantPackage 级联实锚）
+- **成熟规范调研**（用户要求充分网络调研）：芋道官方前端四文件实读（组织已迁 yudaocode、tenantPackage 驼峰目录——tenant/index.vue、TenantForm.vue、tenantPackage/index.vue、TenantPackageForm.vue）+ 本地后端三源码实锚（TenantServiceImpl/TenantPackageServiceImpl/TenantSaveReqVO）；用户五项拍板：本会话开工/agent-browser 先试失败降级（实际自愈）/批量删除纳入/表单 status radio（租户无 update-status 端点）/完全官方搜索口径
+- **独立证伪复审**（agent-f67d2bba，10 断言核验）：**P1 搜索面缩水**（宣称完全官方口径实际 contactMobile/createTime 列 search:false+request 死参数，三处登记失实）修复（commit 0fd0013：放开搜索列+数组重复 key 序列化+单删清残留选择集+回显在途禁树+两处注释归因核正+P3 清理）后重新验证（UI+API 双层：11 月范围 total:1 精确命中+搜索面五字段目验）；P3 六条中四条低影响登记 PR-83.md
+- **走查三场景全过**（agent-browser 本会话自愈——T8/T9 daemon 故障未复现）：①创建租户绑套餐（含 t10admin 管理员账号）→登录页下拉实时出现新租户→t10admin 登录进主布局（createTenant 事务自动建角色+管理员实证）②停用→**1 分钟缓存窗口活体实证**（窗口内 code:0 放行→窗口外 1002015001 拒绝——Guava asyncReloading 语义，FR-006 容差口径底层机制）③套餐 CRUD+级联确认弹窗触发+系统租户删除被拒 1002015003；走查数据还原（租户 173/套餐 119 删净）；核记 specs/001-admin-console/review-records/PR-83.md
+
 ### Added — 2026-12-17 001 T9 部门管理页树形 CRUD（PR #81）
 - **部门管理页**（`web/src/pages/dept/` 两文件 + 路由挂载 + 契约导出三型）：ProTable children 嵌套树行（建树前同父分组按 sort 升序——幂等保险，后端 Service 层已全局排序）+ 受控展开（expandedRowKeys=派生父节点全集+用户折叠覆盖，request 重查重置）+ 批量删除（rowSelection+delete-list 端点，用户拍板纳入）+ DeptForm 七字段两态同构（parentId TreeSelect 头插虚拟根「顶级部门」value=0——后端 PARENT_ID_ROOT 放行源码实锚+受控展开）；负责人列/下拉=user simple-list 映射 nickname；api/index.ts 契约导出 DeptRespVO/DeptSaveReqVO/UserSimpleRespVO
 - **六项用户拍板**：表格树行（vs tasks 字面「Tree 组件」——官方 el-table 树行同型佐证）/agent-browser 优先走查/本会话直接开工/批量删除纳入/官方精简列（无电话/邮箱列）/前端 sort 排序（复审核正为幂等保险非有意差异）
