@@ -46,11 +46,11 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     path: 'list',
-                    lazy: () => import('../pages/not-implemented'),
+                    lazy: () => import('../pages/tenant'),
                   },
                   {
                     path: 'package',
-                    lazy: () => import('../pages/not-implemented'),
+                    lazy: () => import('../pages/tenant-package'),
                   },
                 ],
               },

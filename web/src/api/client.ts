@@ -62,6 +62,15 @@ function buildUrl(path: string, params?: Record<string, unknown>): string {
     if (value === undefined || value === null) {
       continue;
     }
+    // 数组发重复 key（createTime=..&createTime=..）——Spring 表单绑定
+    // LocalDateTime[] 按元素解析的语义形态（T10 001 复审 P2-2 实证通道；
+    // delete-list 的 ids 逗号串为调用方手拼 query，不经此通道）
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        search.append(key, String(item));
+      }
+      continue;
+    }
     search.append(key, String(value));
   }
   const query = search.toString();
