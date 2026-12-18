@@ -46,3 +46,21 @@ export type MenuSimpleRespVO = components['schemas']['MenuSimpleRespVO'];
 export type DeptRespVO = components['schemas']['DeptRespVO'];
 export type DeptSaveReqVO = components['schemas']['DeptSaveReqVO'];
 export type UserSimpleRespVO = components['schemas']['UserSimpleRespVO'];
+
+/** T10 租户管理页契约类型。注意：TenantSaveReqVO 的 8 字段契约标
+ * required——username/password 为「仅创建必填」的 T19 同家族 schema 噪声
+ * （后端 TenantSaveReqVO.isUsernameValid() @AssertTrue：id≠null 时完全不
+ * 校验，源码实锚）；expireTime 契约标 date-time(string) 但官方前端提交
+ * 毫秒时间戳（value-format="x"——后端 TimestampLocalDateTimeDeserializer
+ * 接受数字，T7 createTime 实证反向通道）；TenantPackageSaveReqVO 的
+ * menuIds/name/status 为后端 @NotNull/@NotEmpty 实校验（非噪声） */
+export type TenantSaveReqVO = components['schemas']['TenantSaveReqVO'];
+export type TenantPackageRespVO = components['schemas']['TenantPackageRespVO'];
+export type TenantPackageSaveReqVO =
+  components['schemas']['TenantPackageSaveReqVO'];
+export type TenantPackageSimpleRespVO =
+  components['schemas']['TenantPackageSimpleRespVO'];
+export type PageResultTenantRespVO =
+  components['schemas']['PageResultTenantRespVO'];
+export type PageResultTenantPackageRespVO =
+  components['schemas']['PageResultTenantPackageRespVO'];
