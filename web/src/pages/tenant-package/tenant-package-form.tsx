@@ -13,7 +13,7 @@ import {
 import type { Key } from 'react';
 import useSwr from 'swr';
 import { request } from '../../api/client';
-import type { TenantPackageRespVO } from '../../api';
+import type { MenuSimpleRespVO, TenantPackageRespVO } from '../../api';
 import {
   buildSimpleTree,
   collectTreeKeys,
@@ -26,9 +26,9 @@ import {
 // 叶子——父勾/半选由联动自动算）+ 提交纯函数合并半选父节点（gatherSubmitKeys
 // ——官方 getCheckedKeys(false)+getHalfCheckedKeys() 等价物）+ 受控展开
 // （SWR 异步数据下 defaultExpandAll 失效——T8 复审 P2-1）+ 虚拟滚动
-// （height=360，菜单 3490 节点）+ 空集提交防护（后端无全量 diff 语义的
-// 对应防护——本表单 menuIds @NotEmpty 后端 400，但回显失败误提交会把
-// 套餐菜单清空后级联砍掉所有租户的权限，故 okButton 同款三层防护）。
+// （height=360，菜单 3490 节点）+ 空集提交防护（后端 menuIds 为 @NotNull
+// 非 @NotEmpty——空集可过校验并级联清光所有使用该套餐租户的角色权限，
+// 故前端 ready 门禁为唯一防线——复审 P2-1 核正+P2-5 回显在途禁树）。
 // 增强项（官方无此提示，本仓加）：编辑态提交前确认——菜单变化将级联
 // 更新所有使用该套餐的租户（后端 updateTenantPackage:63-66 级联实锚）。
 
@@ -62,7 +62,9 @@ function TenantPackageFormInner({
   const [submitting, setSubmitting] = useState(false);
 
   // 菜单树：SWR 承载非分页数据（T4 数据分工）；弹窗打开（Inner 挂载）即拉取
-  const { data: menuList } = useSwr('/system/menu/simple-list');
+  const { data: menuList } = useSwr<MenuSimpleRespVO[]>(
+    '/system/menu/simple-list',
+  );
 
   // 编辑回显：get 端点取套餐全量（行数据不含 menuIds——列表无该列）
   const [menuIds, setMenuIds] = useState<number[] | null | undefined>(
@@ -239,6 +241,7 @@ function TenantPackageFormInner({
               indeterminate={
                 checkedKeys.length > 0 && checkedKeys.length < allKeys.length
               }
+              disabled={!ready}
               onChange={(e) => {
                 // 全选/全不选（联动模式勾父即全勾子——全集即全选）
                 setUserChecked(e.target.checked ? allKeys : []);
@@ -253,11 +256,14 @@ function TenantPackageFormInner({
                 borderRadius: 6,
               }}
             >
-              {/* height=360 启用虚拟滚动——菜单 simple-list 全量 3490 节点 */}
+              {/* height=360 启用虚拟滚动——菜单 simple-list 全量 3490 节点；
+                  回显在途禁交互（复审 P2-5：在途触碰固化 userChecked 会
+                  覆盖回显，套餐级联语义下静默丢菜单风险——就绪前禁树） */}
               <Tree
                 checkable
                 checkStrictly={false}
                 checkedKeys={checkedKeys}
+                disabled={!ready}
                 onCheck={(keys) => {
                   setUserChecked(keys as Key[]);
                 }}

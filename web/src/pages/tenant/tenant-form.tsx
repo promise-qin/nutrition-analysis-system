@@ -71,8 +71,11 @@ export function TenantForm({
   const [form] = Form.useForm<TenantFormValues>();
 
   // 套餐下拉：tenant-package get-simple-list（SWR 承载非分页数据——T4
-  // 数据分工）；官方用全量列表（含停用套餐）——停用套餐绑定时后端
-  // validTenantPackage 拒绝 toast 兜底（T8 内置角色同款不拦 UI 口径）
+  // 数据分工）；该端点只回启用套餐（TenantPackageController:86 注释
+  // 「只包含被开启的租户套餐」+ getTenantPackageListByStatus(ENABLE) 源码
+  // 实锚）——停用套餐不可选；编辑绑定停用套餐的租户时 packageId 不在
+  // options，Select 呈现裸 id 且提交会被后端 validTenantPackage 拒绝，
+  // 属既有语义非本页缺陷（T8 内置角色同款不拦 UI 口径）
   const { data: packageList } = useSwr<TenantPackageSimpleRespVO[]>(
     open ? '/system/tenant-package/get-simple-list' : null,
   );

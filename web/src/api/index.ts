@@ -60,7 +60,3 @@ export type TenantPackageSaveReqVO =
   components['schemas']['TenantPackageSaveReqVO'];
 export type TenantPackageSimpleRespVO =
   components['schemas']['TenantPackageSimpleRespVO'];
-export type PageResultTenantRespVO =
-  components['schemas']['PageResultTenantRespVO'];
-export type PageResultTenantPackageRespVO =
-  components['schemas']['PageResultTenantPackageRespVO'];

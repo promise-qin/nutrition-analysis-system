@@ -51,6 +51,8 @@ export function Component() {
     await request(`/system/tenant-package/delete?id=${record.id}`, {
       method: 'DELETE',
     });
+    // 选择集残留已删行防护（复审 P2-3——T10 页两页同修）
+    setSelectedRowKeys((keys) => keys.filter((k) => k !== record.id));
     actionRef.current?.reload();
   };
 
@@ -92,7 +94,7 @@ export function Component() {
     {
       title: '创建时间',
       dataIndex: 'createTime',
-      search: false,
+      valueType: 'dateTimeRange',
       width: 170,
       // 契约标 date-time(string) 但后端实返毫秒数字（T7/T8/T9 实证同款口径）
       renderText: (value) =>

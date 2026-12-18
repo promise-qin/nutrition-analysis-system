@@ -73,6 +73,9 @@ export function Component() {
     await request(`/system/tenant/delete?id=${record.id}`, {
       method: 'DELETE',
     });
+    // 选择集残留已删行会污染后续批量删除（复审 P2-3：deleteTenantList
+    // 逐 id 校验存在性，残留 id 触发 TENANT_NOT_EXISTS 整体拒绝）
+    setSelectedRowKeys((keys) => keys.filter((k) => k !== record.id));
     actionRef.current?.reload();
   };
 
@@ -112,7 +115,7 @@ export function Component() {
       },
     },
     { title: '联系人', dataIndex: 'contactName' },
-    { title: '联系手机', dataIndex: 'contactMobile', search: false },
+    { title: '联系手机', dataIndex: 'contactMobile' },
     {
       title: '账号额度',
       dataIndex: 'accountCount',
@@ -168,7 +171,7 @@ export function Component() {
     {
       title: '创建时间',
       dataIndex: 'createTime',
-      search: false,
+      valueType: 'dateTimeRange',
       width: 170,
       // 契约标 date-time(string) 但后端实返毫秒数字（T7-T9 实证同款口径）
       renderText: (value) =>
