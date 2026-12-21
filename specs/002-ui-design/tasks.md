@@ -2,7 +2,7 @@
 
 <!-- last_reviewed: 2026-12-21 -->
 
-**Status**: Draft（2026-12-21 tasks 相位起草——按 spec-kit Phase 组织+本仓 001 单会话粒度先例；待用户评审门确认后翻 Approved 进 implement）
+**Status**: Approved（2026-12-21 tasks 相位过评审门——起草后经独立证伪复审[agent-fdfd0dc2]揪出 P1×2+P2×8 全项修复（commit 7cb9263，核记 review-records/PR-98.md）+ 用户严格审视要求闭环 + 用户确认；11 任务 Phase 结构进 implement——每任务新会话）
 
 **Input**: specs/002-ui-design/spec.md（Approved，24 FR/8 SC）+ plan.md（Approved，方案 A-F/四拍板/七项依赖审查表）+ research.md §8 决议 1-43。
 
