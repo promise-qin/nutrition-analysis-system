@@ -69,7 +69,7 @@ As a 后续功能开发者/维护者，I want 界面文案全部经 i18n key 管
 - 旧五页文案为硬编码中文——002 不迁移（范围外），lint 防线对存量页面以渐进模式处理（warning 起，不阻断既有页）
 - 主题对象恒传坑（001 已记录）：ConfigProvider theme 恒传对象避免 undefined↔object 切换导致重挂载
 - 纸质报告/导出场景以浅色为唯一基线（深色主题不影响打印口径）
-- antd compactAlgorithm 字号陷阱（**2026-12-21 用户拍板后定性变更**）：紧凑算法会降低字号基线（plan 相位实测：14px→12px、fontSizeSM 12→10px 走 fontSizeSM）——spike 实测证据保留（research.md §8 决议 40）。**当前不启用 compactAlgorithm**（与"视觉基线=antd 默认"的 FR-004 修正一致）；用户已明示若未来密度不足可接受字号缩减（回退权/启用权均归用户实测后拍板，登记 pending-rules——回到现纪律或启用 compact 均以届时指令为准）
+- antd compactAlgorithm 字号陷阱（**2026-12-21 用户拍板后定性变更**）：紧凑算法会降低字号基线（plan 相位实测：fontSize 14px→12px、fontSizeSM 12px→10px、标题系 38→32 等）——spike 实测证据保留（research.md §8 决议 40）。**当前不启用 compactAlgorithm**（与"视觉基线=antd 默认"的 FR-004 修正一致）；用户已明示若未来密度不足可接受字号缩减（回退权/启用权均归用户实测后拍板，登记 pending-rules——回到现纪律或启用 compact 均以届时指令为准）
 
 ## 功能需求
 
