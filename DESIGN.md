@@ -1,6 +1,6 @@
 ---
 name: 营养分析系统设计系统
-description: 膳食营养分析系统 B 端专业界面设计系统——低饱和医疗蓝方向、高密度 B 端取向、antd 6 原生 token 体系
+description: 膳食营养分析系统 B 端专业界面设计系统——低饱和医疗蓝方向、antd 默认尺寸基线、antd 6 原生 token 体系
 colors:
   primary: '#1677FF'
   success: '#52C41A'
