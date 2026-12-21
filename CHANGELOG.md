@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-21 002-ui-design specify+plan 相位双过评审门（PR #90-#96）
+- **spec.md Approved（24 FR/8 SC，PR #90）**：四用户故事（令牌体系/页面布局/登录页重设计/i18n 三层防线）；七轮讨论收敛+轮 9 密度纪律修正（FR-004 重写为"视觉基线=antd 默认尺寸"——原高密度口径作废，回退权登记 pending-rules）；三路+六路深搜证据链（research.md §1-§7）；三方向对比预览页把视觉讨论从形容词拉到可看见
+- **plan.md Approved（PR #91-#96）**：方案 A-F（令牌 Seed 最小集/手搭+PageContainer 布局/左右分屏登录页/i18n 双插件防线/DESIGN.md 三层防线/七项依赖审查表）；四项技术 spike 实测（compactAlgorithm 弃用/主色对比度 4.10:1/登录页三形态原型/registry 核查）；四用户拍板（布局=手搭+PageContainer 而非 ProLayout 全家桶/@google/design.md@0.4.0/登录页=左右分屏/主色=#1677FF 先搭后调）；两轮审视闭环（PR #94 密度残留 3 处修复+PR #95 核记补录+PR #96 委托确认翻转）
+- **仓库根 DESIGN.md 落盘**（plan 相位产出，FR-023 主体）：YAML token+九节+自检清单节；`npx @google/design.md lint` 0 error/3 warn（主按钮 4.10:1 等 contrast-ratio 已知缺口——用户知情拍板"先搭后调"如实保留，调色候选 A1/A2/A3 留档 research.md §5）
+- 主色对比度缺口三处一致登记（spec 开放问题/DESIGN.md known issue/plan 风险节）；compactAlgorithm 回退权登记 pending-rules（2026-12-21 条：用户实测后一句话可恢复原纪律或启用 compact）
+
 ### Added — 2026-12-18 001 T13 收敛检查收口（PR #86）
 - **收敛表 16 条零待验**（FR-001~011+SC-001~005 逐条结论）：T8/T9 UI 层欠账收口（三弹窗——菜单权限树虚拟滚动[3490 节点 97720px 容器]+受控展开+勾选交互；数据权限指定部门树；部门树行展开/折叠+sort 升序）；SC-003 六页面 1280×800 无横向滚动断言全过；SC-004 四命令当日复跑全绿（typecheck/lint/build/check:api）；SC-005 两态切换三联动复证+22 张截图
 - **走查零 UI 缺陷**；两个初测疑点复验排除（toast×5=嵌套 DOM 选择器计数假象[精确计数 1]；数据权限树不渲染=dataScope=2 条件渲染预期行为——读码核实）；实录落 specs/001-admin-console/review-records/T13-convergence-walkthrough.md
