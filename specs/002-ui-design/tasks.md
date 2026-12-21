@@ -1,0 +1,116 @@
+# Tasks: 002-ui-design（整体 UI 设计）
+
+<!-- last_reviewed: 2026-12-21 -->
+
+**Status**: Approved（2026-12-21 tasks 相位过评审门——起草后经独立证伪复审[agent-fdfd0dc2]揪出 P1×2+P2×8 全项修复（commit 7cb9263，核记 review-records/PR-98.md）+ 用户严格审视要求闭环 + 用户确认；11 任务 Phase 结构进 implement——每任务新会话）
+
+**Input**: specs/002-ui-design/spec.md（Approved，24 FR/8 SC）+ plan.md（Approved，方案 A-F/四拍板/七项依赖审查表）+ research.md §8 决议 1-43。
+
+**任务→用户故事映射**（spec 四故事）：P1 令牌体系 = Phase 3（T003-T005）；P2 页面布局 = Phase 4（T006-T008）；P3 登录页重设计 = Phase 5（T009）；P4 i18n 防线 = Phase 2（T002 工具链就位——spec 口径"002 内=规则成文+工具链就位"，存量迁移是后续独立小任务）。
+
+**实施策略**：Incremental（单人增量式——spec-kit 三策略选型=团队规模匹配，001 同款先例）。
+
+## 任务清单
+
+<!-- 格式（spec-kit 纪律+001 先例）：- [ ] [TaskID] [P?] [Story?] 描述带文件路径 → verify: [命令]；依赖 blocked by 标注 -->
+
+### Phase 1: Setup（共享基建——无 Story 标签）
+
+- [ ] T001 四 devDeps 精确钉版安装（plan F 依赖审查表 1-4 项 npm）：`web/package.json` 新增 eslint-plugin-i18next@6.1.5 / eslint-plugin-jsx-a11y@6.10.2 / @google/design.md@0.4.0 / @ant-design/cli@6.7.2（全部无 `^` 精确钉版，ADR 002 版本链锁定纪律）+ `web/pnpm-workspace.yaml` 增 peerDependencyRules.allowedVersions 精准豁免（"eslint-plugin-jsx-a11y>eslint": "^10"——pnpm 官方机制只静音该包 peer 警告）→ verify: `cd web && COREPACK_NPM_REGISTRY=https://registry.npmmirror.com corepack pnpm install && corepack pnpm typecheck && corepack pnpm lint && corepack pnpm build` 四命令全 exit 0；`grep -cE '"eslint-plugin-i18next": "6\.1\.5"|"eslint-plugin-jsx-a11y": "6\.10\.2"' web/package.json` 输出 2（钉版形态——键值分离两行各 1）；install 输出无 peer 警告（豁免生效）
+  <!-- 失败回退预案（plan 风险节）：jsx-a11y 装包或豁免异常即卸载+登记 pending-rules 挂"jsx-a11y 7.0 发布后重试"（用户 2026-12-21 拍板）——T002 夹具才是"规则真实生效"的判定点 -->
+  <!-- plan F 表 5-7 项（antd-skill×2/web-design-guidelines 快照/mattpocock+vercel skills）去向交代：**用户级 skill，随用随取不入库**（implement 相位按需 session 调用——plan 相位已用 prototype 完成登录页原型即此模式）；非仓库工件，无任务承载属有意决策（2026-12-21 复审 P2-2 拍板） -->
+
+### Phase 2: Foundational（Story 4 防线工具链——阻塞所有后续代码任务）
+
+- [ ] T002 [US4] eslint 双插件配置与红绿夹具（plan D12-D14，FR-013/020 lint 层）：`web/eslint.config.js` 增配——①eslint-plugin-i18next flat/recommended（no-literal-string 核心规则；渐进档：**按既有页面目录精确列举** user/role/dept/tenant/tenant-package/login 六目录 warning 不阻断，`src/pages/` 下其余（含新增）文件一律 error 档——flat config 按 files 分域，防新页面逃过防线[plan D12"旧文件"限定语义]）②eslint-plugin-jsx-a11y flatConfigs.recommended 全 error ③**红绿夹具**（`web/src/pages/__fixture__.tsx` 临时文件故意违规：`<img>` 无 alt + `<div onclick>` 无 role/无 tabIndex + 硬编码中文 JSX 文本 → `cd web && corepack pnpm eslint src/pages/__fixture__.tsx` 必须报错[预期命中 alt-text/click-events-have-key-events 或 no-static-element-interactions 任一键盘类规则/no-literal-string——夹具含 role="button" 无 tabIndex 用例兜底稳定触发 interactive-supports-focus] → 证据入本行注记 → 删夹具复跑 `corepack pnpm lint` 复绿；cubesMessage 误报经 eslint-disable 注释带理由处理）→ verify: 夹具红态实录（eslint 输出含上述规则名）+ 删除后 `corepack pnpm lint` exit 0（六目录存量 warning 不阻断）；四命令全绿
+  <!-- 000 T11 遗留知识沿用：ESLint 10 与 jsx-a11y peer 豁免的规则静默失效风险——夹具是唯一证据，失败即回退（预案见 T001 注记）；no-literal-string 多行链式漏检属 upstream 已知 regression（issue #162），如实登记不阻断 -->
+  <!-- blocked by: T001 -->
+
+### Phase 3: User Story 1 令牌体系（P1）
+**Goal**: 统一视觉语言（主色/语义色/密度/字体/圆角单一定义源）。**Independent Test**（spec 原文）：令牌落位后 001 五个管理页与登录页**零逐页手改**即呈现新视觉，浅/深两主题下走查全部可读。
+
+- [ ] T003 [P] [US1] 设计令牌模块落位（plan A1-A3，FR-001/002/004/017）：`web/src/theme/tokens.ts` 新建——seed 三项（colorPrimary '#1677FF' 显式落位[先搭后调拍板，将来调色单点改此处]/fontFamily 中文字体栈[system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif]/borderRadius 6 显式化）+ `theme.components` 空对象占位（恒传对象防 undefined↔object 重挂载坑——001 已知陷阱沿用）+ `web/src/theme/global.css` 新建（tabular-nums 等宽数字全局规则——antd 无此 seed）+ `web/src/app-root.tsx` ConfigProvider theme 合入 `{ ...tokens.seed, algorithm }`（改造 <10 行，token 与 algorithm 正交叠加——antd 官方语义）+ main.tsx 入口导入 global.css → verify: 四命令全绿 + dev 走查 DOM 断言（`--ant-color-primary: #1677ff` 生效 + `font-family` 含 PingFang SC + 五页视觉统一——走查通道优先 agent-browser，60s 止损降级 playwright-cli[001 T11 先例]）
+  <!-- blocked by: T002（新增文件即受 lint 防线管辖——i18next error 档对新代码生效，本任务文案须 t() 化过关） -->
+- [ ] T004 [US1] DESIGN.md 验证挂接（plan E19，FR-023 三层防线之"验证"层）：`checks/run_all.js` 增一条 exec——`npx @google/design.md lint DESIGN.md`（web/ cwd 下跑，0 error；3 warn = 1 条主按钮 #1677FF 白字 4.10:1 已知缺口 + 2 条语义色徽章白字[DESIGN.md YAML 已注释落设计意图：实际渲染走 antd 浅底深字档]——**全部如实保留不篡改**，与用户"先搭后调"拍板一致）+ `CODEBUDDY.md` §2 目录地图增 DESIGN.md 行 + §4 工作纪律索引补"UI 工作前先读 DESIGN.md"指针行 → verify: `node checks/run_all.js` exit 0（新条目含且通过）；`node checks/render_facts.js --write` 后再跑 run_all 仍绿（README 事实镜像同步）
+  <!-- blocked by: T001（design.md CLI 装包）；与 T003 可并行；与 T005 同改 run_all.js 需串行（或同批落链） -->
+  <!-- Windows 已知坑（research.md 决议 42）：pnpm dlx spawn design.md 曾报 os error 193（bin 入口非 Win32 可执行）——npx 通道若复现同型故障，exec 改 `node node_modules/@google/design.md/dist/index.js`（web/ cwd 直调 dist） -->
+- [ ] T005 [US1] 色值扫描脚本（plan A4，SC-001 机器化）：`checks/scan_hex_colors.js` 新建——扫 `web/src/**/*.{ts,tsx,css}` hex 色值字面量（**精确长度正则** #RGB/#RRGGBB/#RRGGBBAA[3/6/8 位定长]——防宽匹配误伤注释中的 4 位片段如 dept 页 "#8980"），白名单=令牌定义文件（tokens.ts/global.css）+生成类型目录；红绿两态实录（故意在非白名单文件加一处 hex → 脚本 exit 非 0 → 删除复绿）+ 挂 run_all → verify: 绿态 `node checks/scan_hex_colors.js` exit 0；红态实录 exit 非 0 复原复绿（红绿两态防"确认实现式"脚本——000 T7/T12 同款纪律）
+  <!-- blocked by: T001；与 T003 可并行；与 T004 同改 run_all.js 需串行（或同批落链）；登录页深蓝品牌区背景（T009 落位）经 tokens.ts 导出常量——见 T009 消解机制 -->
+
+**Checkpoint**（Phase 3 尾）：五管理页+登录页零逐页手改呈现新视觉（FR-012）；浅/深两主题切换无残白残黑（SC-002 部分）；`node checks/run_all.js` exit 0 含三条新链路。
+
+### Phase 4: User Story 2 布局规范（P2）
+**Goal**: 统一页面骨架（统一页边距容器+面包屑+页头+可折叠侧栏）。**Independent Test**（spec 原文）：既有五页与首页同屏（≥1280px）走查无横向滚动错乱、面包屑路径正确、侧栏可折叠且状态持久化。
+
+- [ ] T006 [US2] PageContainer 与面包屑（plan B5/B7，FR-008/012/015）：`web/src/layouts/main.tsx` Layout.Content 内包 `@ant-design/pro-components` PageContainer（v3 单体包含组件，已装依赖零新增——plan 方案 5）+ 路由 handle 元数据（`web/src/router/index.tsx` 各路由增 `handle: { titleKey: '路由标题 i18n key' }`）+ PageContainer breadcrumb 接 `useMatches()` 自组装面包屑（`web/src/locales/zh.ts`+`en.ts` 新增 **pageHeader/workbench** 两 i18n 键组——plan D15 三键组中的两个；brand 键组归 T009，zh/en 镜像同步）+ 首页路由 index 从 not-implemented 换为 `web/src/pages/workbench.tsx` 新建（PageContainer 骨架页：标题"工作台"+空态说明"内容未来讨论"——spec FR-015 决议 2 口径，文案 t() 化走 workbench 键组）+ 既有五页根级包 PageContainer（每页一层结构包裹——**注意口径**：FR-012"自动焕新"指视觉 token 层零手改，此结构包裹属 FR-008 一次性实施，两者语义不同[plan 风险节已裁定]）→ verify: 四命令全绿 + dev 走查：五页+首页 DOM 断言 `.ant-pro-page-container` 存在 + 面包屑路径与菜单层级一致（如 系统管理/用户管理）+ 1280/1920 两窗口 scrollWidth==innerWidth 无横滚
+  <!-- blocked by: T003（视觉走查依赖令牌先行——验收依赖） -->
+- [ ] T007 [US2] Sider 可折叠（plan B6，FR-009）：`web/src/layouts/main.tsx` Layout.Sider 增 `collapsible` + `collapsed` 受控（useState + 初始化读 localStorage `sider-collapsed`——CSR 直接读无水合问题）+ 折叠写 localStorage 持久化 + 折叠动画走 antd 内建（≤300ms 布局过渡档——FR-018 四档定标）+ `prefers-reduced-motion` 尊重（antd 内建动画自动降级可验）→ verify: 四命令全绿 + dev 走查：折叠触发器点击即时生效 → 刷新页面折叠状态保持（localStorage `sider-collapsed` 断言）→ 展开恢复正常宽度
+  <!-- blocked by: T006（同文件改动，PageContainer 先落位再动 Sider） -->
+- [ ] T008 [US2] 全局交互基线（plan FR-018/020 落地侧）：`web/src/theme/global.css` 增 `@media (prefers-reduced-motion: reduce)` 全局降级规则（装饰动效移除/功能状态变化保留——spec FR-018 口径）+ `web/src/layouts/main.tsx` 增 skip link（跳到主内容——WCAG 2.4.1：首个 Tab 聚焦可见）+ `web/src/hooks/use-document-title.ts` 新建（useMatches 取 handle.titleKey → document.title 路由联动——WCAG 2.4.2；挂 main.tsx）→ verify: 四命令全绿 + dev 走查：CDP 模拟 reduced-motion 下动效禁用 + Tab 首焦点 skip link 可见可跳 + 路由切换 document.title 变化（如"用户管理"→"角色管理"）
+  <!-- blocked by: T006（依赖 handle 元数据与布局落位） -->
+
+**Checkpoint**（Phase 4 尾）：SC-003 六页 1280 断言全过 + 面包屑/折叠/交互基线终验。
+
+### Phase 5: User Story 3 登录页重设计（P3）
+**Goal**: 品牌信任第一印象（方向一：低饱和医疗蓝+品牌区）。**Independent Test**（spec 原文）：登录/登出/401 跳转全流程行为与 001 语义完全一致（纯视觉改造零行为变更），双语文案呈现。
+
+- [ ] T009 [US3] 登录页左右分屏重设计（plan C10-C11，FR-010）：`web/src/pages/login/index.tsx` 重构——左品牌区 42%（深蓝背景**经 `web/src/theme/tokens.ts` 导出 brandDeep 常量** `#1E4680`[plan 拍板值——不用满饱和 #1677FF 作大面，白字对比度 12+:1；hex 落令牌定义文件内合法（SC-001 口径），login 页 import 消费**零 hex 字面量**]底+白字：系统名+定位一句话+底部 slogan；`@media (max-width: 900px)` 下隐藏）+ 右表单区 320-380px 垂直居中（**001 全部表单逻辑原样保留**——租户下拉 simple-list 拉取与 tenant-id 注入/token 存取与 401 跳转回携/防双提交锁/表单校验/错误呈现 CommonResult 链路/autocomplete="username"/"current-password"/错误提示不泄露账号存在性——SC-004 红线零行为变更）+ `web/src/locales/zh.ts`+`en.ts` 增 brand.name/brand.tagline/brand.slogan 三键（zh/en 镜像类型同步）→ verify: 四命令全绿 + dev 走查：①admin/admin123 登录跳主布局 ②错误密码 toast+账号保留+停留 ③401 过期回跳（垃圾 token 场景）④语言切换双语呈现 ⑤900px 窗口品牌区隐藏——五场景与 001 T5 验收语义一致（SC-004）；`node checks/scan_hex_colors.js` exit 0（brandDeep 走 token 后登录页零 hex）
+  <!-- blocked by: T003（视觉依赖令牌；表单逻辑不动但外层结构依赖 tokens 就位走查）；走查通道同 T003 备注 -->
+
+**Checkpoint**（Phase 5 尾）：SC-004 登录走查四场景全过。
+
+### Final Phase: 收敛与归档（≤10 条 ✓——仅 2 条，只服务本 feature）
+
+- [ ] T010 终验收敛检查（sdd-workflow §4，SC-001~008 全量）：走查六页+登录页 × 浅/深两主题 × 1280/1920 两窗口 + SC-002 200% 缩放抽检（1280px 窗口浏览器缩放，WCAG 1.4.4）+ SC-006 色盲模拟抽检（浏览器色盲滤镜——三重编码验证）+ SC-008 对比度抽检（正文 4.5:1；**主按钮红项=已知缺口如实登记**[#1677FF 白字 4.10:1，用户知情拍板，三处登记一致]）+ FR-019 四态现状核验（以既有五页为基线——空态/加载态现状如实记录，错误态按 GOV.UK 三件套口径评估差距）+ 收敛表填毕（FR-001~024+SC-001~008 逐条结论——本文件底部表 32 行）+ 遗漏/偏差/豁免清单（含走查通道事件[agent-browser daemon 故障史]如实登记）→ verify: `node checks/run_all.js` exit 0（C 系列 specs 状态行与 implement 实态一致）+ 收敛表 32 条零"待验"残留
+  <!-- blocked by: T001-T009 全部 -->
+- [ ] T011 归档与治理联动（sdd-workflow §5）：`git mv specs/002-ui-design docs/archive/specs/002-ui-design`（001 同款）+ `CODEBUDDY.md` §2 目录地图/specs/README 收口行/根 README 同步（render_facts --write 再生）+ HANDOFF 新段 + pending-rules #5 里程碑条目收口 + CHANGELOG 002 implement 条目 + memory/decisions.md 一行 + DESIGN.md known issue 三处一致性核对（spec 开放问题/DESIGN.md/plan 风险节——归档前最后核对）→ verify: `node checks/run_all.js` exit 0 + C4b/C5 文档货币性检查绿（归档后全链）
+  <!-- blocked by: T010 -->
+
+## 收敛检查（implement 末尾必做——T010 填写）
+
+<!-- 逐条对照 spec.md 的 FR，如实填写；不允许静默缺漏（大声失败原则）。 -->
+
+| FR | 状态 | 落点任务 |
+|---|---|---|
+| FR-001（令牌唯一来源） | | T003 |
+| FR-002（低饱和医疗蓝主色） | | T003（#1677FF 先搭后调——已知缺口三处登记） |
+| FR-003（纯蓝图表体系） | | 前瞻约束（本功能无图表页——收敛时标注"约束成文无验收面"） |
+| FR-004（antd 默认尺寸基线） | | T003（Map/Alias/Component 层零覆写即达标——plan 3a 既有代码实态符合） |
+| FR-005（状态三重编码） | | 前瞻约束（收敛时色盲模拟抽检验证设计系统文档承载） |
+| FR-006（警示疲劳纪律） | | 前瞻约束（DESIGN.md 使用规则承载） |
+| FR-007（色彩预算 ≤5 色） | | T003/T010（走查抽检） |
+| FR-008（统一页面容器） | | T006 |
+| FR-009（可折叠侧栏） | | T007 |
+| FR-010（登录页重设计） | | T009 |
+| FR-011（深色可选主题） | | T003+T010（沿用 001 机制零改动——走查复验） |
+| FR-012（既有页面自动焕新） | | T003（token 层）+T006（结构包裹口径——plan 风险节裁定） |
+| FR-013（i18n 文案规则） | | T002（工具链+渐进档） |
+| FR-014（对比度目标） | | T010（SC-008 抽检；主按钮已知缺口如实登记） |
+| FR-015（工作台定位预留） | | T006 |
+| FR-016（合规视觉约定） | | 前瞻约束（无此类页面——收敛标注） |
+| FR-017（中文字体栈） | | T003 |
+| FR-018（动效纪律） | | T007/T008（折叠动画+reduced-motion 降级） |
+| FR-019（四态齐备） | | T010（以既有五页核验现状作基线——spec 口径） |
+| FR-020（WCAG 2.2 AA 基线） | | T002（jsx-a11y）+T008（skip link/title）+T010（缩放抽检） |
+| FR-021（UI 文案规范） | | 前瞻约束+收敛抽检 |
+| FR-022（图标库纪律） | | 前瞻约束（@ant-design/icons 已在用） |
+| FR-023（DESIGN.md 三层防线） | | T004（文件已在 plan 相位落盘+验证挂接+指针行） |
+| FR-024（自适应布局） | | T006（桌面弹性）+T010（1920 走查；手机层前瞻约束） |
+
+| SC | 状态 | 落点任务 |
+|---|---|---|
+| SC-001（零硬编码 hex） | | T005（扫描脚本机器断言）+T009（brandDeep 走 token 消解） |
+| SC-002（两主题走查可读+200% 缩放） | | T003（主题机制）+T010（终验+缩放抽检） |
+| SC-003（≥1280px 无横滚+面包屑+折叠持久） | | T006/T007（实施）+T010（终验） |
+| SC-004（登录行为零回归） | | T009（五场景走查） |
+| SC-005（i18n 防线生效） | | T002（lint 渐进档+红绿夹具） |
+| SC-006（色盲模拟可辨） | | T010（抽检——三重编码验证） |
+| SC-007（typecheck/lint/build+治理链全绿） | | 各任务 verify 常态+T010（终验复跑） |
+| SC-008（对比度抽检 AA） | | T010（抽检；主按钮已知红项如实登记） |
+
+- 遗漏/偏差清单（implement 逐条核销或转正）：
+- 用户豁免项（如有）：
+
+<!-- 走查通道纪律（全任务通用）：优先 agent-browser；daemon 故障 60s 止损降级 playwright-cli（001 T11 先例——六次故障史 T8/T9/T11/T13 触发）；视觉目验 agent 视觉通道不可用时降级 DOM/CSS 断言+截图留用户抽查（001 T11/T13 先例） -->
+<!-- 走查前置条件（T003/T006/T007/T008/T009/T010 通用）：docker compose up -d 双容器 healthy（13306/16379）+ 后端启动 48080（健康检查 curl -sf http://localhost:48080/actuator/health 返回 "status":"UP"——000 T5 实录口径）+ corepack pnpm dev（127.0.0.1:5173） -->
+<!-- 密度回退权（pending-rules 2026-12-21 条）：implement 全程 antd 默认尺寸；用户实测反馈密度不足时一句话恢复原纪律或启用 compact——两向改动一行级 -->
