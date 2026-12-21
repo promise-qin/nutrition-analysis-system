@@ -1,9 +1,9 @@
 # Plan: 002-ui-design（整体 UI 设计）
 
-<!-- last_reviewed: 2026-12-21 -->
+<!-- last_reviewed: 2026-12-21（轮 9 密度修正：方案 A3 重写为 antd 默认基线+Input/风险节更新） -->
 
 **Status**: Draft（待用户评审门确认）
-**Input**: specs/002-ui-design/spec.md（Approved 2026-12-21，24 FR）+ research.md §8 决议 1-34 + 本相位四项技术 spike 实测（compactAlgorithm 干跑/主色对比度计算/登录页三形态原型/七项依赖 registry 核查）+ 本相位新增拍板四项（2026-12-21 用户确认）：布局骨架=手搭+PageContainer / @google/design.md CLI 引入钉版 0.4.0 / 登录页=左右分屏 / 主色=默认色 #1677FF 先搭后调 / jsx-a11y=豁免+红绿验证
+**Input**: specs/002-ui-design/spec.md（Approved 2026-12-21，24 FR）+ research.md §8 决议 1-34 + 本相位四项技术 spike 实测（compactAlgorithm 干跑/主色对比度计算/登录页三形态原型/七项依赖 registry 核查）+ 本相位新增拍板四项（2026-12-21 用户确认）：布局骨架=手搭+PageContainer / @google/design.md CLI 引入钉版 0.4.0 / 登录页=左右分屏 / 主色=默认色 #1677FF 先搭后调 / jsx-a11y=豁免+红绿验证。**2026-12-21 同日追加修正（用户）**：视觉基线回归 antd 默认尺寸体系——FR-004 重写（原高密度+不缩字号口径作废）、compact 字号缩减解禁（回退权登记 pending-rules），见 research.md §8 决议 43
 
 ## 技术约束
 
@@ -27,7 +27,8 @@
    - **Map/Alias/Component 层零覆写**（决议 14 纯 antd 原生路线）：语义色（success/warning/error）用 antd 默认派生；警示疲劳纪律（FR-006 橙黄档默认）属使用规则进 DESIGN.md 正文非 token 覆写
    - **组件级覆写仅一处**：`theme.components` 留空对象占位（恒传对象防 undefined↔object 重挂载坑——001 已知陷阱沿用）
 2. **三态对接**（`app-root.tsx` 改造点）：ConfigProvider theme 传 `{ ...tokens.seed, algorithm }`——token 与 algorithm 正交叠加（antd 官方语义：token 覆写 + 算法换肤可组合）；既有 useTheme 三态 store 原样驱动 algorithm 切换。**改造行数预计 <10 行**（app-root.tsx:29-34 处）。
-3. **compactAlgorithm 弃用**（spike ① 实测结论）：antd 6.7.3 `getDesignToken` 干跑证明 compact 全线压字号（fontSize 14→12、fontSizeSM 12→10、Heading 全系 20-38→16-32）——与 FR-004"密度经间距实现而非缩小字号"直接冲突，**弃用**。密度实现通道=**组件 `size="small"`（全局默认经 ConfigProvider `componentSize="small"`？——不，B 端混合场景：表格/列表 small、表单 middle 不适合全局一刀切，走逐组件显式 size + 间距 token 收敛）**+ 既有 `margin/padding` 档位。
+3. **尺寸基线=antd 默认（2026-12-21 用户修正）**：视觉基线采用 antd 默认尺寸体系（14px 字号/32px 控件/4px 网格，defaultAlgorithm）——**不启用 compactAlgorithm、不设全局 size 覆写**；spike ① 实测事实保留（compact 压字号 14→12/12→10/标题 38→32——research.md §8 决议 40）供未来启用时参考，但"字号被压即弃用"预锁已解除（用户明示可接受字号缩减，若未来启用 compact）。密度调整推迟到用户实际使用反馈后（回退权/启用权登记 memory/pending-rules.md）。
+3a. **既有代码实态符合基线**（本轮核实）：五管理页 ProTable 未设 size（默认 middle/32px 行高）、顶栏三按钮 size="small"（功能紧凑合理保留）——**implement 相位无需为密度做任何改动**，维持现状即符合修正后 FR-004。
 4. **零硬编码断言**（SC-001）：`checks/` 新增色值扫描脚本（复用 C 系列自研口径，扫 `web/src/**/*.{ts,tsx,css}` 的 hex 字面量，白名单=令牌定义文件+生成类型文件）；与 @google/design.md lint（对 DESIGN.md）分属两道检查。
 
 ### B. 布局规范（→ FR-008/009/015/024，SC-003）
@@ -68,7 +69,7 @@
 
 18. **仓库根 DESIGN.md**（本相位成稿，YAML frontmatter+九节+自检清单节）：
     - **YAML frontmatter**（机器可读 token，Stitch 规范字段）：colors（primary #1677FF + antd 语义色四件+中性色三层表面模型）/ typography（中文字体栈+tabular-nums 说明）/ rounded（antd 默认档位）/ spacing（4px 网格）/ components（button-primary 等核心组件引用 token）
-    - **九节正文**（人读理由）：Overview（低饱和医疗蓝方向+高密度+纯蓝图表取向+先搭后调色彩策略如实记载）/ Colors（语义角色+使用规则：红只给过敏原拦截与危急值——FR-006 警示疲劳）/ Typography（系统栈+等宽数字）/ Layout（4px 网格+密度通道=size+间距）/ Elevation（flat-first）/ Shapes / Components（ProTable+ModalForm 范式+PageContainer）/ Do's & Don'ts（禁硬编码色值/禁满饱和大面/红色纪律/动效纪律摘要）/ Responsive（900-2560 弹性+手机四硬规则前瞻）
+    - **九节正文**（人读理由）：Overview（低饱和医疗蓝方向+antd 默认尺寸基线+纯蓝图表取向+先搭后调色彩策略如实记载——高密度表述已随 FR-004 修正移除）/ Colors（语义角色+使用规则：红只给过敏原拦截与危急值——FR-006 警示疲劳）/ Typography（系统栈+等宽数字）/ Layout（4px 网格+密度通道=antd 默认无覆写）/ Elevation（flat-first）/ Shapes / Components（ProTable+ModalForm 范式+PageContainer）/ Do's & Don'ts（禁硬编码色值/禁满饱和大面/红色纪律/动效纪律摘要）/ Responsive（900-2560 弹性+手机四硬规则前瞻）
     - **第 10 节：新页面自检清单**（决议 32 缺口④）：FR-019 四态/FR-020 交互基线/FR-021 文案/FR-022 图标收敛为开发者 checklist（勾选式，每页实施前自检）
     - **dark 主题**：YAML 只写 light 档（Stitch 规范单主题文件；dark 主题语义走 antd darkAlgorithm 派生，DESIGN.md 正文注明"dark 经算法派生，token 仅 light 基线"）
 19. **验证挂接**（三层防线之"验证"层）：
@@ -107,4 +108,5 @@
 - **PageContainer 与既有页面的包裹改动**：五页根级包一层属结构改动（非"零逐页手改"字面——FR-012 的自动焕新指视觉 token 层零手改，结构包裹是 FR-008 布局规范的一次性实施，两者语义不同，收敛检查时按此口径验收）
 - **design.md 格式 alpha 期漂移**：@google/design.md 0.4.0 钉版锁死；格式 stable 后升级评估挂 pending-rules
 - **登录页深蓝品牌区背景色**：不走满饱和 #1677FF 大面（视觉纪律+对比度过剩无问题但气质失衡），用深一档背景（#1E4680 级）+白字——属 DESIGN.md 语义角色层决策非主色 token 覆写
-- **被否方案汇总（防重提）**：ProLayout 全家桶（方案 B9）；compactAlgorithm（spike 实测压字号）；@i18next-plugin/eslint（太新）；namespace 按功能域拆文件（YAGNI，003 后再评估）；Style Dictionary/业务语义别名层（决议 14 已否）
+- **视觉基线修正的回退权（用户 2026-12-21 拍板）**：FR-004 已重写为"antd 默认尺寸基线，不强制高密度"；原"高密度+密度经间距不缩字号"口径与 compact 弃用预锁作废。**回退条件**：用户实际测试后认为默认尺寸偏松/字号过大 → 一句话指令即恢复原纪律（FR-004 原文留档 research.md §8 决议 43）或启用 compactAlgorithm（实测数据在手：14→12/辅助 12→10/控件 32→28——启用即全套跟随，含字号缩减，用户已明示接受）。两个方向改动成本均一行级（tokens.ts 或 algorithm 配置）。
+- **被否方案汇总（防重提）**：ProLayout 全家桶（方案 B9）；@i18next-plugin/eslint（太新）；namespace 按功能域拆文件（YAGNI，003 后再评估）；Style Dictionary/业务语义别名层（决议 14 已否）。（compactAlgorithm 移出被否清单——2026-12-21 用户解禁，未启用但不再是"否决"状态，属"待用户实测后决策"）
