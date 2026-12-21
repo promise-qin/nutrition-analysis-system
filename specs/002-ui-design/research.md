@@ -1,6 +1,6 @@
 # Research: 002 整体 UI 设计（specify 相位调研）
 
-<!-- last_reviewed: 2026-12-21（轮 8 plan 相位增补：四拍板+spike 实测+DESIGN.md 产出，决议 35-42） -->
+<!-- last_reviewed: 2026-12-21（轮 9 密度纪律修正：FR-004 重写回 antd 默认尺寸基线+字号缩减解禁+回退权，决议 43） -->
 
 > 三路并行调研汇总（站内现状 / 信息架构 / 外部对标+antd 6 能力边界），2026-12-18。
 > 本文档是 specify 相位讨论与 spec.md 成稿的事实底座；外部结论均带来源，站内结论带文件路径。
@@ -263,3 +263,9 @@ antd 官方（customize-theme / 6.0 公告 #55805 / changelog 6.7.4 / Watermark 
 40. **compactAlgorithm 弃用（spike ① 实测）**：antd 6.7.3 getDesignToken 干跑——compact 全线压字号（fontSize 14→12、fontSizeSM 12→10、Heading 38→32 等），与 FR-004 直接冲突，弃用；密度走组件 size+间距 token（spec Edge Case 预锁路径兑现）。
 41. **依赖 registry 实测**：eslint-plugin-i18next 6.1.5 **无 peerDependencies 声明**（registry 实测，ESLint 10 无冲突）；@ant-design/cli 钉 6.7.2（6.7.4 距今 7 天踩冷却线）；@google/design.md 0.4.0 过线。七项审查表落 plan 方案 F。
 42. **DESIGN.md 产出**：仓库根落盘（YAML frontmatter token+九节正文+第 10 节新页面自检清单）；@google/design.md lint 实测 0 error/3 warn（1=主色先搭后调已知缺口如实保留+2=语义色徽章白字，YAML 注释落设计意图——实际渲染走 antd 浅底深字派生档）。Windows 注意：pnpm dlx spawn design.md 报 os error 193（bin 入口非 Win32 可执行），绕道=temp 本地安装+node 直调 dist/index.js。
+
+### 轮 9：密度纪律修正（2026-12-21 plan 成稿后用户追加拍板）
+
+> 背景链：轮 7 决议 31 预锁"字号被压即弃用"→轮 8 决议 40 spike 实测确认压字号→弃用落档。用户复询"什么时候实测的/实测的是什么"（澄清：实测对象是 compactAlgorithm 对字号数值的影响，与语言切换无关——getDesignToken 纯函数干跑）；随后两轮拍板：先"恢复默认+允许字号缩减+改纪律+留回退权"，再收敛为"使用 antd 默认的字号间距等"——最终口径如下。
+
+43. **视觉基线回归 antd 默认尺寸体系（用户拍板）**：**FR-004 重写**——antd 默认尺寸基线（14px 字号/32px 控件/4px 网格，defaultAlgorithm），不强制高密度、不启用 compact、不设字号下限；"密度经间距实现而非缩小字号"禁令作废（字号缩减解禁——若未来启用 compact，辅助档 10px 可接受）；**对比度不降低保留为唯一底线**。**回退权**：用户实际测试后认为不妥（默认偏松/字号过大），一句话即恢复原纪律或启用 compact——两向改动成本均一行级（tokens.ts/algorithm 配置）。**原 FR-004 措辞留档**："（高密度取向）系统应采用高密度呈现（密集表格 size=small、紧凑间距），密度调整经间距实现而非缩小字号或降低对比度（B 端证据：research.md §5 方向一与 B 路裁决）"——恢复时以本档为底。**影响面**：①代码零改动（五页 ProTable 本就默认 middle——本轮 grep 复核）；②决策 9 的"密度：高密度"子项与决策 40 的"弃用"后续均被本决议取代（实测事实保留供启用参考）；③已建 main.tsx 顶栏三按钮 size="small" 维持（功能紧凑合理，非密度纪律产物）。
