@@ -1,8 +1,8 @@
 # Plan: 002-ui-design（整体 UI 设计）
 
-<!-- last_reviewed: 2026-12-21（轮 9 密度修正：方案 A3 重写为 antd 默认基线+Input/风险节更新） -->
+<!-- last_reviewed: 2026-12-21（三改：评审门通过 Status Draft→Approved——委托确认模式（001 tasks 同款先例）；此前轮 9 密度修正：方案 A3 重写为 antd 默认基线+Input/风险节更新） -->
 
-**Status**: Draft（待用户评审门确认）
+**Status**: Approved（2026-12-21 用户委托 agent 基于事实审视后确认——两轮审视闭环：①plan 成稿+四拍板+spike 实测（PR #91，核记 PR-91.md）；②密度纪律修正后完整对抗式审视（PR #94/#95——残留 3 处修复+核记补录；FR 覆盖度 24/24 机械化核查、开放问题三闭合核对、验证链全绿）；用户终轮"检查没有问题就进行确认"委托即本翻转依据）
 **Input**: specs/002-ui-design/spec.md（Approved 2026-12-21，24 FR）+ research.md §8 决议 1-34 + 本相位四项技术 spike 实测（compactAlgorithm 干跑/主色对比度计算/登录页三形态原型/七项依赖 registry 核查）+ 本相位新增拍板四项（2026-12-21 用户确认）：布局骨架=手搭+PageContainer / @google/design.md CLI 引入钉版 0.4.0 / 登录页=左右分屏 / 主色=默认色 #1677FF 先搭后调 / jsx-a11y=豁免+红绿验证。**2026-12-21 同日追加修正（用户）**：视觉基线回归 antd 默认尺寸体系——FR-004 重写（原高密度+不缩字号口径作废）、compact 字号缩减解禁（回退权登记 pending-rules），见 research.md §8 决议 43
 
 ## 技术约束
