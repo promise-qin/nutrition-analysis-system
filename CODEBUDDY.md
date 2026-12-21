@@ -28,6 +28,7 @@
 | docs/prd.md | B 端功能需求全景（SDD specify 输入；优先级 P0-P3+机构标记） | 否，功能开发前读 |
 | docs/ecosystem-index.md | 生态资源索引（带评估结论，选型/取用外部资源时读） | 否 |
 | docs/archive/specs/ | 已完成功能 spec 归档 | 否 |
+| DESIGN.md | 视觉事实源（YAML token+九节+自检清单；**UI 工作前先读**——002 FR-023 三层防线之文件层，@google/design.md lint 校验） | 否，UI 任务时读 |
 | temp/ | 一次性产物，收尾即删 | 否 |
 | .github/ | 远程 CI 工作流（治理/自审/秘密扫描+backend/frontend 双构建 job，T12/T13）+ Dependabot + SECURITY/CODEOWNERS + PR 模板 | 否，CI 变更时读 | -->
 

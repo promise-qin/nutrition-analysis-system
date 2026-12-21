@@ -134,6 +134,6 @@ As a 后续功能开发者/维护者，I want 界面文案全部经 i18n key 管
 
 ## 开放问题
 
-- [NEEDS CLARIFICATION]：主色具体色值（蓝系 215° 低饱和区间的最终取值）——plan 相位 token 化时以候选色值对比页交用户确认
-- [NEEDS CLARIFICATION]：eslint-plugin-i18next 引入版本与渐进翻转节奏（warning→error 的观察期长度）——plan 相位依赖审查时定
-- [NEEDS CLARIFICATION]：i18n 文件 namespace 拆分粒度（按页面/按功能域）——plan 相位结合后续页面结构定
+- [RESOLVED 2026-12-21 plan 相位]：主色具体色值——**用户拍板"先搭后调"**：token 落位 antd 默认 #1677FF（白字实测 4.10:1 低于 AA 4.5:1，antd 官方 design.md 自认；FR-002 低饱和取向暂不满足）——FR-014/SC-008 条款原样保留，走查红项为已知缺口（三处如实登记：spec 本条/DESIGN.md known issue/plan 风险节）；已验证可达标候选 A1 #275BA5/A2 #2361B8/A3 #206AC5 留档 research.md §5 供将来调色直取（token 单点一行切换，见 plan 方案 A1）
+- [RESOLVED 2026-12-21 plan 相位]：eslint-plugin-i18next 引入版本与节奏——钉版 6.1.5（2026-06-28 发布过冷却线，周下载 182 万事实标准）；渐进节奏=存量五页 warning 不阻断+新增代码 error 档（flat config 按 files 分域），五页存量迁移完成时（独立小任务）warning 全转 error（见 plan 方案 D12）
+- [RESOLVED 2026-12-21 plan 相位]：i18n namespace 拆分粒度——按界面区域单 namespace（现状 notImplemented/common/layout/login 四组沿用，002 新增 brand/pageHeader/workbench 三组）；不按功能域拆文件（YAGNI，003 业务功能起量后再评估，见 plan 方案 D15）

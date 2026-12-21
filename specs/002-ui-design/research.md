@@ -1,6 +1,6 @@
 # Research: 002 整体 UI 设计（specify 相位调研）
 
-<!-- last_reviewed: 2026-12-21（轮 7 完备性对照增补：评审门三增补决议 30-34） -->
+<!-- last_reviewed: 2026-12-21（轮 8 plan 相位增补：四拍板+spike 实测+DESIGN.md 产出，决议 35-42） -->
 
 > 三路并行调研汇总（站内现状 / 信息架构 / 外部对标+antd 6 能力边界），2026-12-18。
 > 本文档是 specify 相位讨论与 spec.md 成稿的事实底座；外部结论均带来源，站内结论带文件路径。
@@ -250,3 +250,16 @@ antd 官方（customize-theme / 6.0 公告 #55805 / changelog 6.7.4 / Watermark 
 34. **评审门通过**：用户 2026-12-21 批准——采纳三处增补（Edge Case 补 compact 陷阱/FR-020 补 1.4.4+2.4.2/SC-002 补缩放抽检）后过门，spec Status Draft→Approved，进入 plan 相位。
 
 > **七轮讨论全部收敛（2026-12-21）**——评审门通过（完备性对照三增补批准），spec 24 FR 定稿 Approved，下一步 plan 相位。
+
+### 轮 8：plan 相位四拍板+spike 实测（2026-12-21）
+
+> 本轮 plan 相位执行中：三 spike 实测（compactAlgorithm 干跑/主色候选对比度/登录页三形态原型）+ 七项依赖 registry 核查 + 网络四路补研（DESIGN.md 官方格式规范/antd 官方 design.md 内容/i18n 插件生态/ProComponents v3 兼容）。产出 plan.md 与仓库根 DESIGN.md。
+
+35. **布局骨架拍板（用户）**：**手搭+PageContainer**——保留 001 已验收 main.tsx/menu.tsx（后端菜单白名单机制原样），Content 内包 PageContainer（已装 pro-components 3.1.16-1 内含，antd 6/React 18 兼容实测核实）+ Sider collapsible+持久化；面包屑接 react-router useMatches 自组装。被否 ProLayout 全家桶（重写已验收布局+适配层+SC-004 验证面变大）。
+36. **@google/design.md CLI 拍板（用户）**：引入钉版 **0.4.0**（0.5.0 发布 11 天前踩 pnpm 冷却线不取）——lint 进 checks 验证链（11 规则含 WCAG 对比度自动校验/断引用）。Google Labs 开源 DESIGN.md 格式规范的工具链（29.7k★ Apache-2.0，维护者 google-wombot/ofrobots/mrdoob）。
+37. **主色拍板（用户两轮）**：**先搭后调——token 落位 antd 默认 #1677FF**，FR-014/SC-008 原样保留（对比度红项为知情接受缺口，三处如实登记）；已验证达标候选留档：A1 #275BA5（6.72:1）/A2 #2361B8（6.05:1）/A3 #206AC5（5.34:1）——对比度计算脚本实测（antd 默认 4.10:1、IBM #0F62FE 5.00:1 同批测算）。中间轮用户问"为什么默认的不行/AA 的作用"——结论：antd 官方 design.md 自认默认色不达 AA 且官方建议 darken；AA 是低视力用户可读性底线（spec FR-014 已定），默认色饱和度也不符 FR-002 低饱和拍板；用户知情后仍选默认（先搭体系）。
+38. **登录页形态拍板（用户）**：**形态一左右分屏**（三形态原型对比后选定，原型页 temp/login-forms-prototype.html 丢弃型）；左品牌区 42% 深蓝底（brand-deep #1E4680 级背景非满饱和 primary）+右表单 320-380px 垂直居中；认证行为零变更清单落 plan 方案 C10。
+39. **jsx-a11y 处置拍板（用户）**：**豁免+红绿验证**——pnpm peerDependencyRules.allowedVersions 精准豁免该包 ESLint peer（6.10.2 peer ^3-^9 vs 本仓 10.16.0），implement 相位写违规夹具（img 无 alt 等）验证规则真报错，不报错即回退挂待办等 7.0。社区成熟做法实证：eslint-plugin-github 官方仓库同款（issue #680）；pnpm 官方文档 peerDependencyRules 机制。
+40. **compactAlgorithm 弃用（spike ① 实测）**：antd 6.7.3 getDesignToken 干跑——compact 全线压字号（fontSize 14→12、fontSizeSM 12→10、Heading 38→32 等），与 FR-004 直接冲突，弃用；密度走组件 size+间距 token（spec Edge Case 预锁路径兑现）。
+41. **依赖 registry 实测**：eslint-plugin-i18next 6.1.5 **无 peerDependencies 声明**（registry 实测，ESLint 10 无冲突）；@ant-design/cli 钉 6.7.2（6.7.4 距今 7 天踩冷却线）；@google/design.md 0.4.0 过线。七项审查表落 plan 方案 F。
+42. **DESIGN.md 产出**：仓库根落盘（YAML frontmatter token+九节正文+第 10 节新页面自检清单）；@google/design.md lint 实测 0 error/3 warn（1=主色先搭后调已知缺口如实保留+2=语义色徽章白字，YAML 注释落设计意图——实际渲染走 antd 浅底深字派生档）。Windows 注意：pnpm dlx spawn design.md 报 os error 193（bin 入口非 Win32 可执行），绕道=temp 本地安装+node 直调 dist/index.js。
