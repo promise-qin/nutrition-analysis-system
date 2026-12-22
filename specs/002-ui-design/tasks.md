@@ -1,6 +1,6 @@
 # Tasks: 002-ui-design（整体 UI 设计）
 
-<!-- last_reviewed: 2026-12-21 -->
+<!-- last_reviewed: 2026-12-22（T001 勾选+完成实录） -->
 
 **Status**: Approved（2026-12-21 tasks 相位过评审门——起草后经独立证伪复审[agent-fdfd0dc2]揪出 P1×2+P2×8 全项修复（commit 7cb9263，核记 review-records/PR-98.md）+ 用户严格审视要求闭环 + 用户确认；11 任务 Phase 结构进 implement——每任务新会话）
 
@@ -16,7 +16,8 @@
 
 ### Phase 1: Setup（共享基建——无 Story 标签）
 
-- [ ] T001 四 devDeps 精确钉版安装（plan F 依赖审查表 1-4 项 npm）：`web/package.json` 新增 eslint-plugin-i18next@6.1.5 / eslint-plugin-jsx-a11y@6.10.2 / @google/design.md@0.4.0 / @ant-design/cli@6.7.2（全部无 `^` 精确钉版，ADR 002 版本链锁定纪律）+ `web/pnpm-workspace.yaml` 增 peerDependencyRules.allowedVersions 精准豁免（"eslint-plugin-jsx-a11y>eslint": "^10"——pnpm 官方机制只静音该包 peer 警告）→ verify: `cd web && COREPACK_NPM_REGISTRY=https://registry.npmmirror.com corepack pnpm install && corepack pnpm typecheck && corepack pnpm lint && corepack pnpm build` 四命令全 exit 0；`grep -cE '"eslint-plugin-i18next": "6\.1\.5"|"eslint-plugin-jsx-a11y": "6\.10\.2"' web/package.json` 输出 2（钉版形态——键值分离两行各 1）；install 输出无 peer 警告（豁免生效）
+- [x] T001 四 devDeps 精确钉版安装（plan F 依赖审查表 1-4 项 npm）：`web/package.json` 新增 eslint-plugin-i18next@6.1.5 / eslint-plugin-jsx-a11y@6.10.2 / @google/design.md@0.4.0 / @ant-design/cli@6.7.2（全部无 `^` 精确钉版，ADR 002 版本链锁定纪律）+ `web/pnpm-workspace.yaml` 增 peerDependencyRules.allowedVersions 精准豁免（"eslint-plugin-jsx-a11y>eslint": "^10"——pnpm 官方机制只静音该包 peer 警告）→ verify: `cd web && COREPACK_NPM_REGISTRY=https://registry.npmmirror.com corepack pnpm install && corepack pnpm typecheck && corepack pnpm lint && corepack pnpm build` 四命令全 exit 0；`grep -cE '"eslint-plugin-i18next": "6\.1\.5"|"eslint-plugin-jsx-a11y": "6\.10\.2"' web/package.json` 输出 2（钉版形态——键值分离两行各 1）；install 输出无 peer 警告（豁免生效）
+  <!-- **完成实录（2026-12-22，PR #99）**：四命令全绿（install 4 包齐装+typecheck+lint+build）+grep 断言 2+无 jsx-a11y peer 警告；pnpm-workspace.yaml 经 prettier 格式化（键值单引号形态）后 lint 复绿；pnpm 12.29 输出"peerDependencyRules 于 pnpm 13 弃用"提醒（use "overrides" with ":peer"）——本仓 packageManager 钉 12.29.0 不受影响，T002 依赖该豁免；四包 registry 反抢注核验通过（Google 官方/ant-design OIDC/edvardchen/evcohen）；本会话执行系用户明示豁免"每任务新会话"仅此一次 -->
   <!-- 失败回退预案（plan 风险节）：jsx-a11y 装包或豁免异常即卸载+登记 pending-rules 挂"jsx-a11y 7.0 发布后重试"（用户 2026-12-21 拍板）——T002 夹具才是"规则真实生效"的判定点 -->
   <!-- plan F 表 5-7 项（antd-skill×2/web-design-guidelines 快照/mattpocock+vercel skills）去向交代：**用户级 skill，随用随取不入库**（implement 相位按需 session 调用——plan 相位已用 prototype 完成登录页原型即此模式）；非仓库工件，无任务承载属有意决策（2026-12-21 复审 P2-2 拍板） -->
 
