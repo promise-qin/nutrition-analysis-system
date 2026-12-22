@@ -1,6 +1,6 @@
 # Tasks: 002-ui-design（整体 UI 设计）
 
-<!-- last_reviewed: 2026-12-21 -->
+<!-- last_reviewed: 2026-12-22（T001 勾选+完成实录） -->
 
 **Status**: Approved（2026-12-21 tasks 相位过评审门——起草后经独立证伪复审[agent-fdfd0dc2]揪出 P1×2+P2×8 全项修复（commit 7cb9263，核记 review-records/PR-98.md）+ 用户严格审视要求闭环 + 用户确认；11 任务 Phase 结构进 implement——每任务新会话）
 
