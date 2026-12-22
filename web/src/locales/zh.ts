@@ -6,6 +6,7 @@ const zh = {
   },
   common: {
     toggleLanguage: '切换语言',
+    backToHome: '回首页',
   },
   layout: {
     logout: '登出',

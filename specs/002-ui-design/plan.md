@@ -104,6 +104,7 @@
 
 - **主色先搭后调的已知缺口（用户 2026-12-21 知情拍板）**：#1677FF 白字 4.10:1 不达 AA 4.5:1（antd 官方 design.md 自认+官方建议 darken colorPrimary）。后果：SC-008 走查主按钮/链接对比度红项、DESIGN.md lint contrast-ratio warn 保留、FR-002"低饱和"取向暂不满足。缓解：token 单点落位（`tokens.ts` colorPrimary 一行改全局生效）+ 缺口三处如实登记（spec 不改+DESIGN.md known issue+plan 本条）——调色属后续独立小决策，切换成本一行。**被否：现在就改深一档**（用户拍板先用默认；A1 #275BA5/A2 #2361B8/A3 #206AC5 三候选已验证可过 AA 留档 research，将来调色直接取用）
 - **jsx-a11y peer 豁免的上游风险**：eslint-plugin-jsx-a11y 未官方支持 ESLint 10，极端情况规则静默失效。缓解：红绿验证夹具（implement 相位任务化）+ pending-rules 登记豁免依赖（jsx-a11y 7.0 发布时移除豁免）。社区实证：eslint-plugin-github 官方仓库同款做法（issue #680）
+  - **[T002 实录更新 2026-12-22]**：夹具红态实证 6.10.2 规则在 ESLint 10 下真实生效（8 errors 精确命中预期规则），静默失效风险已排除。**调研修正（plan 相位未纳入的事实）**：官方 ESLint 10 支持无 ETA（issue #1075 开 8 个月维护者明示无时间表，PR #1081 未合并；6.10.2 2024-10-26 后零发版）；社区 fork `eslint-plugin-jsx-a11y-x`（eslint-community 组织治理背书，e18e/module-replacements 官方替代推荐，规则 parity 有真实库 1390 文件逐条一致的硬实证[fork issue #110]）为 ESLint 10 生态新主选，但 0.2.1 发布于 2026-12-02（20 天包龄踩本仓冷却线）+ pre-1.0 experimental。**用户拍板（2026-12-22）**：维持 6.10.2+豁免+夹具主方案；回退/升级路径改向——原"7.0 发布时移除豁免"改为"fork 满月后（≈2027-01）走完整依赖审查评估切换"（常驻观察项登记 pending-rules，触发位：原版出 7.0/fork 出 1.0/与 #14 a11y 测试工具同批）
 - **eslint-plugin-i18next 已知 regression**：no-literal-string 多行链式调用漏检（issue #162）。影响面：本仓 JSX 静态文本为主，链式调用文本罕见；如实登记不阻断
 - **PageContainer 与既有页面的包裹改动**：五页根级包一层属结构改动（非"零逐页手改"字面——FR-012 的自动焕新指视觉 token 层零手改，结构包裹是 FR-008 布局规范的一次性实施，两者语义不同，收敛检查时按此口径验收）
 - **design.md 格式 alpha 期漂移**：@google/design.md 0.4.0 钉版锁死；格式 stable 后升级评估挂 pending-rules

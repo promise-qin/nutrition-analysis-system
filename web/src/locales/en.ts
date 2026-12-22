@@ -12,6 +12,7 @@ const en: DeepMutable<typeof zh> = {
   },
   common: {
     toggleLanguage: 'Switch language',
+    backToHome: 'Back to home',
   },
   layout: {
     logout: 'Sign out',
