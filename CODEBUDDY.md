@@ -3,7 +3,7 @@
 > 本文件是 AI 的主事实源：每次对话自动加载。目标 ≤200 行，只放"每任务都需要"的内容。
 > 注：本文件存在时 AGENTS.md 不被读取；@导入最多 5 层。
 
-> **last_reviewed: 2026-12-22**（活文档集统一要求，C4 守护；改内容时同步更新——本次 002 T004：run_all 增引擎 3（design.md lint）+§3/§2 checks 行同步+§4 增 UI 前先读 DESIGN.md 指针）
+> **last_reviewed: 2026-12-22（C13 档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 C13 入链：§2/§3 C 系列表述升级+§5 注释行；上一轮 002 T004 引擎 3+4.2b 指针）
 
 ## 1. 项目定位
 
@@ -19,7 +19,7 @@
 | .codebuddy/hooks/ + settings.json | 6 个 hook 条目：双注入（SessionStart/UserPromptSubmit）+ 信号（PostToolUse SYNC-DUTY）+ 门禁（PreToolUse commit/git 操作门禁 + Write\|Edit 自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断） | 程序化生效 |
 | specs/ | SDD 活工件（每功能 NNN-目录：spec/plan/tasks） | 否，相位时读 |
 | plans/ | 轻量计划（小任务） | 否 |
-| checks/ | 可机械验证检查脚本（run_all 总入口：引擎 1 成熟 agentsmd-lint+引擎 2 自研 C1-C12+引擎 3 design.md lint，见 §3；render_facts 事实镜像生成；scan_hex_colors 色值扫描——002 T004/T005） | 否，verify 步骤引用 |
+| checks/ | 可机械验证检查脚本（run_all 总入口：引擎 1 成熟 agentsmd-lint+引擎 2 自研 C1-C13+引擎 3 design.md lint，见 §3；render_facts 事实镜像生成；scan_hex_colors 色值扫描——002 T004/T005） | 否，verify 步骤引用 |
 | server/ | 后端工程（芋道精简版 subtree vendored，溯源 server/UPSTREAM.md；T3 首建已过（mvn compile）、T6 契约黄金文件已落（OpenApiSpecTest+server/docs/openapi.json）、T10 后端 lint 已落（Spotless+Checkstyle 双插件+style/checkstyle.xml，白名单仅自建代码）） | 否 |
 | web/ | 前端工程（Vite + React 18 + TypeScript + antd 6；T8 骨架+T9 类型生成管线（gen:api/check:api）+T11 lint 已落，noUncheckedIndexedAccess 已开（PR #47）；pnpm 走 corepack+npmmirror 通道） | 否 |
 | memory/ | 仓库级知识流水（决策/踩坑/术语/挂起事实与待办） | 否，按需查档 |
@@ -45,7 +45,7 @@
 **前端 dev**：`cd web && corepack pnpm dev`（127.0.0.1:5173）
 **前端类型/契约/构建**：`corepack pnpm typecheck` / `corepack pnpm gen:api`（黄金文件→src/api/types/） / `corepack pnpm check:api`（--check 断言，本地防漏 regen）/ `corepack pnpm build`（tsc+vite）
 **前端 lint**：`corepack pnpm lint`（eslint+prettier）；格式化 `corepack pnpm format`（T11 实录）
-<!-- 已实装（治理层）：node checks/run_all.js —— 三段检查链（引擎 1 成熟 agentsmd-lint+引擎 2 自研 doc_consistency C1-C12+引擎 3 @google/design.md lint DESIGN.md，详见 checks/README.md；引擎 1/2 零依赖，引擎 3 依赖 web node_modules、缺失降级 warn） -->
+<!-- 已实装（治理层）：node checks/run_all.js —— 三段检查链（引擎 1 成熟 agentsmd-lint+引擎 2 自研 doc_consistency C1-C13+引擎 3 @google/design.md lint DESIGN.md，详见 checks/README.md；引擎 1/2 零依赖，引擎 3 依赖 web node_modules、缺失降级 warn） -->
 <!-- 已实装（002 T005）：node checks/scan_hex_colors.js —— 色值扫描（web/src 零硬编码 hex 断言，白名单=令牌定义文件+生成类型目录；已挂 run_all） -->
 <!-- 事实镜像维护：node checks/render_facts.js --write —— README 状态段/注入说明 hook 表标记块再生成（C5 货币性检查守护） -->
 <!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；HARD_BLOCK=true 阻断档（漂移未清 exit 2 强制处理），2026-12-04 观察期零误报后翻转 -->
@@ -67,7 +67,7 @@
          季度审查删除过时内容（宪法 §文档即活工件为锚点）；
          规则/宪法变更→当次核对 .codebuddy/hooks/ 注入内容一致性（双 hook 为正文的摘录）；
          同步对象不靠枚举（2026-12-07 事故：固定四项漏了 15 个文件）→ 跑 `node checks/doc_consistency.js` 按红项修：
-         C1-C12 全系列（清单见 checks/README.md——同步对象不靠枚举）
+         C1-C13 全系列（清单见 checks/README.md——同步对象不靠枚举）
          （另：收尾两清单见 coding-discipline 第 9 条——Left undone/Decisions for you，承诺落 pending-rules 任务待办区）
      4.7 文档与事实冲突：文档与代码/ADR/登记表冲突时，以代码和 ADR 为准，并在回复中列出发现的不一致——
          不改代码迁就文档（agent 对过时指令的盲从是实证风险，arXiv 2610.30571）

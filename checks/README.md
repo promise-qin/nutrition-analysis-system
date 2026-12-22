@@ -4,12 +4,12 @@
 > 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
 > 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口由端级工程承载（web lint 已随 T11 落地 web/package.json、后端测试已随 T6 落地 OpenApiSpecTest——checks/ 侧不重复包装），CODEBUDDY §3 端级命令已随 T15 治理回填落位。
 
-> **last_reviewed: 2026-12-22**（活文档集统一要求，C4 守护；改内容时同步更新——本次 002 T004/T005：run_all 增引擎 3（design.md lint）+色值扫描脚本入链）
+> **last_reviewed: 2026-12-22（C13 档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 C13 入链：C 表增 C13 行+总入口三段链表述升级；上一轮 T004/T005 引擎 3）
 
 ## 总入口：run_all.js（ADR 001 增补七；002 T004 起三段链）
 
 - 引擎 1（通用面）：@agentwares/agentsmd-lint（npx 零安装）——dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分；--min-score 60 门槛（dev-env/test 豁免已随 T15 治理回填解除——CODEBUDDY §3 已有真实命令）。不可用时降级警告不失败。
-- 引擎 2（项目文档面）：doc_consistency.js（C1-C12，零依赖 Node）。
+- 引擎 2（项目文档面）：doc_consistency.js（C1-C13，零依赖 Node）。
 - 引擎 3（设计事实面，002 T004/FR-023 验证层）：@google/design.md lint DESIGN.md——node 直调 `web/node_modules/@google/design.md/dist/index.js`（Windows 下 `design.md` bin 名与 .md 文件关联冲突，官方 README/PR #104 文档化的 dist 直调/designmd 别名同源通道）；**dist 缺失（CI checks job 不装 web 依赖/新克隆未 install）→ warn 降级不失败**（引擎 1 同款：工具缺失≠漂移）；exit 0=通过（3 条 contrast warn 为已知缺口：主按钮 #1677FF 4.10:1+两条语义色徽章，用户"先搭后调"拍板知情保留；errors>0 才 exit 1）。红绿两态实录：坏 token 引用（`{colors.surface}`→`{colors.nonexistent}`）→ broken-ref 3 errors → run_all exit 1 → 复原复绿（2026-12-22）。
 - 调用：`node checks/run_all.js`（日常）/ `--gate`（PreToolUse commit_gate 调用，跳过引擎 1 与引擎 3——门禁语境只查文档漂移）；Stop hook 直调 `node checks/doc_consistency.js --hook`（不经 run_all——hook 模式免引擎 1 的 npx 延迟）。
 
@@ -70,6 +70,7 @@
 | C10 doc-map 提醒 | 源码改动（git status 工作区+暂存，含未跟踪）触发关联治理文档检查：server/**→UPSTREAM.md / Controller+VO→openapi.json / web/package.json→CODEBUDDY / checks/*→checks/README / render_facts→README / hooks→context-injection——改码未触关联文档 → warn（提醒档非阻断：是否真需同步属判断层，机器只提醒"可能漏了"；commit 门禁 --gate 与 Stop hook 自动透传生效）。2026-12-15 实装（待办 #6 收口） | warn（提醒） |
 | C11 计数双向比对 | ①ADR 清单：docs/decisions/README.md"现有"行 ↔ 目录实态（漏列/幽灵双向 error）②准则计数：CODEBUDDY §4.2"agent 工作流 N 条" ↔ coding-discipline §5 实数（漂移 error——12-08 审计 context-injection 漂移同型根治）。specs 相位结构化归 render_facts（GOV-FACTS"spec 相位"行，C5 守护）。2026-12-15 实装（待办 #15① 收口） | error |
 | C12 C 系列表述单一事实源 | C1-Cx 范围表述 ↔ doc_consistency 源码 'C\d+' 字面量上限（**代码即事实源**）——8 活文档（CODEBUDDY×3/checks README/run_all×2/render_facts/README/ci.yml/context-injection/自身头注）双向比对：超前（承诺不存在的检查）/落后（新检查入链漏同步——PR #39/#57/#59 三次同型漂移形态）均 error；登记类文件（CHANGELOG append-only/specs 快照/memory 流水/docs/decisions ADR 时点叙事）豁免+历史叙事窄豁免（"事故形态/时点快照"精确词）。**已知限制**：只比对"C1-Cx"范围形态——逐项枚举（本表各行与正文"清单见"句）与部分范围（如"C8-C11 入链"）不在比对面，由 PR 模板自审条（2026-12-15 新增）+人工同步承载。2026-12-15 实装（漂移根因根治——首跑真漂移 12 处，含 context-injection:31 C1-C5 古董第四次漏网） | error |
+| C13 暂存区活文档 bump | 暂存区有活文档内容改动但 `last_reviewed` 行与 HEAD 版相同 → error（不变量：内容变 ⇒ bump；覆盖 render_facts --write 再生 GOV-FACTS 后忘 bump 的事故形态——PR #63/#85/#102/#105 四次同型根治；C4b 只看已提交历史，提交前暂存区是盲区）。视角=仅暂存区（`git diff --cached`），部分提交天然不误挡；新文件不查（C4 覆盖）；git 不可用 → warn fail-open。已知代价：wip 存档点半成品文档需顺手 bump 一行。配套：render_facts --write 写入时输出提示行。2026-12-22 实装 | error（git 不可用降 warn 跳过） |
 
 设计原则：宁可漏报不误报（二元确定性→error；启发式→warn）。升级路径已完成：观察期 exit 2（agent 自观察）零误报收束 → **2026-12-04 HARD_BLOCK=true 阻断档**——commit 门禁 deny JSON 阻断、Stop exit 2 强制处理；误报回退=开关改回 false + pitfalls 登记 + 告知用户。Stop hook 同档（单开关，doc_consistency.js 头部）。检查项来源与决策依据见 ADR 001 增补五/六。
 

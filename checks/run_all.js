@@ -3,7 +3,7 @@
  * 总入口：双引擎+设计 lint 检查链（ADR 001 增补七；002 T004 增引擎 3）。
  * 引擎 1（通用面）：@agentwares/agentsmd-lint —— dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分。
  *   零安装调用（npx -y）；不可用时降级为警告不失败（工具缺失≠漂移）。
- * 引擎 2（项目文档面）：doc_consistency.js —— C1-C12 项目特有断言（C5 事实镜像/C4b 日期滞后/C7 目录地图反向/C8 禁改名注解/C9 EARS 句式/C10 doc-map 提醒/C11 计数比对/C12 C 系列表述单一事实源）。
+ * 引擎 2（项目文档面）：doc_consistency.js —— C1-C13 项目特有断言（C5 事实镜像/C4b 日期滞后/C7 目录地图反向/C8 禁改名注解/C9 EARS 句式/C10 doc-map 提醒/C11 计数比对/C12 C 系列表述单一事实源）。
  * 引擎 3（设计事实面，002 T004/FR-023 验证层）：@google/design.md lint DESIGN.md ——
  *   node 直调 web/node_modules dist（Windows 下 design.md bin 名与 .md 文件关联冲突，
  *   官方 README/PR #104 文档化的 designmd 别名同源通道）；dist 缺失（CI checks job 不装
@@ -63,7 +63,7 @@ function main() {
     }
   }
 
-  // --- 引擎 2：自研层（C1-C12；--hook 语义透传；--gate 普通模式跑：exit 1=有 error，输出即门禁 detail）---
+  // --- 引擎 2：自研层（C1-C13；--hook 语义透传；--gate 普通模式跑：exit 1=有 error，输出即门禁 detail）---
   const dcArgs = HOOK_MODE ? ['checks/doc_consistency.js', '--hook'] : ['checks/doc_consistency.js'];
   const e2 = runEngine('doc_consistency', 'node', dcArgs);
   if (GATE_MODE && e2.code === 1) {
