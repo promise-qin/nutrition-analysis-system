@@ -4,13 +4,14 @@
 > 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
 > 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口由端级工程承载（web lint 已随 T11 落地 web/package.json、后端测试已随 T6 落地 OpenApiSpecTest——checks/ 侧不重复包装），CODEBUDDY §3 端级命令已随 T15 治理回填落位。
 
-> **last_reviewed: 2026-12-18**（活文档集统一要求，C4 守护；改内容时同步更新——本次 T12 新增租户隔离验证节；复审 P1-2 补 bump）
+> **last_reviewed: 2026-12-22**（活文档集统一要求，C4 守护；改内容时同步更新——本次 002 T004/T005：run_all 增引擎 3（design.md lint）+色值扫描脚本入链）
 
-## 总入口：run_all.js（ADR 001 增补七，双引擎）
+## 总入口：run_all.js（ADR 001 增补七；002 T004 起三段链）
 
 - 引擎 1（通用面）：@agentwares/agentsmd-lint（npx 零安装）——dead-path/跨文件矛盾/含糊措辞/陈旧标记/评分；--min-score 60 门槛（dev-env/test 豁免已随 T15 治理回填解除——CODEBUDDY §3 已有真实命令）。不可用时降级警告不失败。
-- 引擎 2（项目事实面）：doc_consistency.js（C1-C12，零依赖 Node）。
-- 调用：`node checks/run_all.js`（日常）/ `--gate`（PreToolUse commit_gate 调用，跳过引擎 1）；Stop hook 直调 `node checks/doc_consistency.js --hook`（不经 run_all——hook 模式免引擎 1 的 npx 延迟）。
+- 引擎 2（项目文档面）：doc_consistency.js（C1-C12，零依赖 Node）。
+- 引擎 3（设计事实面，002 T004/FR-023 验证层）：@google/design.md lint DESIGN.md——node 直调 `web/node_modules/@google/design.md/dist/index.js`（Windows 下 `design.md` bin 名与 .md 文件关联冲突，官方 README/PR #104 文档化的 dist 直调/designmd 别名同源通道）；**dist 缺失（CI checks job 不装 web 依赖/新克隆未 install）→ warn 降级不失败**（引擎 1 同款：工具缺失≠漂移）；exit 0=通过（3 条 contrast warn 为已知缺口：主按钮 #1677FF 4.10:1+两条语义色徽章，用户"先搭后调"拍板知情保留；errors>0 才 exit 1）。红绿两态实录：坏 token 引用（`{colors.surface}`→`{colors.nonexistent}`）→ broken-ref 3 errors → run_all exit 1 → 复原复绿（2026-12-22）。
+- 调用：`node checks/run_all.js`（日常）/ `--gate`（PreToolUse commit_gate 调用，跳过引擎 1 与引擎 3——门禁语境只查文档漂移）；Stop hook 直调 `node checks/doc_consistency.js --hook`（不经 run_all——hook 模式免引擎 1 的 npx 延迟）。
 
 ## 禁改名注解扫描：prop_name_scan.js（C8 载体，双形态）
 
@@ -18,6 +19,12 @@
 - 扫描自建代码中 @JsonProperty/@JSONField 改名注解与字段名不一致（plan C 坑 3：序列化名=字段名）；范围=T1 squash 锚点后新增 .java ∪ 工作区未跟踪 .java（vendored 红线不扫）。
 - CLI 退出码：0=通过（含 git fail-open）；1=发现改名注解；2=空清单/读失败（fail-closed）。测试注入：`C8_FORCE_GIT_UNAVAILABLE=1` 走 fail-open 分支（验证用）。
 - git 历史不可用（CI 浅克隆 fetch-depth:1）→ warn 跳过（fail-open，C4b 同先例）；本地全量生效。
+
+## 色值扫描：scan_hex_colors.js（002 T005 / SC-001 机器化，已挂 run_all）
+
+- `node checks/scan_hex_colors.js`：扫 `web/src/**/*.{ts,tsx,css}` 中硬编码 hex 色值字面量（**精确长度正则**——3/6/8 位定长，防注释片段误伤如 dept 页 "#8980"）；白名单=令牌定义文件（`web/src/theme/tokens.ts`/`global.css`）+生成类型目录（`web/src/api/types/`）。
+- CLI 退出码：0=通过；1=发现非白名单 hex（列 file:line:value）；2=读取失败（fail-closed）。零依赖纯 Node（CI 与本地同态可跑）。
+- 红绿验证法：非白名单文件临时加一处 hex（如 `const c = '#a1b2c3'`）→ exit 1 → 删除复绿（T002 夹具同款纪律，实录见 specs/002-ui-design/tasks.md T005）。
 
 ## 事实镜像生成：render_facts.js
 
