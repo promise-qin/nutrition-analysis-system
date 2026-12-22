@@ -86,7 +86,7 @@ function main() {
     if (fs.existsSync(DESIGN_MD_DIST)) {
       const e3 = runEngine('design-md-lint', 'node', [DESIGN_MD_DIST, 'lint', 'DESIGN.md']);
       if (e3.code === 0) {
-        console.log('[engine:design-md-lint] DESIGN.md lint 通过（0 error；3 warn 已知缺口如实保留：主按钮 #1677FF 4.10:1 + 两条语义色徽章——用户"先搭后调"拍板）');
+        console.log('[engine:design-md-lint] DESIGN.md lint 通过（0 error；contrast warn 为已知缺口如实保留——用户"先搭后调"拍板，详见 tasks.md T004 实录）');
       } else {
         failed = true;
         console.error(`[engine:design-md-lint] DESIGN.md lint 失败（exit ${e3.code}）——errors>0，见输出：\n${e3.out}`);
