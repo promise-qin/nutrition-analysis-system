@@ -19,6 +19,12 @@ import type { ThemePreference } from '../theme';
 // （用户信息/语言切换/主题切换/登出）。
 // 001 T11：主题按钮从 disabled 占位转正为三态 Dropdown（浅色/深色/跟随系统，
 // 用户拍板 2026-12-18——超 tasks 字面两态口径，恢复跟随系统无需清存储）。
+// 002 T006b：顶栏全浅色化（2026-12-22 用户拍板——调研：antd Pro 5/TDesign/
+// Soybean/Arco 新派默认全浅色框架）。antd Layout 顶栏默认深藏青底（"顶黑"
+// 来自组件默认值）——显式覆写走语义 token：headerBg 取 colorBgContainer
+// （浅色派生=白/深色派生=深，双主题自动）；文字 colorText（非深底专用
+// colorTextLightSolid 白字）；按钮去 ghost（幽灵态为深底专用写法）；顶栏加
+// 细分割线分层（全浅色框架靠边界分层，Soybean 同款手法——token 语义色零 hex）。
 // 数据：get-permission-info 经 SWR（T4 数据分工——非分页数据 SWR 承载）。
 export function Component() {
   const { t } = useTranslation();
@@ -46,15 +52,18 @@ export function Component() {
           alignItems: 'center',
           paddingInline: 24,
           gap: 16,
+          background: token.colorBgContainer,
+          color: token.colorText,
+          borderBottom: `1px solid ${token.colorBorderSecondary}`,
         }}
       >
         <Space>
-          <Typography.Text style={{ color: token.colorTextLightSolid }}>
+          <Typography.Text style={{ color: token.colorText }}>
             {permissionInfo?.user?.nickname ?? ''}
           </Typography.Text>
           <Button
             size="small"
-            ghost
+            type="text"
             icon={<TranslationOutlined />}
             onClick={() => changeLocale(locale === 'zh' ? 'en' : 'zh')}
             title={t('common.toggleLanguage')}
@@ -73,14 +82,14 @@ export function Component() {
           >
             <Button
               size="small"
-              ghost
+              type="text"
               icon={<BgColorsOutlined />}
               title={t('layout.toggleTheme')}
             />
           </Dropdown>
           <Button
             size="small"
-            ghost
+            type="text"
             danger
             icon={<LogoutOutlined />}
             onClick={() => void logout()}
@@ -90,7 +99,13 @@ export function Component() {
         </Space>
       </Layout.Header>
       <Layout hasSider>
-        <Layout.Sider width={200}>
+        <Layout.Sider
+          width={200}
+          style={{
+            background: token.colorBgContainer,
+            borderInlineEnd: `1px solid ${token.colorBorderSecondary}`,
+          }}
+        >
           <Menu
             mode="inline"
             style={{ height: '100%', borderInlineEnd: 'none' }}

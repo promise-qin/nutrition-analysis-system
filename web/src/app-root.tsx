@@ -10,6 +10,7 @@ import { useLocale } from './hooks/use-locale';
 import { useTheme } from './hooks/use-theme';
 import {
   components as themeComponents,
+  layoutComponents,
   seed as themeSeed,
 } from './theme/tokens';
 
@@ -34,7 +35,7 @@ export function AppRoot() {
       locale={locale === 'en' ? enUS : zhCN}
       theme={{
         token: themeSeed,
-        components: themeComponents,
+        components: { ...themeComponents, Layout: layoutComponents },
         algorithm:
           resolvedTheme === 'dark'
             ? antdTheme.darkAlgorithm
