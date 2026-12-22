@@ -1,12 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import type { Key } from 'react';
 import dayjs from 'dayjs';
-import { App, Button, Tag, theme } from 'antd';
+import { App, Button, Tag } from 'antd';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
 import useSwr from 'swr';
 import { request } from '../../api/client';
 import type { DeptRespVO, UserSimpleRespVO } from '../../api';
+import { AppPageContainer } from '../../layouts/app-page-container';
 import { usePermission } from '../../hooks/use-permission';
 import { DeptForm } from './dept-form';
 
@@ -20,6 +21,9 @@ import { DeptForm } from './dept-form';
 // 维护者 issue #8980 分诊结论，复审 P3-1 标注不可验）。
 // 批量删除=官方同款（rowSelection 多选 + delete-list 端点——超 tasks.md
 // 字面范围，T8 数据权限纳入同款偏差登记）。
+// 002 T006：AppPageContainer 包裹（FR-008）；操作列 <a onClick> → Button
+// type="link"（jsx-a11y 三规则结构性消除；删除项红色语义经 danger prop
+// 承载——antd 原生通道替代原 token.colorError 内联 style）。
 
 /** 状态枚举（CommonStatusEnum：0=启用 1=停用）——Tag 呈现（T8 同款） */
 const STATUS_ENUM: Record<number, { text: string; status: string }> = {
@@ -83,7 +87,6 @@ function buildDeptRows(list: DeptRespVO[]): {
 export function Component() {
   const actionRef = useRef<ActionType>(undefined);
   const { modal } = App.useApp();
-  const { token } = theme.useToken();
   const { has } = usePermission();
 
   // 列表数据自管（request 内建树+缓存）——受控展开需要树数据派生父节点
@@ -155,24 +158,28 @@ export function Component() {
       render: (_, record) =>
         [
           has('system:dept:update') && (
-            <a
+            <Button
               key="edit"
+              type="link"
+              size="small"
               onClick={() => {
                 setEditingRecord(record);
                 setFormOpen(true);
               }}
             >
               修改
-            </a>
+            </Button>
           ),
           has('system:dept:delete') && (
-            <a
+            <Button
               key="delete"
-              style={{ color: token.colorError }}
+              type="link"
+              size="small"
+              danger
               onClick={() => void handleDelete(record)}
             >
               删除
-            </a>
+            </Button>
           ),
         ].filter(Boolean),
     },
@@ -217,7 +224,7 @@ export function Component() {
   };
 
   return (
-    <>
+    <AppPageContainer>
       <ProTable<DeptRow>
         rowKey="id"
         actionRef={actionRef}
@@ -295,6 +302,6 @@ export function Component() {
         onOpenChange={setFormOpen}
         onSuccess={() => actionRef.current?.reload()}
       />
-    </>
+    </AppPageContainer>
   );
 }

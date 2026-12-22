@@ -33,6 +33,20 @@ const en: DeepMutable<typeof zh> = {
     passwordRequired: 'Please input your password',
     passwordLength: 'Password must be 4-16 characters',
   },
+  pageHeader: {
+    system: 'System Management',
+    user: 'User Management',
+    role: 'Role Management',
+    dept: 'Department Management',
+    tenant: 'Tenant Management',
+    tenantList: 'Tenant List',
+    tenantPackage: 'Tenant Package',
+  },
+  workbench: {
+    title: 'Workbench',
+    placeholder:
+      'Workbench content will be added as business features are built',
+  },
 };
 
 export default en;

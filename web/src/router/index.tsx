@@ -10,6 +10,8 @@ import { RootErrorBoundary } from './error-boundary';
 // 静态路由注册表：path 与后端种子菜单（system_menu 表）精确对齐——T6 侧边菜单点击即路由跳转；
 // 未映射 path（menu/post/dict/log 等存量菜单）落受保护区内 * 占位页，与 404 语义分离。
 // 懒加载用官方 route.lazy 路由模块约定：模块具名导出 Component，解析后合并进路由对象永久静态化。
+// 002 T006：各路由 handle 携带 titleKey（页面标题/面包屑经 useMatches 自组装——FR-008）；
+// 首页 index 从 not-implemented 换为 workbench 工作台占位（FR-015 决议 2 口径）。
 
 /** 认证守卫（pathless layout route 的 loader——官方 loader 守卫模式，单点判全树生效） */
 function authGuard({ request }: LoaderFunctionArgs) {
@@ -34,22 +36,42 @@ export const router = createBrowserRouter([
         loader: authGuard,
         lazy: () => import('../layouts/main'),
         children: [
-          { index: true, lazy: () => import('../pages/not-implemented') },
+          {
+            index: true,
+            handle: { titleKey: 'workbench.title' },
+            lazy: () => import('../pages/workbench'),
+          },
           {
             path: 'system',
+            handle: { titleKey: 'pageHeader.system' },
             children: [
-              { path: 'user', lazy: () => import('../pages/user') },
-              { path: 'role', lazy: () => import('../pages/role') },
-              { path: 'dept', lazy: () => import('../pages/dept') },
+              {
+                path: 'user',
+                handle: { titleKey: 'pageHeader.user' },
+                lazy: () => import('../pages/user'),
+              },
+              {
+                path: 'role',
+                handle: { titleKey: 'pageHeader.role' },
+                lazy: () => import('../pages/role'),
+              },
+              {
+                path: 'dept',
+                handle: { titleKey: 'pageHeader.dept' },
+                lazy: () => import('../pages/dept'),
+              },
               {
                 path: 'tenant',
+                handle: { titleKey: 'pageHeader.tenant' },
                 children: [
                   {
                     path: 'list',
+                    handle: { titleKey: 'pageHeader.tenantList' },
                     lazy: () => import('../pages/tenant'),
                   },
                   {
                     path: 'package',
+                    handle: { titleKey: 'pageHeader.tenantPackage' },
                     lazy: () => import('../pages/tenant-package'),
                   },
                 ],

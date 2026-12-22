@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import dayjs from 'dayjs';
-import { App, Button, Tag, theme } from 'antd';
+import { App, Button, Tag } from 'antd';
 import type { Key } from 'react';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
 import { request } from '../../api/client';
 import type { TenantPackageRespVO } from '../../api';
+import { AppPageContainer } from '../../layouts/app-page-container';
 import { usePermission } from '../../hooks/use-permission';
 import { TenantPackageForm } from './tenant-package-form';
 
@@ -16,6 +17,9 @@ import { TenantPackageForm } from './tenant-package-form';
 // 批量删除纳入（用户拍板——T8/T9 转正先例+官方佐证 rowSelection+
 // delete-list 端点；套餐被租户使用时后端整体拒绝 TENANT_PACKAGE_USED）。
 // 成熟规范参照：芋道官方 tenantPackage/index.vue（列集/操作分发/权限指令）。
+// 002 T006：AppPageContainer 包裹（FR-008）；操作列 <a onClick> → Button
+// type="link"（jsx-a11y 三规则结构性消除；删除项红色语义经 danger prop
+// 承载——antd 原生通道替代原 token.colorError 内联 style）。
 
 /** 状态枚举（CommonStatusEnum：0=启用 1=停用）——Tag 呈现（T7-T9 同款） */
 const STATUS_ENUM: Record<number, { text: string; status: string }> = {
@@ -26,7 +30,6 @@ const STATUS_ENUM: Record<number, { text: string; status: string }> = {
 export function Component() {
   const actionRef = useRef<ActionType>(undefined);
   const { modal } = App.useApp();
-  const { token } = theme.useToken();
   const { has } = usePermission();
 
   const [formOpen, setFormOpen] = useState(false);
@@ -109,31 +112,35 @@ export function Component() {
       render: (_, record) =>
         [
           has('system:tenant-package:update') && (
-            <a
+            <Button
               key="edit"
+              type="link"
+              size="small"
               onClick={() => {
                 setEditingRecord(record);
                 setFormOpen(true);
               }}
             >
               修改
-            </a>
+            </Button>
           ),
           has('system:tenant-package:delete') && (
-            <a
+            <Button
               key="delete"
-              style={{ color: token.colorError }}
+              type="link"
+              size="small"
+              danger
               onClick={() => void handleDelete(record)}
             >
               删除
-            </a>
+            </Button>
           ),
         ].filter(Boolean),
     },
   ];
 
   return (
-    <>
+    <AppPageContainer>
       <ProTable<TenantPackageRespVO>
         rowKey="id"
         actionRef={actionRef}
@@ -202,6 +209,6 @@ export function Component() {
         onOpenChange={setFormOpen}
         onSuccess={() => actionRef.current?.reload()}
       />
-    </>
+    </AppPageContainer>
   );
 }

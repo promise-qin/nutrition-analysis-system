@@ -1,12 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
-import { App, Button, Tag, theme } from 'antd';
+import { App, Button, Tag } from 'antd';
 import type { Key } from 'react';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
 import useSwr from 'swr';
 import { request } from '../../api/client';
 import type { TenantPackageSimpleRespVO, TenantRespVO } from '../../api';
+import { AppPageContainer } from '../../layouts/app-page-container';
 import { usePermission } from '../../hooks/use-permission';
 import { TenantForm } from './tenant-form';
 
@@ -21,6 +22,9 @@ import { TenantForm } from './tenant-form';
 // 系统租户编辑/删除由后端拒绝（validateUpdateTenant——TENANT_CAN_NOT_
 // UPDATE_SYSTEM toast 可读原因，T8 内置角色同款不拦 UI 口径）。
 // 成熟规范参照：芋道官方 tenant/index.vue。
+// 002 T006：AppPageContainer 包裹（FR-008）；操作列 <a onClick> → Button
+// type="link"（jsx-a11y 三规则结构性消除；删除项红色语义经 danger prop
+// 承载——antd 原生通道替代原 token.colorError 内联 style）。
 
 /** 状态枚举（CommonStatusEnum：0=启用 1=停用）——Tag 呈现（T7-T9 同款） */
 const STATUS_ENUM: Record<number, { text: string; status: string }> = {
@@ -34,7 +38,6 @@ const PACKAGE_ID_SYSTEM = 0;
 export function Component() {
   const actionRef = useRef<ActionType>(undefined);
   const { modal } = App.useApp();
-  const { token } = theme.useToken();
   const { has } = usePermission();
 
   const [formOpen, setFormOpen] = useState(false);
@@ -186,35 +189,43 @@ export function Component() {
       render: (_, record) =>
         [
           has('system:tenant:update') && (
-            <a
+            <Button
               key="edit"
+              type="link"
+              size="small"
               onClick={() => {
                 setEditingRecord(record);
                 setFormOpen(true);
               }}
             >
               修改
-            </a>
+            </Button>
           ),
           has('system:tenant:delete') && (
-            <a
+            <Button
               key="delete"
-              style={{ color: token.colorError }}
+              type="link"
+              size="small"
+              danger
               onClick={() => void handleDelete(record)}
             >
               删除
-            </a>
+            </Button>
           ),
         ].filter(Boolean),
     },
   ];
 
   return (
-    <>
+    <AppPageContainer>
       <ProTable<TenantRespVO>
         rowKey="id"
         actionRef={actionRef}
         columns={columns}
+        // 002 T006：FR-024 列集自然宽（1024px）超 PageContainer 后内容宽
+        // （1280 视口下 936px）——scroll.x max-content 收进表格容器内部
+        // 横滚（antd 官方口径），页级无横向滚动（SC-003）
+        scroll={{ x: 'max-content' }}
         rowSelection={
           has('system:tenant:delete')
             ? {
@@ -278,6 +289,6 @@ export function Component() {
         onOpenChange={setFormOpen}
         onSuccess={() => actionRef.current?.reload()}
       />
-    </>
+    </AppPageContainer>
   );
 }

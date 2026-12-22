@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 import dayjs from 'dayjs';
-import { App, Button, Tag, theme } from 'antd';
+import { App, Button, Tag } from 'antd';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
 import { request } from '../../api/client';
 import type { RoleRespVO } from '../../api';
+import { AppPageContainer } from '../../layouts/app-page-container';
 import { usePermission } from '../../hooks/use-permission';
 import { DataScopeForm } from './data-scope-form';
 import { MenuAssignForm } from './menu-assign-form';
@@ -17,6 +18,9 @@ import { RoleForm } from './role-form';
 // processRoleDeleted 删 user_role+role_menu 绑定）；内置角色不拦 UI（官方
 // 同款，操作时后端报错 toast 展示可读原因）。
 // 成熟规范参照：芋道官方 system/role/index.vue（列集/操作列分发/权限指令）。
+// 002 T006：AppPageContainer 包裹（FR-008）；操作列 <a onClick> → Button
+// type="link"（jsx-a11y 三规则结构性消除；删除项红色语义经 danger prop
+// 承载——antd 原生通道替代原 token.colorError 内联 style）。
 
 /** 状态枚举（CommonStatusEnum：0=启用 1=停用）——只读 Tag 呈现 */
 const STATUS_ENUM: Record<number, { text: string; status: string }> = {
@@ -33,7 +37,6 @@ const TYPE_ENUM: Record<number, string> = {
 export function Component() {
   const actionRef = useRef<ActionType>(undefined);
   const { modal } = App.useApp();
-  const { token } = theme.useToken();
   const { has } = usePermission();
 
   // 行操作弹窗状态：编辑（行数据）/菜单权限/数据权限
@@ -112,41 +115,55 @@ export function Component() {
       render: (_, record) =>
         [
           has('system:role:update') && (
-            <a
+            <Button
               key="edit"
+              type="link"
+              size="small"
               onClick={() => {
                 setEditingRecord(record);
                 setRoleFormOpen(true);
               }}
             >
               修改
-            </a>
+            </Button>
           ),
           has('system:permission:assign-role-menu') && (
-            <a key="assign-menu" onClick={() => setMenuTarget(record)}>
+            <Button
+              key="assign-menu"
+              type="link"
+              size="small"
+              onClick={() => setMenuTarget(record)}
+            >
               菜单权限
-            </a>
+            </Button>
           ),
           has('system:permission:assign-role-data-scope') && (
-            <a key="data-scope" onClick={() => setDataScopeTarget(record)}>
+            <Button
+              key="data-scope"
+              type="link"
+              size="small"
+              onClick={() => setDataScopeTarget(record)}
+            >
               数据权限
-            </a>
+            </Button>
           ),
           has('system:role:delete') && (
-            <a
+            <Button
               key="delete"
-              style={{ color: token.colorError }}
+              type="link"
+              size="small"
+              danger
               onClick={() => void handleDelete(record)}
             >
               删除
-            </a>
+            </Button>
           ),
         ].filter(Boolean),
     },
   ];
 
   return (
-    <>
+    <AppPageContainer>
       <ProTable<RoleRespVO>
         rowKey="id"
         actionRef={actionRef}
@@ -196,6 +213,6 @@ export function Component() {
         onClose={() => setDataScopeTarget(undefined)}
         onSuccess={() => actionRef.current?.reload()}
       />
-    </>
+    </AppPageContainer>
   );
 }

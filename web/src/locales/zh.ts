@@ -27,6 +27,19 @@ const zh = {
     passwordRequired: '请输入密码',
     passwordLength: '密码为 4-16 位',
   },
+  pageHeader: {
+    system: '系统管理',
+    user: '用户管理',
+    role: '角色管理',
+    dept: '部门管理',
+    tenant: '租户管理',
+    tenantList: '租户列表',
+    tenantPackage: '租户套餐',
+  },
+  workbench: {
+    title: '工作台',
+    placeholder: '工作台内容将随业务功能开发逐步呈现',
+  },
 } as const;
 
 export default zh;
