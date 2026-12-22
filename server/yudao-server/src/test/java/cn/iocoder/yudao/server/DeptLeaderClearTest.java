@@ -33,7 +33,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 class DeptLeaderClearTest {
 
-    /** 芋道官方种子租户（system_tenant 表 id=1，sql/ 导入后恒存在） */
+    /**
+     * 芋道官方种子租户（system_tenant 表 id=1，sql/ 导入后恒存在）。
+     */
     private static final Long SEED_TENANT_ID = 1L;
 
     @Autowired
@@ -56,7 +58,7 @@ class DeptLeaderClearTest {
      * DB 中 leader_user_id 必须为 null（而非保持旧值——旧值保留即缺陷复现，本测试红态）。
      */
     @Test
-    void updateDept_clearsLeaderUserIdWhenNull() {
+    void updateDeptClearsLeaderUserIdWhenNull() {
         // 1. 准备：创建带负责人的部门（自造数据，回滚不落库）
         Long deptId = deptService.createDept(buildReqVO("清空语义测试部门-甲", 1024L));
         DeptDO created = deptService.getDept(deptId);
@@ -76,7 +78,7 @@ class DeptLeaderClearTest {
      * 反向断言：非 null 更新路径不受影响（ALWAYS 只放开 null，不改变非 null 语义）。
      */
     @Test
-    void updateDept_updatesLeaderUserIdWhenNotNull() {
+    void updateDeptUpdatesLeaderUserIdWhenNotNull() {
         Long deptId = deptService.createDept(buildReqVO("清空语义测试部门-乙", 1024L));
         deptService.updateDept(buildReqVO("清空语义测试部门-乙", 2048L).setId(deptId));
         assertEquals(2048L, deptService.getDept(deptId).getLeaderUserId(), "非 null 更新路径应正常生效");
@@ -85,6 +87,10 @@ class DeptLeaderClearTest {
     /**
      * 构造合法 DeptSaveReqVO：name/sort/status 为契约必填（@NotBlank/@NotNull/@InEnum），
      * parentId 走 PARENT_ID_ROOT=0（validateParentDept 直接放行，无父部门依赖）。
+     *
+     * @param name 部门名称（测试内唯一化）
+     * @param leaderUserId 负责人用户编号（null 即清空语义场景）
+     * @return 可直接提交的合法请求 VO
      */
     private DeptSaveReqVO buildReqVO(String name, Long leaderUserId) {
         DeptSaveReqVO reqVO = new DeptSaveReqVO();
