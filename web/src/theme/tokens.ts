@@ -23,3 +23,16 @@ export const seed = {
 // 恒传对象占位（防 undefined↔object 切换触发组件重挂载——antd 官方 FAQ，
 // 001 T11 已知陷阱沿用）。组件级覆写将来按需增量添加，当前零覆写。
 export const components: NonNullable<ThemeConfig['components']> = {};
+
+// 002 T006b：布局组件 token（Layout 层——全浅色框架，2026-12-22 用户拍板。
+// 调研依据：antd Pro 5/TDesign/Soybean/Arco 新派默认全浅色，医疗同类产品同路线，
+// 与 FR-002 低饱和医疗蓝方向吻合；"深色顶栏"在开源 admin 默认中基本不存在）。
+// 深色主题兼容：不写死 hex——headerBg/siderBg/bodyBg 留空走算法派生默认
+// （浅色算法派生=白顶白侧浅灰底、深色算法派生=深顶深侧深底，自动双主题）；
+// 只覆写与默认有偏离的尺度项（headerHeight 64→56 主流档——antd Pro 5/Soybean 同值）。
+// hex 只落本文件（SC-001 白名单），此处恰好零新增 hex。
+export const layoutComponents: NonNullable<
+  ThemeConfig['components']
+>['Layout'] = {
+  headerHeight: 56,
+};
