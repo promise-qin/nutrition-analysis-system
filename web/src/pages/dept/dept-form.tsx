@@ -158,13 +158,13 @@ export function DeptForm({
 
   const handleFinish = async (values: DeptFormValues) => {
     // 契约 DeptSaveReqVO 的 name/sort/status 标 required——表单校验规则已
-    // 保证创建/编辑态均存在，类型断言同 T5/T7 先例。可选字段清空行为三态
-    // （复审 P2-1 核正）：leaderUserId 经 Select allowClear 得 undefined →
-    // JSON.stringify 省略键 → 后端 null → MyBatis-Plus updateById 忽略 null
-    // ——清空负责人静默不生效（已知限制，登记待用户拍板后端补清空语义）；
-    // phone/email 退格清空得 ''（非 undefined）→ 序列化为空串 → NOT_NULL
-    // 策略只判 null → 空串进 SET 可清空。三字段行为不一致属后端既有机制，
-    // T9 纯前端范围不修。
+    // 保证创建/编辑态均存在，类型断言同 T5/T7 先例。可选字段清空语义（拍板 B
+    // 后已修复，2026-12-22）：leaderUserId 经 Select allowClear 得 undefined →
+    // JSON.stringify 省略键 → 后端 null → DeptDO.leaderUserId 已加
+    // @TableField(updateStrategy = FieldStrategy.ALWAYS)（上游搁置 issue 的
+    // vendored 补丁，UPSTREAM.md 登记）→ null 进 SET 正常清空；phone/email
+    // 退格清空得 ''（空串）→ 序列化为空串 → NOT_NULL 策略只判 null → 空串
+    // 进 SET 可清空。null 与空串两通道现均可清空，三字段行为一致。
     const body: DeptSaveReqVO = {
       id: record?.id,
       parentId: values.parentId,

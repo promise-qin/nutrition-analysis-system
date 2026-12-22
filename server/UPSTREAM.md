@@ -42,6 +42,8 @@
 | 2026-12-14 | `yudao-dependencies/pom.xml` | 修改 | 该 BOM 模块无 parent 不继承根 pom，显式声明 spotless 插件（含白名单 includes 配置但本模块零 Java 源码零匹配、字面量版本）——否则 CLI 直调全 reactor 触发 Spotless 3.x 防误伤校验失败（T10 实测） |
 | 2026-12-14 | `style/` | 新增 | T10 自建 Checkstyle 规则集 checkstyle.xml（ContiNew Admin ocn-checkstyle.xml 基础裁剪 5 项，Apache-2.0 来源与裁剪留痕见文件头注释；自建产物非上游内容） |
 | 2026-12-14 | `yudao-module-infra/.../file/core/utils/FilePathUtils.java` | 修改 | T17：isPathValid 追加 ISO 控制字符拒绝（`Character.isISOControl`，\u0001-\u001F+\u007F-\u009F）——对应上游 issue #1350（FTP CRLF 命令注入）修复建议①，上游截至 v2026.11 未修；vendored 补丁，上游后续发版 advisory watch 对照点 |
+| 2026-12-22 | `yudao-module-system/.../dept/DeptDO.java` | 修改 | 部门负责人清空修复（拍板 B，plans/20261222-dept-leader-clear.md）：`leaderUserId` 加 `@TableField(updateStrategy = FieldStrategy.ALWAYS)`——updateById 默认 NOT_NULL 过滤 null 致用户清空负责人静默不生效（001 复审 P2-1）。对应上游已知搁置 issue（Gitee I5TDYL 2022「null 的更新很麻烦」/ GitHub #990 2025-10「先暂时忽略，用途不大」）；模式同上游自身 DictDataDO.cssClass 字段级 ALWAYS 先例；红绿两态 DeptLeaderClearTest 实录；上游后续发版 advisory watch 对照点 |
+| 2026-12-22 | `pom.xml`、`yudao-server/src/test/` | 修改/新增 | DeptLeaderClearTest 入 Spotless/Checkstyle includes 白名单（T10 lint 白名单后续扩容，复审 P2-1）+ 新增测试文件本身（自建产物非上游内容，登记以对称记录 vendored 树内新增路径） |
 
 保留项说明：`pom.xml`/`lombok.config`/`.gitignore`（构建功能件）、`sql/`（T4 官方初始化脚本依赖）、
 `LICENSE`（MIT 随附义务）、`README.md`（上游月度发版必改文件，删除会放大 subtree pull 冲突面；

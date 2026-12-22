@@ -3,7 +3,9 @@ package cn.iocoder.yudao.module.system.dal.dataobject.dept;
 import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import cn.iocoder.yudao.framework.tenant.core.db.TenantBaseDO;
 import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import com.baomidou.mybatisplus.annotation.KeySequence;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -47,6 +49,11 @@ public class DeptDO extends TenantBaseDO {
      *
      * 关联 {@link AdminUserDO#getId()}
      */
+    // 本地补丁（2026-12-22，拍板 B）：updateById 默认 NOT_NULL 策略过滤 null，用户清空负责人
+    // 静默不生效（001 复审 P2-1）。字段级 ALWAYS 放开 null 更新——RFC 7386 null=清空语义；
+    // 上游同款先例 DictDataDO.cssClass；上游对 dept 场景搁置（Gitee I5TDYL / GitHub #990），
+    // 登记 server/UPSTREAM.md，advisory watch 对照点
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private Long leaderUserId;
     /**
      * 联系电话
