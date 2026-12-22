@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-22 002 implement Phase 3 收口+治理三连（PR #105/#106/#107/#108）
+- **T004 DESIGN.md 验证挂接（PR #105）**：run_all 增引擎 3——node 直调 `web/node_modules/@google/design.md/dist/index.js lint DESIGN.md`（dist 直调=官方 Windows 解法，bin 名 .md 文件关联冲突官方 PR #104 文档化；本地实测 EXIT=0/3 warn 与已知缺口逐条一致）；dist 缺失（CI checks job）降级 warn；--hook/--gate 跳过；CODEBUDDY 4.2b UI 纪律指针行+checks README+render_facts 模板行同步
+- **T005 色值扫描脚本（PR #105）**：`checks/scan_hex_colors.js`（零依赖纯 Node；精确长度 hex 3/6/8 位定长防注释片段误伤；白名单=令牌定义文件+生成类型目录；双形态模块+CLI；挂 run_all 引擎 3b）——生态先例佐证（@otfdashkit 白名单同构/Polaris color-no-hex）自研方案与成熟规范同构
+- **C13 暂存区活文档 bump 检查（PR #108，四次同型事故根治）**：PR #63/#85/#102/#105"改 GOV-FACTS 后忘 bump README last_reviewed"根因=C4b 只看已提交历史（提交前暂存区盲区）+纯文本规则失效实证；C13 执法（error 档：暂存区有活文档内容改动但 last_reviewed 行与 HEAD 相同）+render_facts --write 写入提示行（信号层）+C12 红项驱动 10 处同步；端到端红绿实录（改镜像→不 bump→add→双红 exit 1→bump 复绿）+**首战即拦本 PR 自身**（push 门禁拦 3 文件漏 bump——吃狗粮闭环）
+- **P3 登记**：T003 截图抽查回签（PR #106 失实登记经 PR #107 更正——Glob 工具受 .gitignore 过滤致"已删"误判，用户质询后 Bash ls 取证+补删+pitfalls 记录"工具默认过滤面≠文件系统全集"第三次同型）
+
 ### Added — 2026-12-21 002-ui-design specify+plan 相位双过评审门（PR #90-#96）
 - **spec.md Approved（24 FR/8 SC，PR #90）**：四用户故事（令牌体系/页面布局/登录页重设计/i18n 三层防线）；七轮讨论收敛+轮 9 密度纪律修正（FR-004 重写为"视觉基线=antd 默认尺寸"——原高密度口径作废，回退权登记 pending-rules）；三路+六路深搜证据链（research.md §1-§7）；三方向对比预览页把视觉讨论从形容词拉到可看见
 - **plan.md Approved（PR #91-#96）**：方案 A-F（令牌 Seed 最小集/手搭+PageContainer 布局/左右分屏登录页/i18n 双插件防线/DESIGN.md 三层防线/七项依赖审查表）；四项技术 spike 实测（compactAlgorithm 弃用/主色对比度 4.10:1/登录页三形态原型/registry 核查）；四用户拍板（布局=手搭+PageContainer 而非 ProLayout 全家桶/@google/design.md@0.4.0/登录页=左右分屏/主色=#1677FF 先搭后调）；两轮审视闭环（PR #94 密度残留 3 处修复+PR #95 核记补录+PR #96 委托确认翻转）
