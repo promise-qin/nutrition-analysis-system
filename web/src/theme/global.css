@@ -1,6 +1,8 @@
 /* 002 T003：全局 CSS 规则（token 体系之外的 antd seed 盲区）。
  * tabular-nums 等宽数字（DESIGN.md Typography 纪律）：营养数据 0.9 与 6.9
  * 不可混淆——antd 无此 seed，一条规则 body 全局继承。
+ * 002 T006c：页面级 reset 由 antd/dist/reset.css 承载（main.tsx 导入，
+ * 先于本文件）——此处只补 token 之外的增量规则，勿与 reset 重复。
  */
 body {
   font-variant-numeric: tabular-nums;
