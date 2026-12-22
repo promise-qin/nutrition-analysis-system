@@ -1,6 +1,6 @@
 # 项目结构与上下文注入说明
 
-> **last_reviewed: 2026-12-15**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档——本次 T15 治理回填：§二 CODEBUDDY 职责行、§三 rules 表 frontend-web 行、§三 hooks 待实装行、§四 checks 端级入口行、§七 五层程序化行、§十 空置表改切片 3+T15 收口口径）
+> **last_reviewed: 2026-12-22**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档——本次 T15 治理回填：§二 CODEBUDDY 职责行、§三 rules 表 frontend-web 行、§三 hooks 待实装行、§四 checks 端级入口行、§七 五层程序化行、§十 空置表改切片 3+T15 收口口径）
 > 本文是《VibeCoding 规范与最佳实践研究报告》（docs/research/）与 ADR 001 在本项目的操作手册：
 > 谁在什么时候被自动注入、谁需要显式触发、各目录职责与相互影响。
 > 机制依据：CodeBuddy 官方文档《规则》《记忆》《Skills》《Hooks》《上下文》五页 + CLI《权限规则》《安全中心》两页。
@@ -221,7 +221,7 @@
 5. **always 配额纪律**：新增 always 需极强理由；默认走 agent-requested。单条 >1 万字符或 always 合计 >10 万字符触发官方告警线。
 6. **CODEBUDDY.md 有无的连锁**：存在时 AGENTS.md 失效；将来跨工具协作建薄 AGENTS.md 指针即可（切换成本 ≈ 1 文件，ADR 001 决策）。
 7. **约束四层分工**：判断型→规则（ceiling）；必达文本→双 hook 注入（软送达）；人审→ask；硬红线→deny/未来 PreToolUse+Stop（floor）。"enforce the floor, instruct the ceiling"。
-8. **同步义务（§4.5）**：结构性变化（规则/hooks/permissions/目录增删）当次同步受影响文档——同步对象不靠枚举（2026-12-07 事故：固定四项漏了 15 个文件），跑 `node checks/doc_consistency.js` 按红项修（C1-C12 全系列，清单见 checks/README.md）。防"靠记忆执行同步"的失效（ADR 001 增补四/增补九教训）。
+8. **同步义务（§4.5）**：结构性变化（规则/hooks/permissions/目录增删）当次同步受影响文档——同步对象不靠枚举（2026-12-07 事故：固定四项漏了 15 个文件），跑 `node checks/doc_consistency.js` 按红项修（C1-C13 全系列，清单见 checks/README.md）。防"靠记忆执行同步"的失效（ADR 001 增补四/增补九教训）。
 9. **渐进式规范**（§4.4）：新要求发现→memory/pending-rules.md 暂存→判据三问分流→批量定稿；分界口诀：要 agent 做或不做→规范要求；仅记录知识→文档。
 
 ---

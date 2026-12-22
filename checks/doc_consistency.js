@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 文档一致性检查（C1-C12）——治理层漂移的机械守卫。
+ * 文档一致性检查（C1-C13）——治理层漂移的机械守卫。
  * 用途：1) 日常手动运行；2) Stop hook 完成契约调用（--hook 模式）。
  * 设计原则（ADR 001 增补五）：宁可漏报不误报——二元确定性检查设 error，
  * 启发式检查（新鲜度阈值）设 warn；零依赖（Node 标准库），与 hooks 同构。
@@ -242,6 +242,48 @@ function todayStr() {
   if (t && /^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
   const now = new Date(Date.now() + 8 * 3600 * 1000);
   return now.toISOString().slice(0, 10);
+}
+
+// ---------- C13 暂存区活文档 bump 检查（2026-12-22 实装，PR #63/#85/#102/#105 四次同型根治） ----------
+// 不变量：活文档有暂存内容改动 ⇒ last_reviewed 行也必须有暂存改动（两版本不同）。
+// 事故形态：render_facts --write 再生 GOV-FACTS（机器写内容）→ add 提交但忘 bump last_reviewed
+// → C4b 只看已提交历史（提交前是盲区）→ 合并后才发现"0 warning"宣称失实。
+// 视角=仅暂存区（git diff --cached）：精准对齐事故形态（四次都是 add 了再生后的 README），
+// 天然避开部分提交误挡（工作区未暂存改动不属本次 commit，不查）。
+// 二元确定性 → error（commit 门禁 deny + Stop hook exit 2 强制处理）。
+// git 不可用（CI 浅克隆等）→ warn fail-open（C4b/C8 同先例）；新文件（HEAD 无版本）不查（C4 缺失检查已覆盖）。
+// 已知代价：wip 存档点提交半成品活文档会被挡——顺手 bump 一行即过（wip 本不进 main）。
+function stagedLastReviewedDiffers(file) {
+  // 暂存版 vs HEAD 版 last_reviewed 行（整行比对——行内容即"日期+叙事"，任何改动都算 bump）。
+  // 引号形态注意（Windows 实测）：`HEAD:"file"` 会被 MSYS 路径转换改写成 HEAD:/file/（status 128）——
+  // 用整体引号 "HEAD:file" 或无引号形态；暂存区引用 `:file` 同理。
+  const staged = execGit(`-c core.quotepath=false show ":${file}"`, 'C13');
+  if (staged === null) return true; // git 异常按已 bump 处理（fail-open 由外层 warn 承载）
+  const head = execGit(`-c core.quotepath=false show "HEAD:${file}"`, 'C13');
+  if (head === null) return true;
+  const stagedLine = staged.split(/\r?\n/).find((l) => REVIEWED_RE.test(l)) || '';
+  const headLine = head.split(/\r?\n/).find((l) => REVIEWED_RE.test(l)) || '';
+  return stagedLine !== headLine;
+}
+function checkLiveDocBumpPending() {
+  const staged = execGit('-c core.quotepath=false diff --cached --name-only', 'C13');
+  if (staged === null) return; // git 不可用——execGit 已 warn（fail-open）
+  const stagedFiles = new Set(staged.split(/\r?\n/).map((l) => l.trim()).filter(Boolean));
+  const live = new Set(freshnessDocs());
+  for (const file of stagedFiles) {
+    if (!live.has(file)) continue;
+    // 新文件（HEAD 无此文件）不查——last_reviewed 缺失由 C4 error 覆盖
+    let existsInHead = true;
+    try {
+      require('child_process').execSync(`git cat-file -e "HEAD:${file}"`, {
+        cwd: PROJECT_DIR, encoding: 'utf8', stdio: ['ignore', 'ignore', 'ignore'],
+      });
+    } catch (_) { existsInHead = false; }
+    if (!existsInHead) continue;
+    if (!stagedLastReviewedDiffers(file)) {
+      err(file, 1, 'C13', '活文档有暂存内容改动但 last_reviewed 未 bump——commit 前 bump 日期（4 次同型事故根治，PR #63/#85/#102/#105）');
+    }
+  }
 }
 
 function checkFreshness() {
@@ -798,6 +840,7 @@ function main() {
   checkDocMap();
   checkCountFacts();
   checkCSeriesRange();
+  checkLiveDocBumpPending();
 
   const nErr = errors.length;
   const nWarn = warnings.length;
