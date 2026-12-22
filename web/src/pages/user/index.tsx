@@ -5,6 +5,7 @@ import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
 import { request } from '../../api/client';
 import type { UserRespVO } from '../../api';
+import { AppPageContainer } from '../../layouts/app-page-container';
 import { usePermission } from '../../hooks/use-permission';
 import { AssignRoleForm } from './assign-role-form';
 import { ResetPasswordForm } from './reset-password-form';
@@ -14,6 +15,9 @@ import { UserForm } from './user-form';
 // T4 数据分工：ProTable 管列表分页）；启停（受控 Switch + 二次确认——React 受控天然
 // 无需回滚，取消/失败时 checked 不变）；创建/编辑/重置密码/分配角色各独立弹窗。
 // 成熟规范参照：芋道官方 system/user/index.vue（列集/状态 Switch 确认/操作列分发）。
+// 002 T006：AppPageContainer 包裹（FR-008）；操作列 <a onClick> → Button
+// type="link"（jsx-a11y 三规则结构性消除——锚点仅导航、按钮承载操作，
+// jsx-a11y/Rome/MDN 官方一致口径）。
 
 /** 状态枚举（CommonStatusEnum：0=启用 1=停用） */
 const STATUS_ENUM: Record<number, { text: string; status: string }> = {
@@ -100,32 +104,44 @@ export function Component() {
       render: (_, record) =>
         [
           has('system:user:update') && (
-            <a
+            <Button
               key="edit"
+              type="link"
+              size="small"
               onClick={() => {
                 setEditingRecord(record);
                 setUserFormOpen(true);
               }}
             >
               修改
-            </a>
+            </Button>
           ),
           has('system:user:update-password') && (
-            <a key="reset-password" onClick={() => setResetTarget(record)}>
+            <Button
+              key="reset-password"
+              type="link"
+              size="small"
+              onClick={() => setResetTarget(record)}
+            >
               重置密码
-            </a>
+            </Button>
           ),
           has('system:permission:assign-user-role') && (
-            <a key="assign-role" onClick={() => setRoleTarget(record)}>
+            <Button
+              key="assign-role"
+              type="link"
+              size="small"
+              onClick={() => setRoleTarget(record)}
+            >
               分配角色
-            </a>
+            </Button>
           ),
         ].filter(Boolean),
     },
   ];
 
   return (
-    <>
+    <AppPageContainer>
       <ProTable<UserRespVO>
         rowKey="id"
         actionRef={actionRef}
@@ -175,6 +191,6 @@ export function Component() {
         onClose={() => setRoleTarget(undefined)}
         onSuccess={() => actionRef.current?.reload()}
       />
-    </>
+    </AppPageContainer>
   );
 }

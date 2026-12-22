@@ -34,16 +34,14 @@ export default defineConfig([
     // 002 T002 渐进档（plan D12）：001 存量六目录 warning 不阻断（flat config 级联后声明胜出，
     // 官方 file-pattern override 形态）；存量迁移完成时独立小任务翻转全 error。
     // src/pages 其余（含新增）与全仓其他文件保持 error 档——新页面无法逃过防线
-    // jsx-a11y 三规则同降：001 Table 操作列 <a onClick> 范式 13 处（3 规则×13，antd 文档示例同型，
-    // 真实键盘可达性缺陷）——T006 布局层同批修复（本就动这五文件包 PageContainer），修毕转 error
+    // 002 T006：jsx-a11y 三规则 warn 覆写已移除——13 处 <a onClick> 经
+    // Button type="link" 结构性修复（39 处违规归零），jsx-a11y 防线回全 error 基线；
+    // no-literal-string warn 保留（五页存量中文文案迁移属独立小任务）。
     files: [
       'src/pages/{user,role,dept,tenant,tenant-package,login}/**/*.{ts,tsx}',
     ],
     rules: {
       'i18next/no-literal-string': 'warn',
-      'jsx-a11y/anchor-is-valid': 'warn',
-      'jsx-a11y/click-events-have-key-events': 'warn',
-      'jsx-a11y/no-static-element-interactions': 'warn',
     },
   },
 ]);
