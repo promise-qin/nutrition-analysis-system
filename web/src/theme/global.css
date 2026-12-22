@@ -1,0 +1,7 @@
+/* 002 T003：全局 CSS 规则（token 体系之外的 antd seed 盲区）。
+ * tabular-nums 等宽数字（DESIGN.md Typography 纪律）：营养数据 0.9 与 6.9
+ * 不可混淆——antd 无此 seed，一条规则 body 全局继承。
+ */
+body {
+  font-variant-numeric: tabular-nums;
+}

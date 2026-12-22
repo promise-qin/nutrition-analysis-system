@@ -8,6 +8,10 @@ import { AppFeedbackBridge } from './api/feedback';
 import { request } from './api/client';
 import { useLocale } from './hooks/use-locale';
 import { useTheme } from './hooks/use-theme';
+import {
+  components as themeComponents,
+  seed as themeSeed,
+} from './theme/tokens';
 
 // 001 T3：ConfigProvider > antd <App>（holder 桥 React 树侧落点）> RouterProvider
 // antd 官方要求 App 组件在 ConfigProvider 之下（Design Token 生效前提）；
@@ -19,6 +23,8 @@ import { useTheme } from './hooks/use-theme';
 // 唯一入口）；theme 恒传对象——undefined↔object 切换会改变 Provider 结构触发
 // 组件重挂载（antd 官方 FAQ）。AppShell 铺 colorBgLayout：antd CSS 变量挂
 // ConfigProvider 渲染的 div 上，body 取不到 --ant-*（生产案例实证陷阱）。
+// 002 T003：theme token 层合入 seed（FR-001 唯一来源 web/src/theme/tokens.ts）——
+// token 与 algorithm 正交叠加（antd 官方语义：seed 覆写 + 算法换肤可组合）。
 export function AppRoot() {
   const { locale } = useLocale();
   const { resolvedTheme } = useTheme();
@@ -27,6 +33,8 @@ export function AppRoot() {
     <ConfigProvider
       locale={locale === 'en' ? enUS : zhCN}
       theme={{
+        token: themeSeed,
+        components: themeComponents,
         algorithm:
           resolvedTheme === 'dark'
             ? antdTheme.darkAlgorithm
