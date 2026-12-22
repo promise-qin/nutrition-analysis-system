@@ -186,6 +186,7 @@
                         <includes>
                             <include>**/OpenApiSpecTest.java</include>
                             <include>**/IsPathValidTest.java</include>
+                            <include>**/DeptLeaderClearTest.java</include>
                         </includes>
                         <palantirJavaFormat>
                             <version>${palantir-java-format.version}</version>
@@ -220,7 +221,7 @@
                     <configLocation>${maven.multiModuleProjectDirectory}/style/checkstyle.xml</configLocation>
                     <includeTestSourceDirectory>true</includeTestSourceDirectory>
                     <!-- checkstyle includes 为逗号分隔字符串（与 spotless 的子元素形式不同） -->
-                    <includes>**/OpenApiSpecTest.java,**/IsPathValidTest.java</includes>
+                    <includes>**/OpenApiSpecTest.java,**/IsPathValidTest.java,**/DeptLeaderClearTest.java</includes>
                     <consoleOutput>true</consoleOutput>
                     <failOnViolation>true</failOnViolation>
                     <encoding>UTF-8</encoding>
