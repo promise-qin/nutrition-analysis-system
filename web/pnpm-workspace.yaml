@@ -5,3 +5,10 @@ overrides:
   # 注意与 T11 时期"pnpm-workspace.yaml 豁免痕迹不入库"语义相反——豁免是策略弱化痕迹，
   # 此处是版本钉版（策略强化），故入库
   eslint-scope: 9.1.2
+
+peerDependencyRules:
+  # 002 T001（plan F 依赖审查表）：jsx-a11y 6.x 对 eslint ^8||^9 的 peer 范围不含
+  # 本仓 eslint 10——官方 allowedVersions 机制只静音该包 peer 警告，不改变解析版本。
+  # 规则真实生效的判定点在 T002 红绿夹具（tasks.md 注记），此处仅装包通道
+  allowedVersions:
+    'eslint-plugin-jsx-a11y>eslint': '^10'
