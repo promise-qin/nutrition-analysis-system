@@ -27,10 +27,12 @@ export const components: NonNullable<ThemeConfig['components']> = {};
 // 002 T006b：布局组件 token（Layout 层——全浅色框架，2026-12-22 用户拍板。
 // 调研依据：antd Pro 5/TDesign/Soybean/Arco 新派默认全浅色，医疗同类产品同路线，
 // 与 FR-002 低饱和医疗蓝方向吻合；"深色顶栏"在开源 admin 默认中基本不存在）。
-// 深色主题兼容：不写死 hex——headerBg/siderBg/bodyBg 留空走算法派生默认
-// （浅色算法派生=白顶白侧浅灰底、深色算法派生=深顶深侧深底，自动双主题）；
-// 只覆写与默认有偏离的尺度项（headerHeight 64→56 主流档——antd Pro 5/Soybean 同值）。
-// hex 只落本文件（SC-001 白名单），此处恰好零新增 hex。
+// 深色主题兼容：**antd Layout 组件默认 headerBg/siderBg 写死深藏青不随算法派生**
+// （antd 6 源码 prepareComponentToken 实锚），浅色框架靠 main.tsx 内联语义
+// token 覆写（headerBg 取 colorBgContainer——随浅/深算法派生双主题自动）；此处
+// 只覆写与默认有偏离的尺度项（headerHeight 64→56 主流档——antd Pro 5/Soybean
+// 同值），**勿删 main.tsx 覆写否则浅色回退顶黑**。bodyBg 走 colorBgLayout 派生
+// 无需覆写。hex 只落本文件（SC-001 白名单），此处恰好零新增 hex。
 export const layoutComponents: NonNullable<
   ThemeConfig['components']
 >['Layout'] = {
