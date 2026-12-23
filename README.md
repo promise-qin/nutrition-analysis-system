@@ -2,7 +2,7 @@
 
 三端互通（Web / Windows 桌面联网+离线 / 移动端）的膳食营养分析软件。以 VibeCoding（agentic engineering）方式开发，SDD 全链流程，主力工具 CodeBuddy。
 
-> **last_reviewed: 2026-12-22（C13 档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 C13 暂存区 bump 检查入链：GOV-FACTS 检查链行范围表述升级（C 系列上限 12→13）；上一轮 002 T004/T005 引擎 3 落链）
+> **last_reviewed: 2026-12-23（C13 档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 **002-ui-design implement 全收口 11/11 并归档**：T010 终验收敛 PR #121（走查矩阵 28 组合零横滚+对比度/色盲/缩放抽检+收敛表 32 行零待验+独立证伪复审 P1×1[截图计数 8→4 张亲验修正]闭环核记 PR-121.md）+T011 归档联动（目录 git mv docs/archive/specs/002-ui-design+六处文档同步+下一步指针改 003 营养口径底座）；上一轮 2026-12-22 C13 暂存区 bump 检查入链）
 
 远程：`https://github.com/promise-qin/nutrition-analysis-system`（私有；HTTPS + Git Credential Manager 认证）
 
@@ -30,7 +30,7 @@ docs/
   research/               # 调研报告（VibeCoding 规范研究等）
   prd.md                  # B 端产品需求文档（功能全景 PRD）
   ecosystem-index.md      # 生态资源索引（带评估结论，C4 新鲜度监控）
-  archive/specs/          # 已完成功能 spec 归档（2026-12-18 首个：001-admin-console）
+  archive/specs/          # 已完成功能 spec 归档（001-admin-console 2026-12-18 / 002-ui-design 2026-12-23）
 temp/                     # 一次性产物（收尾即删，gitignore）
 ```
 
@@ -42,8 +42,8 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 - 治理资产：规则 9 个（3 always + 6 agent-requested）；hook 事件 5 个；checks 脚本 7 个；memory 文件 6 个
 - 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断）
 - 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C13 + design.md lint DESIGN.md）
-- spec 相位（结构化扫描 specs/*/spec.md Status 头）：000-scaffolding=Approved；002-ui-design=Approved
-- 已实建：000-scaffolding 脚手架（T1-T19 全收口）+ 001-admin-console 管理端基础（T1-T13 全收口，2026-12-18 归档 docs/archive/specs/）；待定：营养数据源技术决策（[fact:data-source]，specs/003 营养口径底座 data-model 相位前——2026-12-18 顺序改写：002 让位整体 UI 设计、营养顺延 003，用户拍板）；技术栈已定（ADR 002）
+- spec 相位（结构化扫描 specs/*/spec.md Status 头）：000-scaffolding=Approved
+- 已实建：000-scaffolding 脚手架（T1-T19 全收口）+ 001-admin-console 管理端基础（T1-T13 全收口，2026-12-18 归档 docs/archive/specs/）+ 002-ui-design 整体 UI 设计（T001-T011 全收口，2026-12-23 归档 docs/archive/specs/——令牌/DESIGN.md 防线/布局/登录页 v8/i18n 工具链落地）；待定：营养数据源技术决策（[fact:data-source]，specs/003 营养口径底座 data-model 相位前）；技术栈已定（ADR 002）
 <!-- END:GOV-FACTS -->
 
 > 标记块内容由 checks/render_facts.js 从结构化事实生成（C5 货币性检查守护——改了事实忘改文档会被 commit 门禁拦）。
