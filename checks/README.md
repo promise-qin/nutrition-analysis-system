@@ -4,7 +4,7 @@
 > 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
 > 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口由端级工程承载（web lint 已随 T11 落地 web/package.json、后端测试已随 T6 落地 OpenApiSpecTest——checks/ 侧不重复包装），CODEBUDDY §3 端级命令已随 T15 治理回填落位。
 
-> **last_reviewed: 2026-12-22（C13 档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 C13 入链：C 表增 C13 行+总入口三段链表述升级；上一轮 T004/T005 引擎 3）
+> **last_reviewed: 2026-12-23（T009 回填档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：scan_hex_colors rgba 检测面边界说明入档[PR 118 复审 P2-2]；上一轮 C13 档：C13 入链+三段链表述；再前 T004/T005 引擎 3）
 
 ## 总入口：run_all.js（ADR 001 增补七；002 T004 起三段链）
 
