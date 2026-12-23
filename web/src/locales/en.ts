@@ -45,7 +45,7 @@ const en: DeepMutable<typeof zh> = {
       'Unified standards — one DRIs and food-composition benchmark across your organization',
   },
   login: {
-    title: 'Sign in',
+    // title key removed with legacy Card form (PR 118 review P3-1)
     welcome: 'Welcome back',
     subtitle: 'Sign in to continue your assessment and intervention work',
     tenant: 'Tenant',
