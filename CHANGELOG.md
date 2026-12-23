@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-23 002-ui-design implement 全收口并归档（PR #121/#122：T010 终验收敛+T011 归档联动）
+- **T010 终验收敛检查（PR #121）**：走查矩阵 28 组合零横滚（六页+登录页×浅/深×1280/1920，scrollWidth=clientWidth 断言）；SC-002 200% 缩放——CLI 无法直控浏览器缩放，等效 640px 视口替代（方法降级如实登记）：登录页零横滚/用户页文档级横滚内容可达/字号不缩可读；SC-006 色盲——三重编码走查（色+形两通道在场，Switch 文字通道缺位转偏差清单⑦）+deuteranopia/protanopia 换算亮度可分；SC-008 对比度——浅色正文 16.48:1/次要 7.00:1、深色正文 13.43:1/深色主按钮 5.19:1 全过，**主按钮 #1677FF 白字 4.10:1 已知缺口**（三处登记一致复验：spec 开放问题/DESIGN.md:130/plan.md:17）；FR-019 四态现状基线（spinner/默认空态/错误态静默——差距约束 004+ 新页面）；FR-007 非灰阶 3 色≤5；SC-004 抽三场景（登出/错误密码账号保留/重登录）；SC-007 四命令全绿（typecheck 0 错/lint 0 error+25 存量 warn/build 3.74s/run_all exit 0）；**收敛表 32 行零"待验"**+偏差清单 7 项
+- **独立证伪复审闭环（核记 review-records/PR-121.md）**：P1×1 截图计数初登记 8 张实为 4 张（ls 亲验修正——同类前科 PR #106 复发）+P2×6（深色对比度 18.42→13.43[alpha 合成修正]/FR-004 headerHeight 覆写实况/FR-007 三色/FR-005 文字通道缺位/豁免计数自洽化/Switch 22px<24px 存量口径）+P3×3（research §5→§8 决议 37 指针修——归档时已入 spec.md）——全项修复后 CI 5/5 绿合并
+- **T011 归档与治理联动（PR #122）**：`git mv specs/002-ui-design docs/archive/specs/002-ui-design`（001 同款第二个归档件）；六处文档同步——specs/README（收口行+状态段+下一步指针改 003 营养口径底座启动）/根 README（GOV-FACTS 镜像再生 render_facts+已实建行+目录地图行+last_reviewed bump）/CODEBUDDY last_reviewed/CHANGELOG 本条/HANDOFF 新段/pending-rules #5 里程碑条目收口+memory/decisions.md 一行；归档 spec.md research.md §5 指针误指修正（T010 复审 P3-1）；002 开放项移交 pending-rules 原触发位（调色候选 A1-A3/FR-005+FR-019 现状差距=004+ 约束起点）；DESIGN.md known issue 三处一致性归档核对（三处口径原样一致，无需改动）
+- 走查通道事件如实登记：agent-browser daemon 故障第九次（open 挂 1276s→60s 止损降级 playwright-cli）+agent 视觉通道不可用→全程 DOM/CSS computed 断言承载，截图 4 张留 .playwright-cli/ 用户抽查；会话豁免"每任务新会话"连续第九次（用户明示，注记入完成实录）
+
 ### Added — 2026-12-22 002 implement Phase 3 收口+治理三连（PR #105/#106/#107/#108）
 - **T004 DESIGN.md 验证挂接（PR #105）**：run_all 增引擎 3——node 直调 `web/node_modules/@google/design.md/dist/index.js lint DESIGN.md`（dist 直调=官方 Windows 解法，bin 名 .md 文件关联冲突官方 PR #104 文档化；本地实测 EXIT=0/3 warn 与已知缺口逐条一致）；dist 缺失（CI checks job）降级 warn；--hook/--gate 跳过；CODEBUDDY 4.2b UI 纪律指针行+checks README+render_facts 模板行同步
 - **T005 色值扫描脚本（PR #105）**：`checks/scan_hex_colors.js`（零依赖纯 Node；精确长度 hex 3/6/8 位定长防注释片段误伤；白名单=令牌定义文件+生成类型目录；双形态模块+CLI；挂 run_all 引擎 3b）——生态先例佐证（@otfdashkit 白名单同构/Polaris color-no-hex）自研方案与成熟规范同构
