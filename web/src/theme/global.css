@@ -129,8 +129,16 @@ body {
   display: flex;
 }
 
+/* 复审 P1-1 修复：右列 flex-basis 是内联样式（42%），左列 display:none 后
+ * 右列不重排——卡偏左 252px 且 375px 下贴左缘。断点下右列接管全宽，
+ * flex 短写 flex:1 1 100% 覆盖内联 basis（类规则与内联 specificity 同级
+ * 时后者胜——故须 !important 或完整覆写 flex-basis；取 !important 直白） */
 @media (max-width: 900px) {
   .login-brand {
     display: none;
+  }
+
+  .login-form-area {
+    flex: 1 1 100% !important;
   }
 }

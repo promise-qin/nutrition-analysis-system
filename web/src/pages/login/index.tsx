@@ -375,8 +375,11 @@ function LoginView({
         </div>
 
         {/* 右表单区 42%：Stripe 工艺登录卡（垂直居中）。
-            浅色锁定见外层 ConfigProvider 注释 */}
+            浅色锁定见外层 ConfigProvider 注释。
+            .login-form-area 类承载 900px 断点规则（复审 P1-1 修复：
+            左列隐藏后右列须接管全宽并水平居中，否则卡偏左 252px） */}
         <div
+          className="login-form-area"
           style={{
             flex: '0 0 42%',
             display: 'flex',

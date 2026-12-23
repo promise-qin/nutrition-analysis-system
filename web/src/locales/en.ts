@@ -31,7 +31,9 @@ const en: DeepMutable<typeof zh> = {
     name: 'Nutrition Analysis System',
     nameEn: 'Nutrition Analysis System',
     slogan: 'Evidence behind every dietary decision',
-    sloganAccent: 'evidence',
+    // 复审 P2-1 修复：句首大写与 slogan 一致（indexOf 大小写敏感，
+    // 小写 'evidence' 匹配不上致强调机制静默失效）
+    sloganAccent: 'Evidence',
     tagline:
       'A professional analytics platform for clinical nutrition and institutional catering — screening, assessment, intervention, and follow-up in one closed loop.',
     foot: 'Reproducible data · Traceable standards · Audit-ready',
