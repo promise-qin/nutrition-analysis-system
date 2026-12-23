@@ -78,6 +78,10 @@ export function Component() {
     () => localStorage.getItem(SIDER_COLLAPSED_KEY) === 'true',
   );
 
+  // 复审 P3-1：顶栏高度唯一事实源（theme token Layout.headerHeight——
+  // tokens.ts 56 定义），Sider sticky 联动消费
+  const headerHeight = token.Layout?.headerHeight ?? 56;
+
   // 顶栏成熟范式：全屏双态（fullscreenchange 事件感知——含 Esc 退出场景）
   const [isFullscreen, setIsFullscreen] = useState(() =>
     Boolean(document.fullscreenElement),
@@ -128,13 +132,14 @@ export function Component() {
     navigate(`/${key}`);
   };
 
-  // 品牌标（登录页 v8 同源：渐变底+十字营养标 path——token 驱动色，零 hex）
-  const brandMark = (size: number) => (
+  // 品牌标（登录页 v8 同源：渐变底+十字营养标 path——token 驱动色，零 hex；
+  // 复审 P3-2 修正：单调用点去参数化——30px 常量即登录页品牌标缩微规格）
+  const brandMark = (
     <div
       style={{
-        width: size,
-        height: size,
-        borderRadius: size >= 30 ? 8 : 7,
+        width: 30,
+        height: 30,
+        borderRadius: 7,
         background: `linear-gradient(135deg, ${token.colorPrimary} 0%, ${token.colorPrimaryActive} 100%)`,
         display: 'flex',
         alignItems: 'center',
@@ -142,12 +147,7 @@ export function Component() {
         flexShrink: 0,
       }}
     >
-      <svg
-        width={Math.round(size * 0.55)}
-        height={Math.round(size * 0.55)}
-        viewBox="0 0 24 24"
-        fill="none"
-      >
+      <svg width={16} height={16} viewBox="0 0 24 24" fill="none">
         <path
           d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"
           fill={token.colorTextLightSolid}
@@ -190,7 +190,7 @@ export function Component() {
             minWidth: 0,
           }}
         >
-          {brandMark(30)}
+          {brandMark}
           <div style={{ minWidth: 0 }}>
             <div
               style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap' }}
@@ -337,11 +337,13 @@ export function Component() {
           style={{
             background: token.colorBgContainer,
             borderInlineEnd: `1px solid ${token.colorBorderSecondary}`,
-            // 顶栏成熟范式：Sider 同步 sticky（顶栏 56px 常驻后侧栏菜单不脱节——
-            // 只约束 max 高度，自身内容超出时菜单区独立滚动）
+            // 顶栏成熟范式：Sider 同步 sticky（顶栏常驻后侧栏菜单不脱节——
+            // 只约束 max 高度，自身内容超出时菜单区独立滚动）。
+            // 复审 P3-1 修正：高度取 Layout.headerHeight token（tokens.ts
+            // 唯一事实源）——改 token 时 sticky 联动，不再双处硬编码
             position: 'sticky',
-            top: 56,
-            maxHeight: 'calc(100vh - 56px)',
+            top: headerHeight,
+            maxHeight: `calc(100vh - ${headerHeight}px)`,
           }}
         >
           <Menu
