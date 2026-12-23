@@ -11,6 +11,11 @@
 - 规避法：
 -->
 
+## 2026-12-23 antd Header line-height 继承致顶栏品牌名溢出
+- 现象：顶栏品牌名双行文本垂直溢出 56px 头高（行盒 top=-28 实测）；用户肉眼发现，走查九组断言全过未抓到（内容断言 textContent 在场≠排版对）。
+- 根因：antd `Layout.Header` 样式 `lineHeight: unit(headerHeight)`（56px）——为"单行标题直接撑满居中"的历史设计；CSS line-height 按计算值被子元素继承，未显式设行高的自绘文本 div 行盒恒 56px：单行侥幸居中（假安全），双行 112px 即溢出。同类结构在登录页卡片流内不炸——继承环境差异是隐蔽源。
+- 规避法：①Header/Sider 等布局容器子树内自绘文本节点一律显设 lineHeight（DESIGN.md Do's 事故纪律+自检清单）②走查断言含几何验证（行盒边界 getBoundingClientRect vs 容器边界——审计脚本模板已沉淀 temp 一次性形态，纪律入 DESIGN.md）③Typography.Text 等组件文本也查——antd 组件默认行高在继承环境下同样被覆盖。
+
 ## 2026-12-03 治理文档同步失效（注入说明文档陈旧 5 轮）
 
 - 现象：`docs/context-injection.md`（项目结构与上下文注入说明）落后实态 5 轮演进（双 hook/permissions/memory 层/宪法版本头/渐进规范均未同步），而 §4.5"及时更新"要求早已存在——靠用户追问才暴露。
