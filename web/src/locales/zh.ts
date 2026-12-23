@@ -19,6 +19,12 @@ const zh = {
     themeLight: '浅色',
     themeDark: '深色',
     themeSystem: '跟随系统',
+    // 顶栏成熟范式改造（2026-12-23）：全屏双态/用户菜单/身份卡副行
+    fullscreen: '全屏',
+    fullscreenExit: '退出全屏',
+    profile: '个人中心',
+    preferences: '偏好设置',
+    userRole: '系统用户',
   },
   // 002 T009：品牌区键组（plan D15 三键组之一——v8 定稿形态：
   // slogan 走大字主张，tagline 为副语，slogan 兼作底部标语）

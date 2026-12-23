@@ -78,6 +78,19 @@ export const router = createBrowserRouter([
               },
             ],
           },
+          // 顶栏成熟范式改造（2026-12-23）：用户菜单占位路由两条——个人中心/
+          // 偏好设置（not-implemented 同款处理，仅经顶栏用户菜单可达，不进
+          // 侧栏菜单白名单；004+ 有真页面时替换）
+          {
+            path: 'profile',
+            handle: { titleKey: 'layout.profile' },
+            lazy: () => import('../pages/not-implemented'),
+          },
+          {
+            path: 'preferences',
+            handle: { titleKey: 'layout.preferences' },
+            lazy: () => import('../pages/not-implemented'),
+          },
           { path: '*', lazy: () => import('../pages/not-implemented') },
         ],
       },
