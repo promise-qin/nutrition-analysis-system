@@ -44,3 +44,101 @@ body {
   color: var(--ant-color-text);
   border: 1px solid var(--ant-color-border);
 }
+
+/* 002 T009：登录页一体画布背景（v8 定稿——品牌区+表单区共享整页连续背景，
+ * 无左右分割）。色值经 rgba 形式落本文件（SC-001 白名单），login 页消费零 hex。
+ * 三层结构：斜角色带扫光 + 左上/右下柔光 + 底部纵向微渐变 + 细网格纹理
+ * （52px 网格 + 斜向渐隐 mask——Stripe 深底三件套的浅色版变体，
+ * 2026-12-23 v7→v8 迭代定稿：布局 58/42，画布整页一张）。 */
+.login-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      104deg,
+      transparent 8%,
+      rgba(22, 119, 255, 0.06) 22%,
+      rgba(6, 182, 212, 0.045) 34%,
+      rgba(30, 70, 128, 0.055) 46%,
+      rgba(99, 181, 255, 0.06) 58%,
+      transparent 76%
+    ),
+    radial-gradient(
+      860px 560px at 18% 6%,
+      rgba(22, 119, 255, 0.075),
+      transparent 62%
+    ),
+    radial-gradient(
+      720px 520px at 88% 96%,
+      rgba(6, 182, 212, 0.055),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(251, 253, 255) 0%,
+      rgb(242, 247, 252) 62%,
+      rgb(238, 244, 251) 100%
+    );
+}
+
+/* 左上柔光源（画布 ::before 由 React 元素承载不如纯 CSS 伪元素稳定，
+ * 拆为独立类挂在同层 div 上） */
+.login-canvas-glow {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  left: -150px;
+  top: -130px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(22, 119, 255, 0.13),
+    transparent 65%
+  );
+}
+
+/* 细网格纹理 + 斜向渐隐 mask（装饰层不参与交互） */
+.login-canvas-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(30, 70, 128, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 70, 128, 0.045) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: linear-gradient(155deg, #000 22%, transparent 72%);
+  mask-image: linear-gradient(155deg, #000 22%, transparent 72%);
+}
+
+/* 颗粒纹理收尾（Stripe 渐变惯例：掩盖 banding；feTurbulence 内联 SVG data URI，
+ * 零网络请求零依赖，0.035 透明度 multiply 混合——装饰层） */
+.login-canvas-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+}
+
+/* 900px 断点：品牌区隐藏（T009 任务字面 @media (max-width: 900px)）。
+ * display 只能走 CSS 类（T008 教训：内联 display 会击穿媒体查询优先级） */
+.login-brand {
+  display: flex;
+}
+
+/* 复审 P1-1 修复：右列 flex-basis 是内联样式（42%），左列 display:none 后
+ * 右列不重排——卡偏左 252px 且 375px 下贴左缘。断点下右列接管全宽，
+ * flex 短写 flex:1 1 100% 覆盖内联 basis（类规则与内联 specificity 同级
+ * 时后者胜——故须 !important 或完整覆写 flex-basis；取 !important 直白） */
+@media (max-width: 900px) {
+  .login-brand {
+    display: none;
+  }
+
+  .login-form-area {
+    flex: 1 1 100% !important;
+  }
+}

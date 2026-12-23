@@ -21,6 +21,9 @@ Thumbs.db
 # 日志
 *.log
 
+# 走查工具临时产物（playwright-cli 快照/控制台缓存——001 T11 走查通道副产物）
+.playwright-cli/
+
 # IDE 本地状态（github/gitignore 模板模式：整目录忽略，反向排除团队共享的 4 个文件）
 .idea/
 *.iml

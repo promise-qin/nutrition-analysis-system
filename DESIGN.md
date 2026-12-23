@@ -98,8 +98,10 @@ components:
   text-disabled:
     textColor: '{colors.on-surface-disabled}'
   login-brand:
-    backgroundColor: '{colors.brand-deep}'
-    textColor: '#FFFFFF'
+    backgroundColor: '{colors.surface}'
+    background: 'linear-gradient(104deg, brand-wash 8%-76% 斜角色带)'
+    textColor: '{colors.on-surface}'
+    shadow: 'rgba(50,50,93,0.25) 0px 30px 45px -30px, rgba(0,0,0,0.1) 0px 18px 36px -18px'
   text-info:
     textColor: '{colors.info}'
   page-container:
@@ -129,7 +131,7 @@ components:
 - **Primary（#1677FF）**：主操作按钮、链接、焦点环、选中导航、active 标签。每屏唯一最重要动作用 primary，同表面禁止双 primary 按钮。
 - **语义色**：success #52C41A（绿=正常，医疗惯例）/ warning #FAAD14（黄=注意——营养超限/短缺默认档）/ error #FF4D4F（红=危急——仅过敏原强制拦截与危急值，见 Overview 红色纪律）/ info 同 primary。
 - **中性三层表面**：surface-layout #F5F5F5（页面底）→ surface-container #FAFAFA（内嵌容器）→ surface #FFFFFF（卡片/表格/表单）。浮层（modal/dropdown）经阴影区分不换色。
-- **brand-deep（#1E4680）**：登录页左品牌区大面背景专用（深一档蓝，白字对比 12+:1）。**满饱和 primary 不作大面背景**。
+- **brand-deep（#1E4680）**：预留深一档品牌蓝（现行登录页 v8 形态未消费——一体画布浅色方案拍板后该色暂无落点，留作深色品牌区变体备用）。**满饱和 primary 不作大面背景**。
 - **预设色板**（purple/cyan/magenta 等 antd presets）：仅预留给标签/图表/分类可视化，绝不用于交互主 affordance。
 - **图表配色**：从蓝系梯度派生，不引入营养绿辅助色（用户拍板纯蓝体系，FR-003）。
 
