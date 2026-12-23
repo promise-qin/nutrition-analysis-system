@@ -5,6 +5,7 @@ import {
   LogoutOutlined,
   TranslationOutlined,
 } from '@ant-design/icons';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/use-auth';
@@ -26,6 +27,15 @@ import type { ThemePreference } from '../theme';
 // colorTextLightSolid 白字）；按钮去 ghost（幽灵态为深底专用写法）；顶栏加
 // 细分割线分层（全浅色框架靠边界分层，Soybean 同款手法——token 语义色零 hex）。
 // 数据：get-permission-info 经 SWR（T4 数据分工——非分页数据 SWR 承载）。
+// 002 T007：Sider 受控折叠——collapsed 受控（antd useControlledState：传即受控）
+// + localStorage 'sider-collapsed' 持久化（惰性初始化读，无效值兜底 false——
+// theme/index.ts 同款纪律）。不传 breakpoint（antd Pro 官方 FAQ：内置响应式
+// 折叠机制会干扰受控语义，纯手动折叠与持久化才不打架）。theme="light" 走
+// 官方浅色通道：trigger 底色/文字色派生自 colorBgContainer/colorText（antd 6
+// prepareComponentToken 实锚），浅/深双主题自动——与 T006b 顶栏覆写同一语义源。
+/** Sider 折叠状态 localStorage 键（模块内私有常量，单点消费无需导出） */
+const SIDER_COLLAPSED_KEY = 'sider-collapsed';
+
 export function Component() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -35,6 +45,11 @@ export function Component() {
   const { token } = theme.useToken();
 
   const menuItems = toMenuItems(filterMenuTree(permissionInfo?.menus));
+
+  // 002 T007：受控折叠状态（惰性初始化读 localStorage）
+  const [collapsed, setCollapsed] = useState(
+    () => localStorage.getItem(SIDER_COLLAPSED_KEY) === 'true',
+  );
 
   // 三态菜单（antd Dropdown 官方"菜单可选选择"模式：selectable + selectedKeys）
   const themeMenuItems: MenuProps['items'] = [
@@ -100,6 +115,13 @@ export function Component() {
       </Layout.Header>
       <Layout hasSider>
         <Layout.Sider
+          collapsible
+          collapsed={collapsed}
+          onCollapse={(next) => {
+            setCollapsed(next);
+            localStorage.setItem(SIDER_COLLAPSED_KEY, String(next));
+          }}
+          theme="light"
           width={200}
           style={{
             background: token.colorBgContainer,
