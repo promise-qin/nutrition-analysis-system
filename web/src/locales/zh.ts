@@ -35,7 +35,7 @@ const zh = {
     pointStandard: '口径统一——DRIs 与食物成分表全机构一个标准',
   },
   login: {
-    title: '登录',
+    // title 键已随旧 Card 形态移除清理（PR 118 复审 P3-1——零消费孤儿键）
     welcome: '欢迎回来',
     subtitle: '登录以继续您的评估与干预工作',
     tenant: '租户',

@@ -97,11 +97,16 @@ components:
     rounded: '{rounded.DEFAULT}'
   text-disabled:
     textColor: '{colors.on-surface-disabled}'
-  login-brand:
+  # 002 T009 v8 形态（2026-12-23 PR #118 复审 P2-3 修正：拆画布/白卡两条目，
+  # 消 brand-wash 悬空引用——原条目将两元素属性混录一身）
+  login-canvas:
+    background: '整页连续浅色画布：斜角色带（rgba(primary,0.06) 级低透明度三段）+ 左上柔光源 + 52px 网格纹理渐隐 + 颗粒收尾（实现锚 web/src/theme/global.css .login-canvas 四类规则）'
+    note: '装饰层 fixed+pointer-events:none，不随主题翻转（登录页锁浅色）'
+  login-card:
     backgroundColor: '{colors.surface}'
-    background: 'linear-gradient(104deg, brand-wash 8%-76% 斜角色带)'
+    borderColor: 'rgba(primary-alpha, 0.14) 级浅蓝描边（实现锚 global.css rgba(22,119,255,0.14) 同族）'
     textColor: '{colors.on-surface}'
-    shadow: 'rgba(50,50,93,0.25) 0px 30px 45px -30px, rgba(0,0,0,0.1) 0px 18px 36px -18px'
+    shadow: 'rgba(50,50,93,0.25) 0px 30px 45px -30px, rgba(0,0,0,0.1) 0px 18px 36px -18px（Stripe 蓝调双层阴影——品牌引入色，调色决策联动项）'
   text-info:
     textColor: '{colors.info}'
   page-container:

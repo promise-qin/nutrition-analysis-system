@@ -4,6 +4,7 @@
 > 分工：正式架构决策（选型/结构、需对比与结论）→ docs/decisions/ 的 ADR；本文件只记不值得开 ADR 的小决策与 ADR 的一行索引。
 > 格式：`- YYYY-MM-DD 决策 —— 理由（→ ADR-NNN / spec-NNN / commit）`
 
+- 2026-12-23 登录页深色主题下锁浅色 —— 品牌门面不随主题翻转（用户拍板）；嵌套 ConfigProvider inherit:false+seed+defaultAlgorithm+LoginView 子组件承载（antd 嵌套主题陷阱两轮走查实证：inherit 透传父层已派生 MapToken、组件体 useToken 读外层 context）（→ PR #118 / specs/002-ui-design tasks.md T009 实录）
 - 2026-12-03 中文文件名改 ASCII + 命名规范成文 —— quotepath 乱码/NFD-NFC/agent glob 跨平台风险，业界共识"中文进内容不进路径"（→ 结构评审 commit 132e38b）
 - 2026-12-03 引入 .gitattributes/.editorconfig —— commit 实测每文件 10 行 LF/CRLF warning，行尾治理需仓库级配置（→ 132e38b；本行曾因示例注释清理误删，核查补回）
 - 2026-12-03 建生态资源索引（ecosystem-index，每条带结论+口径日期）+ SDD contracts 模板 —— 纯链接堆是 awesome 品类死因，带结论清单+ C4 兜底；contracts 为"契约先行"MUST 配套（→ 生态对照 commit）

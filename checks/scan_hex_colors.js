@@ -16,6 +16,12 @@
 //
 // CLI 退出码：0=通过；1=发现非白名单 hex（列 file:line:value）；2=读取失败（fail-closed）。
 // 红绿验证：非白名单文件临时加 hex 夹具 → exit 1 → 删除复绿（T002 夹具同款纪律）。
+//
+// 已知检测面边界（PR #118 复审 P2-2 登记，2026-12-23）：rgba()/rgb() 函数式色值
+// **不在检测面**（正则只匹配 #hex 字面量）——rgba(22,119,255,*) 即 colorPrimary 的
+// 函数式字面量形式。现行 login 页 5 处 rgba(22,119,255,*) 属实态登记：SC-001 字面
+// 合规（spec 口径"零硬编码 hex"）；将来调色决策（A1/A2/A3 候选定档）时须一并派生
+// 化改造（token 消费或迁 global.css），勿视为已由本脚本覆盖。
 'use strict';
 const path = require('path');
 const fs = require('fs');
