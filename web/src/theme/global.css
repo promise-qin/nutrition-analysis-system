@@ -4,6 +4,43 @@
  * 002 T006c：页面级 reset 由 antd/dist/reset.css 承载（main.tsx 导入，
  * 先于本文件）——此处只补 token 之外的增量规则，勿与 reset 重复。
  */
+
+/* 002 T008：reduced-motion 全局降级（FR-018，WCAG 前庭安全基线）。
+ * canonical 形态（web.dev/Bootstrap/MUI/antd 官方文档站 issue #56824 同款）。
+ * 0.01ms 而非 none：保住 animationend/transitionend 事件派发，防组件逻辑
+ * 卡中间态。antd 组件级 reduced-motion 修复（6.5.1/6.7.1）仅覆盖
+ * BackTop/Table/Anchor 等——Layout/Sider 折叠动画靠本规则承载。
+ * 语义：装饰动效归零，功能状态变化即时生效（保留功能，去除运动）。 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 body {
   font-variant-numeric: tabular-nums;
+}
+
+/* 002 T008：skip link（WCAG 2.4.1 bypass blocks，GOV.UK 组件口径）。
+ * 默认移出屏幕（禁 display:none——键盘聚焦时必须可见可读）；
+ * :focus 回到视口左上，token 语义配色（cssVar 随浅/深主题派生），
+ * 目标 #main-content（Layout.Content 渲染 <main>，tabIndex=-1 受聚焦）。 */
+.skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+  top: 0;
+  padding: 8px 16px;
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  inset-inline-start: 0;
+  background: var(--ant-color-bg-container);
+  color: var(--ant-color-text);
+  border: 1px solid var(--ant-color-border);
 }

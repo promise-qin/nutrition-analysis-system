@@ -7,12 +7,16 @@ type DeepMutable<T> = {
 };
 
 const en: DeepMutable<typeof zh> = {
+  app: {
+    name: 'Nutrition Analysis System',
+  },
   notImplemented: {
     title: 'This admin panel is not implemented',
   },
   common: {
     toggleLanguage: 'Switch language',
     backToHome: 'Back to home',
+    skipToContent: 'Skip to main content',
   },
   layout: {
     logout: 'Sign out',

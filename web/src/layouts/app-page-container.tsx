@@ -11,7 +11,7 @@ import type zh from '../locales/zh';
 
 /** zh 资源深层键路径联合（如 'pageHeader.user'）——handle.titleKey 类型锚，
  *  错 key 编译期即红（与 i18next CustomTypeOptions 注册同一事实源） */
-type DeepKeyPaths<T> = T extends string
+export type DeepKeyPaths<T> = T extends string
   ? never
   : {
       [K in keyof T & string]: T[K] extends string
@@ -19,10 +19,10 @@ type DeepKeyPaths<T> = T extends string
         : `${K}.${DeepKeyPaths<T[K]>}`;
     }[keyof T & string];
 
-type TitleKey = DeepKeyPaths<typeof zh>;
+export type TitleKey = DeepKeyPaths<typeof zh>;
 
 /** 路由 handle 元数据约定（router/index.tsx 各路由声明） */
-interface RouteHandle {
+export interface RouteHandle {
   titleKey?: TitleKey;
 }
 
