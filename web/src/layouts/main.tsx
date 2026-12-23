@@ -1,11 +1,24 @@
-import { Button, Dropdown, Layout, Menu, Space, Typography, theme } from 'antd';
+import {
+  Avatar,
+  Button,
+  Dropdown,
+  Layout,
+  Menu,
+  Typography,
+  theme,
+} from 'antd';
 import type { MenuProps } from 'antd';
 import {
   BgColorsOutlined,
+  DownOutlined,
+  FullscreenOutlined,
+  FullscreenExitOutlined,
   LogoutOutlined,
+  SettingOutlined,
   TranslationOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/use-auth';
@@ -34,6 +47,17 @@ import type { ThemePreference } from '../theme';
 // 折叠机制会干扰受控语义，纯手动折叠与持久化才不打架）。theme="light" 走
 // 官方浅色通道：trigger 底色/文字色派生自 colorBgContainer/colorText（antd 6
 // prepareComponentToken 实锚），浅/深双主题自动——与 T006b 顶栏覆写同一语义源。
+// 顶栏成熟范式改造（2026-12-23 讨论定案，用户拍板四项）：左侧品牌区
+// （渐变方标+系统名/英文名——登录页 v8 同源品牌标缩微版，t('brand.*') 既有键）；
+// 右侧全屏/语言/主题独立小按钮+用户菜单最右（vben 源码同款"用户下拉永远
+// 垫底"原则）；用户区从昵称+登出裸按钮改 Avatar 下拉（popupRender 身份卡
+// ——antd 6 正确 API，dropdownRender 已废弃 7.0 移除；vben 双头像模式缩微版：
+// 触发 28px/身份卡 36px；菜单=个人中心/偏好设置[not-implemented 占位路由]+
+// divider+登出 danger 尾部，结构对齐 ant-design-pro 官方 AvatarDropdown）；
+// 顶栏 sticky 固定+Sider 同步 sticky 防脱节（长页滚动侧栏菜单与顶栏齐动）；
+// 全屏走浏览器原生 Fullscreen API（零新依赖——不引 screenfull，B 端 Chrome/Edge
+// 场景足够）。触发器维持 Sider 自带 trigger（用户明示不动）；面包屑留页内
+// （后续页面内布局批次讨论）。
 /** Sider 折叠状态 localStorage 键（非用户可见字符串，i18n 防线不适用） */
 const SIDER_COLLAPSED_KEY = 'sider-collapsed';
 
@@ -54,12 +78,83 @@ export function Component() {
     () => localStorage.getItem(SIDER_COLLAPSED_KEY) === 'true',
   );
 
+  // 顶栏成熟范式：全屏双态（fullscreenchange 事件感知——含 Esc 退出场景）
+  const [isFullscreen, setIsFullscreen] = useState(() =>
+    Boolean(document.fullscreenElement),
+  );
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void document.documentElement.requestFullscreen();
+  };
+
   // 三态菜单（antd Dropdown 官方"菜单可选选择"模式：selectable + selectedKeys）
   const themeMenuItems: MenuProps['items'] = [
     { key: 'light', label: t('layout.themeLight') },
     { key: 'dark', label: t('layout.themeDark') },
     { key: 'system', label: t('layout.themeSystem') },
   ];
+
+  // 用户菜单（结构对齐 ant-design-pro 官方 AvatarDropdown：设置项+divider+
+  // 登出 danger 尾部；profile/preferences 为 not-implemented 占位路由——
+  // 004+ 有真页面时替换，等价于工作台占位同款处理）
+  const nickname = permissionInfo?.user?.nickname ?? '';
+  const avatarChar = nickname.slice(0, 1) || '·';
+  const userMenuItems: MenuProps['items'] = [
+    { key: 'profile', icon: <UserOutlined />, label: t('layout.profile') },
+    {
+      key: 'preferences',
+      icon: <SettingOutlined />,
+      label: t('layout.preferences'),
+    },
+    { type: 'divider' },
+    {
+      key: 'logout',
+      icon: <LogoutOutlined />,
+      label: t('layout.logout'),
+      danger: true,
+    },
+  ];
+  const onUserMenuClick: MenuProps['onClick'] = ({ key }) => {
+    if (key === 'logout') {
+      // 001 SC-004 已验收语义：登出直接执行（antd-pro 同款不拦截）
+      void logout();
+      return;
+    }
+    navigate(`/${key}`);
+  };
+
+  // 品牌标（登录页 v8 同源：渐变底+十字营养标 path——token 驱动色，零 hex）
+  const brandMark = (size: number) => (
+    <div
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size >= 30 ? 8 : 7,
+        background: `linear-gradient(135deg, ${token.colorPrimary} 0%, ${token.colorPrimaryActive} 100%)`,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+      }}
+    >
+      <svg
+        width={Math.round(size * 0.55)}
+        height={Math.round(size * 0.55)}
+        viewBox="0 0 24 24"
+        fill="none"
+      >
+        <path
+          d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"
+          fill={token.colorTextLightSolid}
+        />
+      </svg>
+    </div>
+  );
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -71,19 +166,63 @@ export function Component() {
       <Layout.Header
         style={{
           display: 'flex',
-          justifyContent: 'flex-end',
+          justifyContent: 'space-between',
           alignItems: 'center',
           paddingInline: 24,
           gap: 16,
           background: token.colorBgContainer,
           color: token.colorText,
           borderBottom: `1px solid ${token.colorBorderSecondary}`,
+          // 顶栏成熟范式：sticky 常驻（长列表页滚动后操作区可达——
+          // Salt/zeroheight 判据）；zIndex 10 低于 Dropdown 弹层 1050，
+          // 下拉面板正常覆盖顶栏
+          position: 'sticky',
+          top: 0,
+          zIndex: 10,
         }}
       >
-        <Space>
-          <Typography.Text style={{ color: token.colorText }}>
-            {permissionInfo?.user?.nickname ?? ''}
-          </Typography.Text>
+        {/* 左侧：品牌区（用户拍板——只放品牌，触发器不动/面包屑留页内） */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            minWidth: 0,
+          }}
+        >
+          {brandMark(30)}
+          <div style={{ minWidth: 0 }}>
+            <div
+              style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap' }}
+            >
+              {t('brand.name')}
+            </div>
+            <div
+              style={{
+                fontSize: 10,
+                color: token.colorTextTertiary,
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {t('brand.nameEn')}
+            </div>
+          </div>
+        </div>
+        {/* 右侧：全屏/语言/主题独立小按钮+用户菜单最右（vben 垫底原则） */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Button
+            size="small"
+            type="text"
+            icon={
+              isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />
+            }
+            onClick={toggleFullscreen}
+            title={
+              isFullscreen ? t('layout.fullscreenExit') : t('layout.fullscreen')
+            }
+          />
           <Button
             size="small"
             type="text"
@@ -110,16 +249,80 @@ export function Component() {
               title={t('layout.toggleTheme')}
             />
           </Dropdown>
-          <Button
-            size="small"
-            type="text"
-            danger
-            icon={<LogoutOutlined />}
-            onClick={() => void logout()}
+          <Dropdown
+            trigger={['click']}
+            placement="bottomRight"
+            menu={{
+              items: userMenuItems,
+              onClick: onUserMenuClick,
+            }}
+            // antd 6：自定义下拉面板用 popupRender（dropdownRender 已废弃，
+            // 7.0 移除——官方迁移文档口径）；styles.root 替代 overlayStyle
+            popupRender={(menu) => (
+              <div>
+                {/* 身份卡（vben 双头像模式缩微版：触发 28px/面板 36px） */}
+                <div
+                  style={{
+                    padding: 12,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    borderBottom: `1px solid ${token.colorSplit}`,
+                  }}
+                >
+                  <Avatar
+                    size={36}
+                    style={{ background: token.colorPrimary, flexShrink: 0 }}
+                  >
+                    {avatarChar}
+                  </Avatar>
+                  <div style={{ minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {nickname || t('layout.userRole')}
+                    </div>
+                    <div
+                      style={{ fontSize: 12, color: token.colorTextTertiary }}
+                    >
+                      {t('layout.userRole')}
+                    </div>
+                  </div>
+                </div>
+                {menu}
+              </div>
+            )}
+            styles={{ root: { minWidth: 200 } }}
           >
-            {t('layout.logout')}
-          </Button>
-        </Space>
+            <div
+              className="user-pill"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '4px 10px 4px 6px',
+                borderRadius: 9999,
+                cursor: 'pointer',
+              }}
+            >
+              <Avatar size={28} style={{ background: token.colorPrimary }}>
+                {avatarChar}
+              </Avatar>
+              <Typography.Text style={{ fontSize: 13 }}>
+                {nickname}
+              </Typography.Text>
+              <DownOutlined
+                style={{ fontSize: 10, color: token.colorTextTertiary }}
+              />
+            </div>
+          </Dropdown>
+        </div>
       </Layout.Header>
       <Layout hasSider>
         <Layout.Sider
@@ -134,6 +337,11 @@ export function Component() {
           style={{
             background: token.colorBgContainer,
             borderInlineEnd: `1px solid ${token.colorBorderSecondary}`,
+            // 顶栏成熟范式：Sider 同步 sticky（顶栏 56px 常驻后侧栏菜单不脱节——
+            // 只约束 max 高度，自身内容超出时菜单区独立滚动）
+            position: 'sticky',
+            top: 56,
+            maxHeight: 'calc(100vh - 56px)',
           }}
         >
           <Menu

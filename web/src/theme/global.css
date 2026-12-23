@@ -45,6 +45,18 @@ body {
   border: 1px solid var(--ant-color-border);
 }
 
+/* 顶栏成熟范式改造（2026-12-23）：用户菜单触发 pill 的 hover 态——
+ * rgba 非 hex（scan_hex 零违规）；[data-theme='dark'] 通道 skip-link 同款先例 */
+.user-pill {
+  transition: background 0.2s;
+}
+.user-pill:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+[data-theme='dark'] .user-pill:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
 /* 002 T009：登录页一体画布背景（v8 定稿——品牌区+表单区共享整页连续背景，
  * 无左右分割）。色值经 rgba 形式落本文件（SC-001 白名单），login 页消费零 hex。
  * 三层结构：斜角色带扫光 + 左上/右下柔光 + 底部纵向微渐变 + 细网格纹理

@@ -24,6 +24,13 @@ const en: DeepMutable<typeof zh> = {
     themeLight: 'Light',
     themeDark: 'Dark',
     themeSystem: 'Follow system',
+    // Header mature-pattern redesign (2026-12-23): fullscreen toggle / user
+    // menu / identity card subtitle
+    fullscreen: 'Fullscreen',
+    fullscreenExit: 'Exit fullscreen',
+    profile: 'Profile',
+    preferences: 'Preferences',
+    userRole: 'System user',
   },
   // 002 T009: brand block keys (v8 final: slogan as display headline,
   // tagline as deck, slogan reused as footer strip)

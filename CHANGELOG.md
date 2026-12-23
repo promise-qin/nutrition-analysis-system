@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-23 顶栏成熟范式改造（plans/20261223-header-redesign.md，用户四拍板+成熟规范调研驱动）
+- **左侧品牌区**：渐变方标 30px（登录页 v8 同源十字标）+系统名 14px/600+英文名 10px/uppercase——顶栏左侧从空白到品牌锚点（t('brand.*') 既有键零新增文案）
+- **用户区头像下拉**：昵称+登出裸按钮→Avatar pill（首字 fallback+昵称）+popupRender 身份卡（36px 头像+昵称+角色副行）+菜单（个人中心/偏好设置→not-implemented 占位路由+divider+登出 danger 尾部）——结构对齐 ant-design-pro 官方 AvatarDropdown；vben 双头像模式缩微版（触发 28px/面板 36px）
+- **sticky+全屏**：顶栏 sticky 常驻（zIndex 10<弹层 1050）+Sider 同步 sticky top:56 防脱节；全屏按钮浏览器原生 Fullscreen API 双态图标（零新依赖——不引 screenfull，B 端 Chrome/Edge 足够）
+- **antd 6 API 纪律**：popupRender（dropdownRender 已废弃 7.0 移除——调研抓出的原计划隐患）/styles.root（overlayStyle 废弃）/Avatar 数字 size
+- **顺手修**：not-implemented.tsx Space direction→orientation（antd 6 迁移——存量债因 /profile /preferences 新路由高频可达而暴露，走查揪出+基线对照三组确认）
+- 走查：agent-browser daemon 第九次挂起→60s 止损降级 playwright channel:chrome（002 T010 先例同型）；DOM 断言九组全过（品牌/sticky/pill/身份卡/菜单/占位页/登出/console 基线一致/深色 rgb(20,20,20)）；四命令全绿（typecheck 0 错/lint 0 error+25 存量 warn/build 4.56s/run_all exit 0）；DESIGN.md Components 节补 header 条目
+- 参与决策：面包屑留页内（后续批次）/触发器维持 Sider 自带——用户明示两不动项登记 plans 文件"后续批次"节
+
 ### Added — 2026-12-23 002-ui-design implement 全收口并归档（PR #121/#122：T010 终验收敛+T011 归档联动）
 - **T010 终验收敛检查（PR #121）**：走查矩阵 28 组合零横滚（六页+登录页×浅/深×1280/1920，scrollWidth=clientWidth 断言）；SC-002 200% 缩放——CLI 无法直控浏览器缩放，等效 640px 视口替代（方法降级如实登记）：登录页零横滚/用户页文档级横滚内容可达/字号不缩可读；SC-006 色盲——三重编码走查（色+形两通道在场，Switch 文字通道缺位转偏差清单⑦）+deuteranopia/protanopia 换算亮度可分；SC-008 对比度——浅色正文 16.48:1/次要 7.00:1、深色正文 13.43:1/深色主按钮 5.19:1 全过，**主按钮 #1677FF 白字 4.10:1 已知缺口**（三处登记一致复验：spec 开放问题/DESIGN.md:130/plan.md:17）；FR-019 四态现状基线（spinner/默认空态/错误态静默——差距约束 004+ 新页面）；FR-007 非灰阶 3 色≤5；SC-004 抽三场景（登出/错误密码账号保留/重登录）；SC-007 四命令全绿（typecheck 0 错/lint 0 error+25 存量 warn/build 3.74s/run_all exit 0）；**收敛表 32 行零"待验"**+偏差清单 7 项
 - **独立证伪复审闭环（核记 review-records/PR-121.md）**：P1×1 截图计数初登记 8 张实为 4 张（ls 亲验修正——同类前科 PR #106 复发）+P2×6（深色对比度 18.42→13.43[alpha 合成修正]/FR-004 headerHeight 覆写实况/FR-007 三色/FR-005 文字通道缺位/豁免计数自洽化/Switch 22px<24px 存量口径）+P3×3（research §5→§8 决议 37 指针修——归档时已入 spec.md）——全项修复后 CI 5/5 绿合并
