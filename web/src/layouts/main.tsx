@@ -11,6 +11,7 @@ import { Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/use-auth';
 import { useLocale } from '../hooks/use-locale';
 import { useTheme } from '../hooks/use-theme';
+import { useDocumentTitle } from '../hooks/use-document-title';
 import { filterMenuTree, toMenuItems } from './menu';
 import type { ThemePreference } from '../theme';
 
@@ -33,7 +34,7 @@ import type { ThemePreference } from '../theme';
 // 折叠机制会干扰受控语义，纯手动折叠与持久化才不打架）。theme="light" 走
 // 官方浅色通道：trigger 底色/文字色派生自 colorBgContainer/colorText（antd 6
 // prepareComponentToken 实锚），浅/深双主题自动——与 T006b 顶栏覆写同一语义源。
-/** Sider 折叠状态 localStorage 键（模块内私有常量，单点消费无需导出） */
+/** Sider 折叠状态 localStorage 键（非用户可见字符串，i18n 防线不适用） */
 const SIDER_COLLAPSED_KEY = 'sider-collapsed';
 
 export function Component() {
@@ -43,6 +44,8 @@ export function Component() {
   const { locale, changeLocale } = useLocale();
   const { preference, changeTheme } = useTheme();
   const { token } = theme.useToken();
+  // 002 T008：document.title 路由联动（useMatches handle.titleKey——WCAG 2.4.2）
+  useDocumentTitle();
 
   const menuItems = toMenuItems(filterMenuTree(permissionInfo?.menus));
 
@@ -60,6 +63,11 @@ export function Component() {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
+      {/* 002 T008：skip link——键盘用户跳过重复导航直达主内容（WCAG 2.4.1
+          bypass blocks；GOV.UK 口径：视觉隐藏至 :focus，目标须 tabindex=-1） */}
+      <a className="skip-link" href="#main-content">
+        {t('common.skipToContent')}
+      </a>
       <Layout.Header
         style={{
           display: 'flex',
@@ -135,7 +143,7 @@ export function Component() {
             onClick={({ key }) => navigate(String(key))}
           />
         </Layout.Sider>
-        <Layout.Content>
+        <Layout.Content id="main-content" tabIndex={-1}>
           <Outlet />
         </Layout.Content>
       </Layout>
