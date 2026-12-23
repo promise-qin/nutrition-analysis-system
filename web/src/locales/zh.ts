@@ -20,8 +20,24 @@ const zh = {
     themeDark: '深色',
     themeSystem: '跟随系统',
   },
+  // 002 T009：品牌区键组（plan D15 三键组之一——v8 定稿形态：
+  // slogan 走大字主张，tagline 为副语，slogan 兼作底部标语）
+  brand: {
+    name: '膳食营养分析系统',
+    nameEn: 'Nutrition Analysis System',
+    slogan: '让每一次膳食决策都有据可依',
+    sloganAccent: '据',
+    tagline:
+      '面向临床营养与机构膳食的专业分析平台——筛查、评估、干预、随访的完整闭环。',
+    foot: '数据可复现 · 口径可追溯 · 合规审计留痕',
+    pointVersioned: '数据口径版本化——每一份报告可复现、可追溯',
+    pointIsolated: '多租户数据隔离——机构边界清晰，审计全程留痕',
+    pointStandard: '口径统一——DRIs 与食物成分表全机构一个标准',
+  },
   login: {
     title: '登录',
+    welcome: '欢迎回来',
+    subtitle: '登录以继续您的评估与干预工作',
     tenant: '租户',
     username: '账号',
     password: '密码',
@@ -31,6 +47,7 @@ const zh = {
     usernamePattern: '账号为 4-30 位字母或数字',
     passwordRequired: '请输入密码',
     passwordLength: '密码为 4-16 位',
+    securityNote: '企业级数据隔离 · 审计全程留痕',
   },
   pageHeader: {
     system: '系统管理',

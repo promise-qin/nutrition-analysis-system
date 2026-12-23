@@ -25,8 +25,27 @@ const en: DeepMutable<typeof zh> = {
     themeDark: 'Dark',
     themeSystem: 'Follow system',
   },
+  // 002 T009: brand block keys (v8 final: slogan as display headline,
+  // tagline as deck, slogan reused as footer strip)
+  brand: {
+    name: 'Nutrition Analysis System',
+    nameEn: 'Nutrition Analysis System',
+    slogan: 'Evidence behind every dietary decision',
+    sloganAccent: 'evidence',
+    tagline:
+      'A professional analytics platform for clinical nutrition and institutional catering — screening, assessment, intervention, and follow-up in one closed loop.',
+    foot: 'Reproducible data · Traceable standards · Audit-ready',
+    pointVersioned:
+      'Versioned data standards — every report is reproducible and traceable',
+    pointIsolated:
+      'Multi-tenant isolation — clear institutional boundaries, full audit trails',
+    pointStandard:
+      'Unified standards — one DRIs and food-composition benchmark across your organization',
+  },
   login: {
     title: 'Sign in',
+    welcome: 'Welcome back',
+    subtitle: 'Sign in to continue your assessment and intervention work',
     tenant: 'Tenant',
     username: 'Username',
     password: 'Password',
@@ -36,6 +55,7 @@ const en: DeepMutable<typeof zh> = {
     usernamePattern: 'Username must be 4-30 letters or digits',
     passwordRequired: 'Please input your password',
     passwordLength: 'Password must be 4-16 characters',
+    securityNote: 'Enterprise data isolation · Full audit trails',
   },
   pageHeader: {
     system: 'System Management',
