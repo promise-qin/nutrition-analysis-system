@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed — 2026-12-23 顶栏品牌名溢出根治（antd Header line-height 继承陷阱，用户实测发现）
+- **根因**：antd `Layout.Header` 样式 `lineHeight: unit(headerHeight)`（56px）按计算值被子元素继承——品牌名双行 div 未显式设行高，每行行盒 56px，双行 112px 溢出 56px 头高（实测行盒 top=-28/bottom=28+28；副行同炸）
+- **修复（根治式）**：Header 子树全部自绘文本节点显式 `lineHeight`（品牌名主行 20px/副行 14px/身份卡昵称 20px/角色 17px/pill 昵称 18px/Down 图标 14px——弹层门户节点同纪律防迁移）； Typography.Text 单行"侥幸居中"一并截断（换行即复现的假安全）
+- **红绿实录**：几何审计脚本（mock 登录+全 header 文本节点 getBoundingClientRect 边界断言）——撤修复 FAIL（offenders 2 项：h=56/top=-28 精确复现事故态）→ 恢复 PASS（exit 0）；四命令+run_all 全绿
+- **纪律落库（防复发三层）**：①DESIGN.md Do's 事故纪律（Header 子树自绘文本必须显式 lineHeight+机制说明）②自检清单两行（布局容器文本显式 lineHeight+走查含几何验证）③几何审计断言模板沉淀（textContent 在场≠排版对——本次走查九组断言的内容断言全过而排版炸开的盲区根因）
+
 ### Changed — 2026-12-23 顶栏成熟范式改造（plans/20261223-header-redesign.md，用户四拍板+成熟规范调研驱动）
 - **左侧品牌区**：渐变方标 30px（登录页 v8 同源十字标）+系统名 14px/600+英文名 10px/uppercase——顶栏左侧从空白到品牌锚点（t('brand.*') 既有键零新增文案）
 - **用户区头像下拉**：昵称+登出裸按钮→Avatar pill（首字 fallback+昵称）+popupRender 身份卡（36px 头像+昵称+角色副行）+菜单（个人中心/偏好设置→not-implemented 占位路由+divider+登出 danger 尾部）——结构对齐 ant-design-pro 官方 AvatarDropdown；vben 双头像模式缩微版（触发 28px/面板 36px）

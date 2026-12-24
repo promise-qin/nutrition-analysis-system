@@ -185,6 +185,7 @@ antd flat-first 沿用：边框与明度差承载层级，阴影仅用于真浮�
 ## Do's and Don'ts
 
 - **Do**：色值一律 `theme.useToken()` 消费（自定义样式禁直接引 `var(--ant-*)`——作用域坑）；每屏唯一 primary 按钮；数值 tabular-nums；错误消息动词开头说明怎么改、不指责用户。
+- **Do（2026-12-23 顶栏溢出事故纪律）**：antd `Layout.Header` 子树内自绘文本节点（div/span/图标）**必须显式设 `lineHeight`**——antd Header 样式 `lineHeight: unit(headerHeight)`（56px）按计算值被子元素继承，未显式截断的文本行盒恒为 56px：单行侥幸居中（假安全），双行即 112px 溢出头高（实测：品牌名行盒 top=-28）。弹层门户（body 挂载）不受影响但建议同纪律防迁移。走查断言必须含**几何验证**（文本行盒边界 vs 容器边界），"textContent 在场"不证明排版对。
 - **Don't**：硬编码 hex 色值（除令牌定义文件，checks 扫描断言）；红色用于非危急场景；同一概念两种措辞；图标自绘（用 @ant-design/icons，24 网格+1.5-2px 描边+线/充两态）；满饱和 primary 作大面背景；动 transform/opacity 之外的属性。
 - **Don't**：为预设色板（blue-lime）铸造新 accent 色用于一次性界面。
 
@@ -207,4 +208,6 @@ antd flat-first 沿用：边框与明度差承载层级，阴影仅用于真浮�
 - [ ] 零硬编码色值（token 消费）；数值 tabular-nums
 - [ ] 状态展示三通道（色+形+文字）；红色仅危急场景
 - [ ] 表格关键列固定；筛选区与操作区分区清晰
+- [ ] Header/Sider 等布局容器内自绘文本显式 `lineHeight`（antd 布局容器行高继承陷阱——见 Do's 顶栏溢出事故纪律）
+- [ ] 走查含几何验证：文本/元素行盒边界落在容器边界内（`getBoundingClientRect` 断言，textContent 在场≠排版对）
 - [ ] 动效（如有）：回答了什么状态变化？≤300ms？只动 transform/opacity？

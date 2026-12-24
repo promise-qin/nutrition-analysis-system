@@ -193,7 +193,15 @@ export function Component() {
           {brandMark}
           <div style={{ minWidth: 0 }}>
             <div
-              style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap' }}
+              style={{
+                fontSize: 14,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                // 根因修复：antd Header 样式 lineHeight=headerHeight(56px) 会被
+                // 子文本继承（计算值继承）——双行文本行盒 2×56=112px 溢出 56px
+                // 头高。Header 内自绘文本一律显式 lineHeight（纪律见 DESIGN.md Do's）
+                lineHeight: '20px',
+              }}
             >
               {t('brand.name')}
             </div>
@@ -204,6 +212,7 @@ export function Component() {
                 letterSpacing: '0.14em',
                 textTransform: 'uppercase',
                 whiteSpace: 'nowrap',
+                lineHeight: '14px', // 同上：截断 56px 继承
               }}
             >
               {t('brand.nameEn')}
@@ -284,12 +293,19 @@ export function Component() {
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',
+                        // 弹层挂在 body 门户层非 Header 内——不受 56px 继承影响，
+                        // 但显式声明保持纪律一致（弹层若改挂 header 容器即受保护）
+                        lineHeight: '20px',
                       }}
                     >
                       {nickname || t('layout.userRole')}
                     </div>
                     <div
-                      style={{ fontSize: 12, color: token.colorTextTertiary }}
+                      style={{
+                        fontSize: 12,
+                        color: token.colorTextTertiary,
+                        lineHeight: '17px', // 同上
+                      }}
                     >
                       {t('layout.userRole')}
                     </div>
@@ -314,11 +330,18 @@ export function Component() {
               <Avatar size={28} style={{ background: token.colorPrimary }}>
                 {avatarChar}
               </Avatar>
-              <Typography.Text style={{ fontSize: 13 }}>
+              {/* Typography.Text 虽是 antd 组件自带行高语义，但 13px 文本在
+                  56px 继承环境下行盒仍取继承值——显式截断（单行侥幸居中
+                  是巧合不是保护，换行即溢出） */}
+              <Typography.Text style={{ fontSize: 13, lineHeight: '18px' }}>
                 {nickname}
               </Typography.Text>
               <DownOutlined
-                style={{ fontSize: 10, color: token.colorTextTertiary }}
+                style={{
+                  fontSize: 10,
+                  color: token.colorTextTertiary,
+                  lineHeight: '14px', // 图标同受继承——统一显式
+                }}
               />
             </div>
           </Dropdown>
