@@ -369,10 +369,14 @@ export function Component() {
         actionsRender={() => [headerActions]}
         // 菜单数据（menu.tsx 纯函数供给——001 T6 白名单过滤零改动）
         menuDataRender={() => menuData}
-        // 菜单项自定义渲染：接管导航（react-router 7 语义归 router——001 T3）
+        // 菜单项自定义渲染：接管导航（react-router 7 语义归 router——001 T3）。
+        // a11y：真 href（键盘 Enter 原生可达+语义即导航）+preventDefault 交 router
+        // SPA 导航——jsx-a11y anchor-is-valid/click-events-have-key-events 口径
         menuItemRender={(item, dom) => (
           <a
-            onClick={() => {
+            href={item.path ?? '#'}
+            onClick={(e) => {
+              e.preventDefault();
               if (item.path) navigate(item.path);
             }}
           >
