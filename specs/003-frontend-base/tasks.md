@@ -1,0 +1,121 @@
+# Tasks: 003-frontend-base（前端基座）
+
+<!-- last_reviewed: 2026-12-25 -->
+
+**Status**: Approved（2026-12-25 用户评审门确认——独立证伪复审 P1×2/P2×4/P3×5 全修复后，用户完整审视拍板）
+**Input**: specs/003-frontend-base/spec.md（Approved 2026-12-25，11 FR/5 SC）+ plan.md（评审门经 PR #131 关闭，A-F 16 方案点）+ ADR 004。
+
+> 任务→用户故事映射：T001→故事1/FR-001/002/007/010 ｜ T002+T003→故事2/FR-003/004 ｜ 故事3（FR-005/006）基座原生继承——验收断言落 T008 终验走查 ｜ T004+T005+T006→故事4/5/FR-008/009（T006→故事5）｜ T007→故事4/FR-008 治理联动 ｜ T008+T009→收敛与归档（T008 含故事3 断言+FR-011 a11y 走查）。
+>
+> 走查前置条件（T001/T003/T005/T008 需要）：`docker compose up -d` 双容器 healthy + `cd server && mvn spring-boot:run`（48080 活实例，local profile）+ `cd web && corepack pnpm dev`（端口以基座 vite config 为准——PR #128 附录注记，implement 核对登记）。走查通道纪律：agent-browser 优先，故障 60s 止损降级 playwright-cli（001 惯例）。
+> implement 相位纪律：每任务新会话（sdd-workflow §4）；豁免须用户明示。
+> 2026-12-25 调研补充（advisory watch 观察项登记，随本 PR）：antdv 本体 4.2.6 停发 25 个月（维护者离场实证——issue #8571 官方零回应）；antdv-next 活跃但月下载 4.1 万（EP 的 1%）；vben CJK 警告仍在且 web-antd 无法脱离 monorepo。用户拍板维持 EP 基座；主色意向 #1677FF（T005 正式拍板）。
+
+## 任务清单
+
+### Phase 1 基座就位
+
+- [ ] T001 基座 vendor 引入与三绿 → verify: `cd web && corepack pnpm install && corepack pnpm dev && corepack pnpm build` 三命令全绿（SC-001，dev 起服后 agent-browser 断言首页 HTML 200+admin/admin123 登录跳工作台动态菜单渲染——FR-001 故事1场景2）+ `corepack pnpm typecheck && corepack pnpm lint && corepack pnpm check:api` 三检查绿 + `git ls-files 'web/.env*'` 集合恰为 5 个预期文件（.env.example/.env.dev/.env.test/.env.stage/.env.prod——mode 文件占位符化入库支撑 CI 构建，`.env`/`.env.local` 本地不入库）+ 6 项敏感字段抽查全占位符（grep 快照 .env 实值清单零命中——FR-007）+ 推 PR 后 CI frontend job 五步绿（install/gen:api/typecheck/lint/build）          <!-- blocked by: 无 -->
+
+  内容（plan 方案 1-4+10 CI 联动部分）：
+  1. `git rm -r` 旧 React 工程（src/public/package.json/eslint.config.js/tsconfig 等旧文件，.gitignore 保留待基座覆盖）；**另手工删除本地未跟踪的 `web/dist/`**（git rm 不覆盖未跟踪产物，防基座文件混入旧构建缓存）
+  2. 拷入 D:\poc\yudao-vue3 全量快照（**排 `.git`/`node_modules`/`.image/`**；pnpm-workspace.yaml/pnpm-lock.yaml 必须随迁——`element-plus: "catalog:"` 依赖 workspace catalog 定义；Dockerfile.dev/docker-compose.dev.yaml 等上游部署文件一并带入，UPSTREAM.md 登记范围）。**现行 web/pnpm-workspace.yaml 的 `overrides`（eslint-scope 9.1.2 供应链钉版——2026-12-15 事故根治）随覆盖丢失：迁移该条目进基座 workspace 文件保留钉版（jsx-a11y peer 豁免随 React 弃用作废不迁）**
+  3. package.json：`packageManager` 10.28.0→`pnpm@12.29.0`（plan 方案 4）；加 `"build": "pnpm build:local"` 与 `"typecheck": "pnpm ts:check"` 两别名桥接（plan 方案 1+10——基座无裸 build/typecheck 命令，spec SC-001/CI 命令名零改动）；加回 `gen:api`/`check:api` 脚本与 `openapi-typescript` devDep（本仓既有管线迁移，非新依赖——safety §2 豁免；生成目录 `src/api/types/` 需同步加入基座 `.prettierignore`/stylelint ignore 与 tsconfig include 核对，防生成 26,579 行文件炸 lint）
+  4. env 入库决策（FR-007，复审修订版——基座 .gitignore 实况：`*.local`+`!.env.local` 反向解禁，4 个 mode 文件无任何 ignore 规则，根 .gitignore 只覆盖 `.env`/`.env.local`）：①`.env`（4,342 字节主配置含 AES 密钥样例）不入库——根 `.gitignore` `.env` 规则已覆盖；②`.env.local` 不入库——基座 web/.gitignore 的 `!.env.local` 反向解禁规则**删除**（该文件为 `dev` 模式 `vite --mode env.local` 的本地覆盖，开发者从 .env.example 拷贝）；③`.env.dev/.env.test/.env.stage/.env.prod` 4 个 mode 文件**占位符化后入库**（plan 方案 3 `.env.prod` 同批核对口径推广到全部 mode 文件——mode 构建需要且上游公开样例值非机密）；④`.env.example` 新建——6 项敏感字段占位符化（API 加密双 KEY/BAIDU 双 KEY/AJREPORT 双 CDN URL/默认租户/账号/密码，上游公开样例值属卫生动作）；`VITE_BASE_URL=http://127.0.0.1:48080` 实值默认（2026-12-25 用户拍板）
+  5. `web/UPSTREAM.md` 新建（FR-010）：基座仓 URL/commit bb3c258/版本 2026.11-snapshot/引入日期/裁剪范围（T002 后回填实况）/上游同步通道（advisory watch 既有循环）
+  6. CI frontend job 核对（plan 方案 10）：`.github/workflows/ci.yml` frontend job `node-version: '22'`→`'24'`（基座 engines `^22.22.1 || >=24.11.0` 冲突红——plan 严格审视轮发现）；lint 映射核对（基座 `lint`=eslint+stylelint+prettier 三件套串联，CI 无需单列 stylelint）；`typecheck` 别名桥接生效确认；CI build 缺 `.env`（本地文件不入库）——`build:local` 以空 env 编译属预期（import.meta.env 内联空值不致红），CI 绿即证
+  7. pnpm 12 升级若 install/dev/build 任一红：停下回报用户重拍，不静默降级（spec Edge Case ①/ADR 004 决策 3）
+
+### Phase 2 裁剪
+
+- [ ] T002 模块裁剪与断链修复 → verify: `cd web && grep -rlEw "(ai|bpm|crm|erp|fms|hrm|im|iot|mall|member|mes|mp|oa|pay|pms|report|wms)" src/ --include="*.ts" --include="*.vue"` 零输出（词界版——复审实测：无 `-w` 时 71/81 文件因 `email`/`import`/`main` 等子串误报；带 `-w` 实测 23 文件全为真实模块引用，裁后应零；命中白名单外部残留时逐项人工核对登记）+ `corepack pnpm ts:check && corepack pnpm build` 双绿（FR-003——src/ 全域口径，与 spec 独立测试同）+ `find src -type f | wc -l` 实测计数登记（SC-002 量级锚 ≤1,200，基线 3,806）          <!-- blocked by: T001 -->
+
+  内容（plan 方案 5+裁剪顺序纪律）：
+  1. **先删引用后删目录**（社区实证纪律，反向操作断链报错时源码不可恢复）：①删 `src/router/routes/modules/` 下被裁模块路由文件（快照实测 14 个：ai/ajreport/bpm/crm/fms/hrm/im/iot/mall/member/mes/oa/pay/pms.ts，external/ 下 ajreport/pms 同查）→②删 `src/store/modules/bpm/`（simpleWorkflow.ts）与 `src/store/modules/mall/`（kefu.ts）→③`ts:check` 断链兜底修复（删对应组件注册/工具引用——社区实录的 DiyEditor/ToolHeader 经我方快照核对不存在，断链面以我方 grep+ts:check 实测为准，禁恢复被裁模块——spec Edge Case ③ 纪律）→④删 `src/views/` 与 `src/api/` 双侧 17 同名目录
+  2. 保留骨架（plan 方案 7）：system/infra/home/login/profile/error/redirect/iframe+全框架层——只删被裁模块引用，不动保留代码任何行（Karpathy 原则 3 手术边界）
+  3. tags-view 保留确认（pending-rules #23 销项——基座自带 keep-alive 标签栏，确认保留即可）：T001 走查登录后确认标签栏渲染，本任务完成后在 pending-rules 勾销
+  4. a11y 继承（FR-011）：EP Menu 原生键盘可达，无动作项——T008 走查时键盘 Tab 导航回归断言一次
+  5. **计数勘误注记**：spec/plan/ADR 004 称"18 个模块"实为 **17 个**（views 25 目录−保留 8 骨架=17；api 侧同名 17；spec L26 括号列表数一数也是 17 个名字）——继承性计数错误，本任务以实测清单为准；归档时 open-facts/CHANGELOG 登记更正，避免 004 沿用
+
+- [ ] T003 菜单数据 SQL 清理 → verify: SQL 语句文本呈**用户人工确认后**执行（宪法 Must Never #2——DB 数据删除闸门）+ agent-browser 登录走查 console"未找到视图组件"报错 194→0（SC-003/FR-004，PoC 基线 194 条）+ 菜单渲染走查截图或实录          <!-- blocked by: T002 -->
+
+  内容（plan 方案 6）：
+  1. 编写双表 DELETE 语句：`system_menu` 被裁模块行（component 路径指向被裁 views 目录）+ `system_role_menu` 关联行（不清理则 menu_id 悬空——快照关联表实况+社区裁剪实录双确认）；语句留档（`web/UPSTREAM.md` 或独立 SQL 文件 `web/sql/menu-cleanup.sql`）
+  2. 菜单重导脚本留档（上游发版对照时重放——`system_menu` 全量 INSERT 备份语句，从 000 T4 SQL 导入源提取）
+  3. 重灌核对一行：我方 server 为手动 SQL 导入（000 T4 实态）无 `spring.sql.init` 重灌机制——核对 server application-local.yaml 无 sql.init 配置即可
+  4. 对比方案否决理由留档：前端路由注册容错过滤——遮掩根因（菜单数据与代码事实漂移永续存在），SQL 清理可逆且根治（SC-003 验收唯一路径）
+
+### Phase 3 治理接续
+
+- [ ] T004 scan_hex_colors 适配 → verify: 红绿两态实录（临时夹具加非白名单 hex → exit 1 → 删夹具复绿——T002 夹具同款纪律，002 T005 惯例）+ `node checks/run_all.js` exit 0          <!-- blocked by: T002 -->
+
+  内容（plan 方案 9 治理面）：
+  1. `checks/scan_hex_colors.js`：EXTENSIONS 加 `.vue`（+基座实有样式扩展名按快照核对：`.less`/`.scss`/`.postcss` 若在 src 内出现）；扫描面注释同步改写
+  2. EP 变量族豁免：`--el-color-*`/`--el-*` 形态的 CSS 变量定义行不判红（变量名非 hex 值；实值 hex 仍判——白名单落点承载）
+  3. 白名单路径重映射：`theme/tokens.ts`/`theme/global.css`（React 时代路径，基座无此目录）→ 新 token 落点（T005 落位后登记：基座 `src/styles/var.css` 或 T005 新建 token 文件）+ `api/types/` 生成目录保留
+  4. 本任务在 T005 前执行时白名单先留基座样式文件占位，T005 落位后回填终路径
+
+- [ ] T005 002 token 平移与 DESIGN.md 机制段改写 → verify: agent-browser 走查固定四点（①菜单渲染与主题色生效 ②标签栏正常切换 ③设置面板打开无错 ④深色模式切换四点各一眼无视觉割裂——防"目测"空转的固定走查点清单）+ `node checks/scan_hex_colors.js` exit 0 + `node checks/run_all.js` exit 0          <!-- blocked by: T004 -->
+
+  内容（plan 方案 9 治理面+主色决策点）：
+  1. **主色拍板（任务内用户决策点）**：EP 基座默认 `#409eff`（快照 src/store/modules/app.ts:183 实锚——**plan 方案 9"#1677FF 与 EP 主色一致"为表述错误**，评估报告 §4 该表述属 antd-pro 列，按 CODEBUDDY §4.7 以代码为准）；三选一（均为单点 `elColorPrimary` 切换）：A. 沿 EP 默认 #409EFF ｜ B. **#1677FF（antd 蓝，4.10:1 对比度优于 #409EFF 的 3.02:1；002 设计系统本就抄 antd 默认值——用户 2026-12-25 调研轮已表意向）** ｜ C. 调色候选 A1 #275BA5/A2 #2361B8/A3 #206AC5（002 归档移交）。拍板结果同步 DESIGN.md 与 002 归档移交的调色决策待办（pending-rules #21 若选 C 则销项）
+  2. DESIGN.md token 值→EP 变量族映射（`--el-color-primary` 族等）：002 本就抄 antd 默认值，值不变机制重写（评估报告 §4 实锚）；机制段改写（React `theme.useToken()` 通道→EP CSS 变量族通道）；002 遗留的 4.10:1 主按钮已知缺口随主色选择闭合或转移（选 B/C 则 C 系列候选已验证 4.5:1+）
+  3. token 平移落点：按 002 惯例新建 token 定义文件（如 `web/src/styles/tokens.ts` 或并入基座 `src/styles/var.css`——落位时按基座样式体系定，T004 白名单回填终路径）
+  4. 002 归档移交项衔接：FR-005 Switch 文字通道+FR-019 四态差距为 004+ 新页面约束起点（非本任务范围，DECISIONS 留档）
+
+- [ ] T006 nutrition/ 落位预留 → verify: `ls web/src/views/nutrition/`（README.md+五子目录存在）+ README 内容走读（含 004+ 各功能落位规则与菜单驱动动态路由机制说明）          <!-- blocked by: T002 -->
+
+  内容（plan 方案 13-14）：
+  1. `web/src/views/nutrition/README.md`：004+ 各功能落位规则（profile/tags/measurement/survey/food-composition 五子目录建议）+ 菜单驱动机制说明（后端 system_menu 插数据+permissionStore.generateRoutes 动态注册——004+ 新页面=menu 表插行+views/nutrition/ 落文件）
+  2. 五空子目录（.gitkeep 占位）——不建任何页面/组件/字段（spec 非目标红线：营养字段建模挂 [fact:data-source] 闸门归 004）
+
+### Phase 4 治理联动
+
+- [ ] T007 15 文件治理联动 → verify: `node checks/run_all.js` exit 0（C1-C13 全绿——须在 T004/T005 完成后执行，EP 基座 .ts 文件含 hex 与 DESIGN.md 机制段未改写前 run_all 必红）+ ADR 004 后果⑤清单逐项勾（implement 时以实际未完成项为准——PR #129/#130 已完成部分核对排除；CI frontend job 项由 T001 内容 6 承载，本任务只核对不重复改）          <!-- blocked by: T005（run_all 依赖 scan_hex 适配与 DESIGN.md 机制段就位；T001-T006 其余项不依赖可先行起草，执行以 T005 完成为闸） -->
+
+  内容（ADR 004 后果⑤+plan 方案 11，独立任务承载防 vendor PR 臃肿）：
+  1. ADR 002 增补注记（决策 2 已被 ADR 004 翻案——增补指针）
+  2. constitution.md Tech Stack 段核对（PR #129 已改，核对残留）
+  3. CODEBUDDY.md §2 目录地图+§3 构建命令（含 :6 滞后表述收口："003-营养口径底座"→"003-frontend-base"）
+  4. `.codebuddy/rules/frontend-web.md` 全文重写（React/antd 通道→Vue3/EP 基座通道）
+  5. DESIGN.md 机制段（T005 承载，本任务核对）+ pending-rules 三条销项（#23 tags-view/T002 承载；#21 调色/T005 承载；jsx-a11y 随 React 弃用已作废核对）
+  6. memory/decisions.md 补 2026-12-25 前端基座选线条目（ADR 004 落地流水）+ pending-rules #5 里程碑条目尾部"003 营养口径底座"过时表述修正
+  7. CHANGELOG.md 前端换轨条目+根 README 目录地图核对
+
+### Final Phase 收敛与归档
+
+- [ ] T008 终验收敛检查 → verify: 收敛表 11 行零"待验"+ `node checks/run_all.js` exit 0 + SC-001~005 全量终验实录          <!-- blocked by: T001-T007 全部 -->
+
+  内容（sdd-workflow §4 收敛检查）：
+  1. SC 终验：SC-001 三绿（T001 已验，回归断言）/SC-002 文件计数（T002 实测入表）/SC-003 console 零报错（T003 已验，回归）/SC-004 run_all+CI 四绿/SC-005 keep-alive 表单保活（agent-browser：用户页搜索框填标记→切首页标签→切回→内容保留——PoC 断言回归）
+  2. FR 收敛表 11 行（FR-005 keep-alive/FR-006 设置面板四能力即时生效+刷新持久化/FR-011 键盘 Tab 菜单导航——故事 3 口径走查断言）
+  3. 遗漏/偏差/用户豁免项如实登记（大声失败原则，002 T010 同款）
+
+- [ ] T009 归档与治理联动 → verify: `node checks/run_all.js` exit 0（C4b last_reviewed 档/C5 事实镜像绿）+ `ls docs/archive/specs/003-frontend-base/` 存在          <!-- blocked by: T008 -->
+
+  内容（sdd-workflow §5，002 T011 同款）：
+  1. `git mv specs/003-frontend-base docs/archive/specs/`（含 review-records 随目录）
+  2. specs/README.md 状态段 003 归档行+004 预告行（营养口径底座——[fact:data-source] 闸门挂 data-model 相位前，顺延两轮不可再拖）
+  3. 根 README.md+CODEBUDDY.md 目录地图同步（:6 头部"下一个功能"改 004）
+  4. `node checks/render_facts.js --write`（事实镜像再生成）+ CHANGELOG.md 归档条目
+  5. memory/decisions.md 归档一行+pending-rules 里程碑条目收口（004 specify 启动为下一步）
+  6. HANDOFF.md 新段（session-close skill 配合——implement 相位多会话交接档案）
+
+## 收敛检查（implement 末尾必做——T008 承载）
+
+| FR | 状态 | 说明 |
+|---|---|---|
+| FR-001 基座就位 | 待验 | T001：dev 起服+admin 登录跳工作台 |
+| FR-002 pnpm 统一 | 待验 | T001：三绿唯一验收口径 |
+| FR-003 模块裁剪 | 待验 | T002：17 模块零残留+ts:check/build 双绿（计数勘误见 T002 内容 5） |
+| FR-004 菜单一致性 | 待验 | T003：console 零"未找到视图组件" |
+| FR-005 keep-alive | 待验 | T008：表单保活断言（PoC 回归） |
+| FR-006 设置面板 | 待验 | T008：四能力即时生效+刷新持久化 |
+| FR-007 env 安全 | 待验 | T001：git ls-files env 集合恰为 5 个预期文件+6 项敏感字段全占位符 |
+| FR-008 治理接续 | 待验 | T004+T007：run_all+CI 四绿 |
+| FR-009 落位预留 | 待验 | T006：nutrition/ 骨架+README |
+| FR-010 溯源登记 | 待验 | T001：web/UPSTREAM.md |
+| FR-011 a11y 继承 | 待验 | T008：键盘 Tab 走查（登记性验收） |
+
+- 遗漏/偏差清单：implement 相位 T008 填写
+- 用户豁免项（如有）：implement 相位 T008 填写
