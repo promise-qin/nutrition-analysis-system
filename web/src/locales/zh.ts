@@ -26,6 +26,11 @@ const zh = {
     preferences: '偏好设置',
     userRole: '系统用户',
   },
+  // 布局壳迁移 ProLayout（2026-12-25）：SettingDrawer 官方面板为内置中文文案
+  // （umi locale 自动探测），此处仅承载水印兜底文案与抽屉入口等自绘部分
+  setting: {
+    drawerTitle: '外观设置',
+  },
   // 002 T009：品牌区键组（plan D15 三键组之一——v8 定稿形态：
   // slogan 走大字主张，tagline 为副语，slogan 兼作底部标语）
   brand: {

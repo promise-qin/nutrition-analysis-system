@@ -32,6 +32,11 @@ const en: DeepMutable<typeof zh> = {
     preferences: 'Preferences',
     userRole: 'System user',
   },
+  // ProLayout migration (2026-12-25): SettingDrawer ships built-in locale
+  // copy; only self-drawn parts (watermark fallback / drawer entry) live here
+  setting: {
+    drawerTitle: 'Appearance settings',
+  },
   // 002 T009: brand block keys (v8 final: slogan as display headline,
   // tagline as deck, slogan reused as footer strip)
   brand: {

@@ -7,7 +7,6 @@ import {
   TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import type { MenuProps } from 'antd';
 import type { MenuVO } from '../api';
 
 // 001 T6：菜单白名单交集过滤 + Iconify 图标静态映射（用户拍板 2026-12-17）。
@@ -17,8 +16,9 @@ import type { MenuVO } from '../api';
 // vue-element-admin filterAsyncRoutes / element-plus-admin componentMap+剪枝同型。
 // 图标口径：白名单内 icon 全集恰 7 个（种子 SQL 实证），静态映射零新依赖零网络；
 // 未识别 icon 无图标兜底（不报错）；002+ 菜单大增时再评估 Iconify 本地集（芋道同款方案）。
-
-type MenuItem = NonNullable<MenuProps['items']>[number];
+// 布局壳迁移 ProLayout（2026-12-25）：antd Menu items 转换层（toMenuItems）随
+// 手写壳退役删除——ProLayout 直接消费 MenuDataItem（main.tsx 内 menuData 映射），
+// 本模块回归纯过滤职责（filterMenuTree 是唯一导出）。
 
 /** 渲染白名单：与 T3 静态路由注册表逐一对齐（种子 system_menu path 实证） */
 const RENDER_WHITELIST = new Set([
@@ -90,23 +90,4 @@ export function filterMenuTree(
     }
   }
   return kept;
-}
-
-/** 过滤后的菜单树 → antd Menu items（key=完整 path，onClick 导航由布局侧承担） */
-export function toMenuItems(nodes: MenuNode[]): MenuItem[] {
-  return nodes.map(({ menu, path }) => {
-    const childNodes = withPaths(menu.children, path);
-    const children =
-      childNodes.length > 0 ? toMenuItems(childNodes) : undefined;
-    const icon =
-      menu.icon !== undefined && menu.icon in ICON_MAP
-        ? ICON_MAP[menu.icon]
-        : undefined;
-    return {
-      key: path,
-      label: menu.name,
-      ...(icon !== undefined ? { icon } : {}),
-      ...(children !== undefined ? { children } : {}),
-    };
-  });
 }

@@ -8,6 +8,7 @@ import { AppFeedbackBridge } from './api/feedback';
 import { request } from './api/client';
 import { useLocale } from './hooks/use-locale';
 import { useTheme } from './hooks/use-theme';
+import { useAppearance } from './hooks/use-appearance';
 import {
   components as themeComponents,
   layoutComponents,
@@ -29,12 +30,16 @@ import {
 export function AppRoot() {
   const { locale } = useLocale();
   const { resolvedTheme } = useTheme();
+  // 布局壳迁移（2026-12-25）：colorPrimary 从外观偏好派生（SettingDrawer 色板
+  // 选择）——tokens.ts seed 仍是字体/圆角等其余 seed 的默认值事实源；theme
+  // 恒传对象纪律不变（对象结构恒定，仅值变化，不触发重挂载）
+  const { appearance } = useAppearance();
 
   return (
     <ConfigProvider
       locale={locale === 'en' ? enUS : zhCN}
       theme={{
-        token: themeSeed,
+        token: { ...themeSeed, colorPrimary: appearance.colorPrimary },
         components: { ...themeComponents, Layout: layoutComponents },
         algorithm:
           resolvedTheme === 'dark'

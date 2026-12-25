@@ -1,12 +1,4 @@
-import {
-  Avatar,
-  Button,
-  Dropdown,
-  Layout,
-  Menu,
-  Typography,
-  theme,
-} from 'antd';
+import { Avatar, Button, Dropdown, Typography, theme } from 'antd';
 import type { MenuProps } from 'antd';
 import {
   BgColorsOutlined,
@@ -18,47 +10,38 @@ import {
   TranslationOutlined,
   UserOutlined,
 } from '@ant-design/icons';
+import { ProLayout, SettingDrawer } from '@ant-design/pro-components';
+import type {
+  MenuDataItem,
+  ProSettings,
+} from '@ant-design/pro-components';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/use-auth';
 import { useLocale } from '../hooks/use-locale';
 import { useTheme } from '../hooks/use-theme';
+import { useAppearance, COLOR_LIST } from '../hooks/use-appearance';
 import { useDocumentTitle } from '../hooks/use-document-title';
-import { filterMenuTree, toMenuItems } from './menu';
+import { filterMenuTree } from './menu';
 import type { ThemePreference } from '../theme';
 
-// 001 T3：主布局（pathless layout route 的组件侧——<Outlet/> 承载子路由）。
-// 001 T5：最小顶栏落位（用户拍板——nickname 提前使 T5 verify 按字面可验收）。
-// 001 T6：完整主布局——Sider 菜单（白名单交集过滤，见 menu.tsx 注释）+ 顶栏四件套
-// （用户信息/语言切换/主题切换/登出）。
-// 001 T11：主题按钮从 disabled 占位转正为三态 Dropdown（浅色/深色/跟随系统，
-// 用户拍板 2026-12-18——超 tasks 字面两态口径，恢复跟随系统无需清存储）。
-// 002 T006b：顶栏全浅色化（2026-12-22 用户拍板——调研：antd Pro 5/TDesign/
-// Soybean/Arco 新派默认全浅色框架）。antd Layout 顶栏默认深藏青底（"顶黑"
-// 来自组件默认值）——显式覆写走语义 token：headerBg 取 colorBgContainer
-// （浅色派生=白/深色派生=深，双主题自动）；文字 colorText（非深底专用
-// colorTextLightSolid 白字）；按钮去 ghost（幽灵态为深底专用写法）；顶栏加
-// 细分割线分层（全浅色框架靠边界分层，Soybean 同款手法——token 语义色零 hex）。
-// 数据：get-permission-info 经 SWR（T4 数据分工——非分页数据 SWR 承载）。
-// 002 T007：Sider 受控折叠——collapsed 受控（antd useControlledState：传即受控）
-// + localStorage 'sider-collapsed' 持久化（惰性初始化读，无效值兜底 false——
-// theme/index.ts 同款纪律）。不传 breakpoint（antd Pro 官方 FAQ：内置响应式
-// 折叠机制会干扰受控语义，纯手动折叠与持久化才不打架）。theme="light" 走
-// 官方浅色通道：trigger 底色/文字色派生自 colorBgContainer/colorText（antd 6
-// prepareComponentToken 实锚），浅/深双主题自动——与 T006b 顶栏覆写同一语义源。
-// 顶栏成熟范式改造（2026-12-23 讨论定案，用户拍板四项）：左侧品牌区
-// （渐变方标+系统名/英文名——登录页 v8 同源品牌标缩微版，t('brand.*') 既有键）；
-// 右侧全屏/语言/主题独立小按钮+用户菜单最右（vben 源码同款"用户下拉永远
-// 垫底"原则）；用户区从昵称+登出裸按钮改 Avatar 下拉（popupRender 身份卡
-// ——antd 6 正确 API，dropdownRender 已废弃 7.0 移除；vben 双头像模式缩微版：
-// 触发 28px/身份卡 36px；菜单=个人中心/偏好设置[not-implemented 占位路由]+
-// divider+登出 danger 尾部，结构对齐 ant-design-pro 官方 AvatarDropdown）；
-// 顶栏 sticky 固定+Sider 同步 sticky 防脱节（长页滚动侧栏菜单与顶栏齐动）；
-// 全屏走浏览器原生 Fullscreen API（零新依赖——不引 screenfull，B 端 Chrome/Edge
-// 场景足够）。触发器维持 Sider 自带 trigger（用户明示不动）；面包屑留页内
-// （后续页面内布局批次讨论）。
-/** Sider 折叠状态 localStorage 键（非用户可见字符串，i18n 防线不适用） */
+// 001 T3-T6 / 002 T006b-T008 / 顶栏成熟范式（PR 123）：历史壳为 antd Layout
+// 手写（Header/Sider/Menu），本文件全部能力与资产已由以下批次沉淀——菜单白名单
+// 过滤（menu.tsx）、三态主题、Sider 折叠持久化、品牌区/用户下拉/全屏、skip-link。
+// 布局壳迁移 ProLayout（2026-12-25 用户拍板路线 A）：手写壳整体替换为官方
+// ProLayout 标准件（pro-components v3，002 PageContainer 同门），外观能力
+// 全走官方成品——SettingDrawer 设置面板（navTheme/layout/contentWidth/
+// fixedHeader/fixSiderbar/colorPrimary/colorWeak 全开，用户拍板芋道式）+
+// LayoutToken 深度自定义 + ProLayout 自带 waterMarkProps 水印 + 移动端
+// 汉堡菜单（手写壳时代没有）。PR 123 资产平移：品牌区→headerTitleRender、
+// 全屏/语言/主题按钮→actionsRender、用户下拉（身份卡+登出）→actionsRender
+// 尾部（vben 垫底原则维持）。菜单数据继续 menu.tsx 纯函数供给（零改动），
+// menuItemRender 自定义渲染接管导航（react-router 7 语义归 router——001 T3
+// 架构决策不变）。深浅色仍由 theme store 独占（SettingDrawer 的 navTheme
+// 桥接到 changeTheme，不双写）。色弱为 ProLayout 全局滤镜实现（官方成品，
+// 零自研）。主色经 appearance store → app-root ConfigProvider seed 派生。
+/** Sider 折叠状态 localStorage 键（沿用 002 T007——迁移不换键，用户折叠习惯保留） */
 const SIDER_COLLAPSED_KEY = 'sider-collapsed';
 
 export function Component() {
@@ -67,22 +50,17 @@ export function Component() {
   const { permissionInfo, logout } = useAuth();
   const { locale, changeLocale } = useLocale();
   const { preference, changeTheme } = useTheme();
+  const { appearance, setAppearance } = useAppearance();
   const { token } = theme.useToken();
   // 002 T008：document.title 路由联动（useMatches handle.titleKey——WCAG 2.4.2）
   useDocumentTitle();
 
-  const menuItems = toMenuItems(filterMenuTree(permissionInfo?.menus));
-
-  // 002 T007：受控折叠状态（惰性初始化读 localStorage）
+  // 002 T007：受控折叠状态（沿用 localStorage 持久化——ProLayout 同名受控语义）
   const [collapsed, setCollapsed] = useState(
     () => localStorage.getItem(SIDER_COLLAPSED_KEY) === 'true',
   );
 
-  // 复审 P3-1：顶栏高度唯一事实源（theme token Layout.headerHeight——
-  // tokens.ts 56 定义），Sider sticky 联动消费
-  const headerHeight = token.Layout?.headerHeight ?? 56;
-
-  // 顶栏成熟范式：全屏双态（fullscreenchange 事件感知——含 Esc 退出场景）
+  // 顶栏成熟范式（PR 123 平移）：全屏双态（fullscreenchange 事件感知——含 Esc 退出）
   const [isFullscreen, setIsFullscreen] = useState(() =>
     Boolean(document.fullscreenElement),
   );
@@ -103,9 +81,8 @@ export function Component() {
     { key: 'system', label: t('layout.themeSystem') },
   ];
 
-  // 用户菜单（结构对齐 ant-design-pro 官方 AvatarDropdown：设置项+divider+
-  // 登出 danger 尾部；profile/preferences 为 not-implemented 占位路由——
-  // 004+ 有真页面时替换，等价于工作台占位同款处理）
+  // 用户菜单（PR 123 资产平移：设置项+divider+登出 danger 尾部；profile/
+  // preferences 为 not-implemented 占位路由——004+ 有真页面时替换）
   const nickname = permissionInfo?.user?.nickname ?? '';
   const avatarChar = nickname.slice(0, 1) || '·';
   const userMenuItems: MenuProps['items'] = [
@@ -132,8 +109,7 @@ export function Component() {
     navigate(`/${key}`);
   };
 
-  // 品牌标（登录页 v8 同源：渐变底+十字营养标 path——token 驱动色，零 hex；
-  // 复审 P3-2 修正：单调用点去参数化——30px 常量即登录页品牌标缩微规格）
+  // 品牌标（PR 123 资产平移——登录页 v8 同源：渐变底+十字营养标，token 驱动色零 hex）
   const brandMark = (
     <div
       style={{
@@ -156,230 +132,293 @@ export function Component() {
     </div>
   );
 
-  return (
-    <Layout style={{ minHeight: '100vh' }}>
-      {/* 002 T008：skip link——键盘用户跳过重复导航直达主内容（WCAG 2.4.1
-          bypass blocks；GOV.UK 口径：视觉隐藏至 :focus，目标须 tabindex=-1） */}
-      <a className="skip-link" href="#main-content">
-        {t('common.skipToContent')}
-      </a>
-      <Layout.Header
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          paddingInline: 24,
-          gap: 16,
-          background: token.colorBgContainer,
-          color: token.colorText,
-          borderBottom: `1px solid ${token.colorBorderSecondary}`,
-          // 顶栏成熟范式：sticky 常驻（长列表页滚动后操作区可达——
-          // Salt/zeroheight 判据）；zIndex 10 低于 Dropdown 弹层 1050，
-          // 下拉面板正常覆盖顶栏
-          position: 'sticky',
-          top: 0,
-          zIndex: 10,
+  // 品牌区（headerTitleRender 插槽内容——PR 123 双行品牌名平移；ProLayout
+  // 无 antd Header 56px 行高继承问题，但显式 lineHeight 纪律保留——DESIGN.md Do's）
+  const brandArea = (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        minWidth: 0,
+      }}
+    >
+      {brandMark}
+      <div style={{ minWidth: 0 }}>
+        <div
+          style={{
+            fontSize: 14,
+            fontWeight: 600,
+            whiteSpace: 'nowrap',
+            lineHeight: '20px',
+          }}
+        >
+          {t('brand.name')}
+        </div>
+        <div
+          style={{
+            fontSize: 10,
+            color: token.colorTextTertiary,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            whiteSpace: 'nowrap',
+            lineHeight: '14px',
+          }}
+        >
+          {t('brand.nameEn')}
+        </div>
+      </div>
+    </div>
+  );
+
+  // 右侧按钮组（actionsRender 内容——PR 123 三按钮+用户菜单平移，用户菜单最右）
+  const headerActions = (
+    <>
+      <Button
+        size="small"
+        type="text"
+        icon={
+          isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />
+        }
+        onClick={toggleFullscreen}
+        title={
+          isFullscreen ? t('layout.fullscreenExit') : t('layout.fullscreen')
+        }
+      />
+      <Button
+        size="small"
+        type="text"
+        icon={<TranslationOutlined />}
+        onClick={() => changeLocale(locale === 'zh' ? 'en' : 'zh')}
+        title={t('common.toggleLanguage')}
+      />
+      <Dropdown
+        trigger={['click']}
+        menu={{
+          selectable: true,
+          selectedKeys: [preference],
+          items: themeMenuItems,
+          onClick: ({ key }) => {
+            // 三项字面量固定（themeMenuItems），收窄安全
+            changeTheme(key as ThemePreference);
+          },
         }}
       >
-        {/* 左侧：品牌区（用户拍板——只放品牌，触发器不动/面包屑留页内） */}
+        <Button
+          size="small"
+          type="text"
+          icon={<BgColorsOutlined />}
+          title={t('layout.toggleTheme')}
+        />
+      </Dropdown>
+      <Dropdown
+        trigger={['click']}
+        placement="bottomRight"
+        menu={{
+          items: userMenuItems,
+          onClick: onUserMenuClick,
+        }}
+        // antd 6：自定义下拉面板用 popupRender（dropdownRender 已废弃，
+        // 7.0 移除——官方迁移文档口径）；styles.root 替代 overlayStyle
+        popupRender={(menu) => (
+          <div>
+            {/* 身份卡（PR 123 平移：vben 双头像模式缩微版） */}
+            <div
+              style={{
+                padding: 12,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                borderBottom: `1px solid ${token.colorSplit}`,
+              }}
+            >
+              <Avatar
+                size={36}
+                style={{ background: token.colorPrimary, flexShrink: 0 }}
+              >
+                {avatarChar}
+              </Avatar>
+              <div style={{ minWidth: 0 }}>
+                <div
+                  style={{
+                    fontSize: 14,
+                    fontWeight: 600,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    lineHeight: '20px',
+                  }}
+                >
+                  {nickname || t('layout.userRole')}
+                </div>
+                <div
+                  style={{
+                    fontSize: 12,
+                    color: token.colorTextTertiary,
+                    lineHeight: '17px',
+                  }}
+                >
+                  {t('layout.userRole')}
+                </div>
+              </div>
+            </div>
+            {menu}
+          </div>
+        )}
+        styles={{ root: { minWidth: 200 } }}
+      >
         <div
+          className="user-pill"
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
-            minWidth: 0,
+            gap: 8,
+            padding: '4px 10px 4px 6px',
+            borderRadius: 9999,
+            cursor: 'pointer',
           }}
         >
-          {brandMark}
-          <div style={{ minWidth: 0 }}>
-            <div
-              style={{
-                fontSize: 14,
-                fontWeight: 600,
-                whiteSpace: 'nowrap',
-                // 根因修复：antd Header 样式 lineHeight=headerHeight(56px) 会被
-                // 子文本继承（计算值继承）——双行文本行盒 2×56=112px 溢出 56px
-                // 头高。Header 内自绘文本一律显式 lineHeight（纪律见 DESIGN.md Do's）
-                lineHeight: '20px',
-              }}
-            >
-              {t('brand.name')}
-            </div>
-            <div
-              style={{
-                fontSize: 10,
-                color: token.colorTextTertiary,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                whiteSpace: 'nowrap',
-                lineHeight: '14px', // 同上：截断 56px 继承
-              }}
-            >
-              {t('brand.nameEn')}
-            </div>
-          </div>
+          <Avatar size={28} style={{ background: token.colorPrimary }}>
+            {avatarChar}
+          </Avatar>
+          <Typography.Text style={{ fontSize: 13, lineHeight: '18px' }}>
+            {nickname}
+          </Typography.Text>
+          <DownOutlined
+            style={{
+              fontSize: 10,
+              color: token.colorTextTertiary,
+              lineHeight: '14px',
+            }}
+          />
         </div>
-        {/* 右侧：全屏/语言/主题独立小按钮+用户菜单最右（vben 垫底原则） */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Button
-            size="small"
-            type="text"
-            icon={
-              isFullscreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />
-            }
-            onClick={toggleFullscreen}
-            title={
-              isFullscreen ? t('layout.fullscreenExit') : t('layout.fullscreen')
-            }
-          />
-          <Button
-            size="small"
-            type="text"
-            icon={<TranslationOutlined />}
-            onClick={() => changeLocale(locale === 'zh' ? 'en' : 'zh')}
-            title={t('common.toggleLanguage')}
-          />
-          <Dropdown
-            trigger={['click']}
-            menu={{
-              selectable: true,
-              selectedKeys: [preference],
-              items: themeMenuItems,
-              onClick: ({ key }) => {
-                // 三项字面量固定（themeMenuItems），收窄安全
-                changeTheme(key as ThemePreference);
-              },
+      </Dropdown>
+    </>
+  );
+
+  // SettingDrawer 设置项（ProSettings 子集——持久化走 appearance store；
+  // navTheme 是深浅色的官方开关，桥接到 theme store 三态而非双写存储）
+  const proSettings: ProSettings = {
+    layout: appearance.layout,
+    contentWidth: appearance.contentWidth,
+    fixedHeader: appearance.fixedHeader,
+    fixSiderbar: appearance.fixSiderbar,
+    colorPrimary: appearance.colorPrimary,
+    colorWeak: appearance.colorWeak,
+    navTheme: preference === 'dark' ? 'realDark' : 'light',
+  };
+  const onSettingChange = (settings: ProSettings) => {
+    // navTheme → theme store（深浅态唯一事实源）；其余 → appearance store
+    if (settings.navTheme !== undefined) {
+      changeTheme(settings.navTheme === 'realDark' ? 'dark' : 'light');
+    }
+    const next = {
+      layout: settings.layout,
+      contentWidth: settings.contentWidth,
+      fixedHeader: settings.fixedHeader,
+      fixSiderbar: settings.fixSiderbar,
+      colorPrimary: settings.colorPrimary,
+      colorWeak: settings.colorWeak,
+    };
+    // undefined 键自动跳过（Partial 合并语义）
+    setAppearance(next);
+  };
+
+  // 菜单数据：menu.tsx 纯函数供给（白名单过滤，零改动）→ MenuDataItem 形状
+  // （key→path、label→name 映射；icon 已是 ReactNode 直接透传）
+  const menuData: MenuDataItem[] = (
+    filterMenuTree(permissionInfo?.menus) as {
+      menu: { name: string; icon?: React.ReactNode };
+      path: string;
+    }[]
+  ).map(({ menu, path }) => ({
+    path,
+    name: menu.name,
+    icon: menu.icon,
+  }));
+
+  return (
+    <>
+      {/* 002 T008：skip link——键盘用户跳过重复导航直达主内容（WCAG 2.4.1） */}
+      <a className="skip-link" href="#main-content">
+        {t('common.skipToContent')}
+      </a>
+      <ProLayout
+        // 受控折叠（002 T007 持久化沿用）
+        collapsed={collapsed}
+        onCollapse={(next) => {
+          setCollapsed(next);
+          localStorage.setItem(SIDER_COLLAPSED_KEY, String(next));
+        }}
+        // 布局设置（appearance store 驱动——SettingDrawer 可调）
+        layout={appearance.layout}
+        contentWidth={appearance.contentWidth}
+        fixedHeader={appearance.fixedHeader}
+        fixSiderbar={appearance.fixSiderbar}
+        navTheme={preference === 'dark' ? 'realDark' : 'light'}
+        // 水印（官方成品——开关走 appearance；内容=用户名，医疗 B 端合规诉求）
+        waterMarkProps={
+          appearance.watermark
+            ? { content: nickname || t('brand.name'), font: { color: token.colorTextTertiary } }
+            : false
+        }
+        // 品牌区插槽（PR 123 资产平移）
+        headerTitleRender={() => brandArea}
+        // 右侧按钮组插槽（PR 123 资产平移）
+        actionsRender={() => [headerActions]}
+        // 菜单数据（menu.tsx 纯函数供给——001 T6 白名单过滤零改动）
+        menuDataRender={() => menuData}
+        // 菜单项自定义渲染：接管导航（react-router 7 语义归 router——001 T3）
+        menuItemRender={(item, dom) => (
+          <a
+            onClick={() => {
+              if (item.path) navigate(item.path);
             }}
           >
-            <Button
-              size="small"
-              type="text"
-              icon={<BgColorsOutlined />}
-              title={t('layout.toggleTheme')}
-            />
-          </Dropdown>
-          <Dropdown
-            trigger={['click']}
-            placement="bottomRight"
-            menu={{
-              items: userMenuItems,
-              onClick: onUserMenuClick,
-            }}
-            // antd 6：自定义下拉面板用 popupRender（dropdownRender 已废弃，
-            // 7.0 移除——官方迁移文档口径）；styles.root 替代 overlayStyle
-            popupRender={(menu) => (
-              <div>
-                {/* 身份卡（vben 双头像模式缩微版：触发 28px/面板 36px） */}
-                <div
-                  style={{
-                    padding: 12,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    borderBottom: `1px solid ${token.colorSplit}`,
-                  }}
-                >
-                  <Avatar
-                    size={36}
-                    style={{ background: token.colorPrimary, flexShrink: 0 }}
-                  >
-                    {avatarChar}
-                  </Avatar>
-                  <div style={{ minWidth: 0 }}>
-                    <div
-                      style={{
-                        fontSize: 14,
-                        fontWeight: 600,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        // 弹层挂在 body 门户层非 Header 内——不受 56px 继承影响，
-                        // 但显式声明保持纪律一致（弹层若改挂 header 容器即受保护）
-                        lineHeight: '20px',
-                      }}
-                    >
-                      {nickname || t('layout.userRole')}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 12,
-                        color: token.colorTextTertiary,
-                        lineHeight: '17px', // 同上
-                      }}
-                    >
-                      {t('layout.userRole')}
-                    </div>
-                  </div>
-                </div>
-                {menu}
-              </div>
-            )}
-            styles={{ root: { minWidth: 200 } }}
-          >
-            <div
-              className="user-pill"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '4px 10px 4px 6px',
-                borderRadius: 9999,
-                cursor: 'pointer',
-              }}
-            >
-              <Avatar size={28} style={{ background: token.colorPrimary }}>
-                {avatarChar}
-              </Avatar>
-              {/* Typography.Text 虽是 antd 组件自带行高语义，但 13px 文本在
-                  56px 继承环境下行盒仍取继承值——显式截断（单行侥幸居中
-                  是巧合不是保护，换行即溢出） */}
-              <Typography.Text style={{ fontSize: 13, lineHeight: '18px' }}>
-                {nickname}
-              </Typography.Text>
-              <DownOutlined
-                style={{
-                  fontSize: 10,
-                  color: token.colorTextTertiary,
-                  lineHeight: '14px', // 图标同受继承——统一显式
-                }}
-              />
-            </div>
-          </Dropdown>
-        </div>
-      </Layout.Header>
-      <Layout hasSider>
-        <Layout.Sider
-          collapsible
-          collapsed={collapsed}
-          onCollapse={(next) => {
-            setCollapsed(next);
-            localStorage.setItem(SIDER_COLLAPSED_KEY, String(next));
-          }}
-          theme="light"
-          width={200}
-          style={{
-            background: token.colorBgContainer,
-            borderInlineEnd: `1px solid ${token.colorBorderSecondary}`,
-            // 顶栏成熟范式：Sider 同步 sticky（顶栏常驻后侧栏菜单不脱节——
-            // 只约束 max 高度，自身内容超出时菜单区独立滚动）。
-            // 复审 P3-1 修正：高度取 Layout.headerHeight token（tokens.ts
-            // 唯一事实源）——改 token 时 sticky 联动，不再双处硬编码
-            position: 'sticky',
-            top: headerHeight,
-            maxHeight: `calc(100vh - ${headerHeight}px)`,
-          }}
-        >
-          <Menu
-            mode="inline"
-            style={{ height: '100%', borderInlineEnd: 'none' }}
-            items={menuItems}
-            onClick={({ key }) => navigate(String(key))}
-          />
-        </Layout.Sider>
-        <Layout.Content id="main-content" tabIndex={-1}>
-          <Outlet />
-        </Layout.Content>
-      </Layout>
-    </Layout>
+            {dom}
+          </a>
+        )}
+        // 菜单标题点击（折叠态品牌区点击回首页——官方默认行为接管为 router 导航）
+        onMenuHeaderClick={() => navigate('/')}
+        title={false}
+        logo={false}
+        // 002 T006b 全浅色基线桥接：LayoutToken 语义色派生（colorBgContainer 系），
+        // 防 ProLayout 默认深色顶栏回退；深浅双主题由 antd algorithm 派生自动成立
+        token={{
+          header: {
+            colorBgHeader: token.colorBgContainer,
+            colorHeaderTitle: token.colorText,
+            colorTextMenu: token.colorText,
+            colorTextMenuSelected: token.colorText,
+            colorTextRightActionsItem: token.colorText,
+          },
+          sider: {
+            colorMenuBackground: token.colorBgContainer,
+            colorTextMenu: token.colorTextSecondary,
+            colorTextMenuTitle: token.colorText,
+            colorTextMenuSelected: token.colorText,
+          },
+          bgLayout: token.colorBgLayout,
+        }}
+        // 002 T008：主内容锚点（skip-link 目标，tabindex=-1——GOV.UK 口径）
+        contentStyle={{ minHeight: '100vh' }}
+      >
+        {/* main-content 锚点：skip-link 目标落位（ProLayout children 首——
+            内容容器内首位，跳过导航后焦点落主区） */}
+        <span id="main-content" tabIndex={-1} style={{ position: 'absolute' }} />
+        <Outlet />
+      </ProLayout>
+      {/* 官方设置面板（全开——2026-12-25 用户拍板芋道式）：设置项持久化走
+          appearance store，navTheme 桥接 theme store */}
+      <SettingDrawer
+        settings={proSettings}
+        onSettingChange={onSettingChange}
+        colorList={COLOR_LIST}
+        collapse
+        hideHintAlert
+        hideCopyButton
+        disableUrlParams
+      />
+    </>
   );
 }
