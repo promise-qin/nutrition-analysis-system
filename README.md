@@ -2,7 +2,7 @@
 
 三端互通（Web / Windows 桌面联网+离线 / 移动端）的膳食营养分析软件。以 VibeCoding（agentic engineering）方式开发，SDD 全链流程，主力工具 CodeBuddy。
 
-> **last_reviewed: 2026-12-23（C13 档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 **002-ui-design implement 全收口 11/11 并归档**：T010 终验收敛 PR #121（走查矩阵 28 组合零横滚+对比度/色盲/缩放抽检+收敛表 32 行零待验+独立证伪复审 P1×1[截图计数 8→4 张亲验修正]闭环核记 PR-121.md）+T011 归档联动（目录 git mv docs/archive/specs/002-ui-design+六处文档同步+下一步指针改 003 营养口径底座）；上一轮 2026-12-22 C13 暂存区 bump 检查入链）
+> **last_reviewed: 2026-12-25（C13 档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 **003-frontend-base spec 起草**（ADR 004 选线后的 specify 相位产出，见 specs/003-frontend-base/spec.md——前端基座 vendor/裁剪/治理接续/落位预留，营养口径底座顺延 004）；上一轮 2026-12-23 002-ui-design implement 全收口 11/11 并归档（T010 终验收敛 PR #121+T011 归档联动））
 
 远程：`https://github.com/promise-qin/nutrition-analysis-system`（私有；HTTPS + Git Credential Manager 认证）
 
@@ -42,7 +42,7 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 - 治理资产：规则 9 个（3 always + 6 agent-requested）；hook 事件 5 个；checks 脚本 7 个；memory 文件 6 个
 - 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断）
 - 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C13 + design.md lint DESIGN.md）
-- spec 相位（结构化扫描 specs/*/spec.md Status 头）：000-scaffolding=Approved
+- spec 相位（结构化扫描 specs/*/spec.md Status 头）：000-scaffolding=Approved；003-frontend-base=unknown
 - 已实建：000-scaffolding 脚手架（T1-T19 全收口）+ 001-admin-console 管理端基础（T1-T13 全收口，2026-12-18 归档 docs/archive/specs/）+ 002-ui-design 整体 UI 设计（T001-T011 全收口，2026-12-23 归档 docs/archive/specs/——令牌/DESIGN.md 防线/布局/登录页 v8/i18n 工具链落地）；待定：营养数据源技术决策（[fact:data-source]，specs/003 营养口径底座 data-model 相位前）；技术栈已定（ADR 002）
 <!-- END:GOV-FACTS -->
 
