@@ -4,7 +4,7 @@
 > 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
 > 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口由端级工程承载（web lint 已随 T11 落地 web/package.json、后端测试已随 T6 落地 OpenApiSpecTest——checks/ 侧不重复包装），CODEBUDDY §3 端级命令已随 T15 治理回填落位。
 
-> **last_reviewed: 2026-12-23（T009 回填档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：scan_hex_colors rgba 检测面边界说明入档[PR 118 复审 P2-2]；上一轮 C13 档：C13 入链+三段链表述；再前 T004/T005 引擎 3）
+> **last_reviewed: 2026-12-25（ProLayout 迁移档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：scan_hex_colors 白名单增 theme/appearance.ts[SettingDrawer 色板定义处]+C10 关联同步；上一轮 T009 档：rgba 检测面边界说明[PR 118 复审 P2-2]；再前 C13 档：C13 入链+三段链表述）
 
 ## 总入口：run_all.js（ADR 001 增补七；002 T004 起三段链）
 
@@ -22,7 +22,7 @@
 
 ## 色值扫描：scan_hex_colors.js（002 T005 / SC-001 机器化，已挂 run_all）
 
-- `node checks/scan_hex_colors.js`：扫 `web/src/**/*.{ts,tsx,css}` 中硬编码 hex 色值字面量（**精确长度正则**——3/6/8 位定长，防注释片段误伤如 dept 页 "#8980"）；白名单=令牌定义文件（`web/src/theme/tokens.ts`/`global.css`）+生成类型目录（`web/src/api/types/`）。
+- `node checks/scan_hex_colors.js`：扫 `web/src/**/*.{ts,tsx,css}` 中硬编码 hex 色值字面量（**精确长度正则**——3/6/8 位定长，防注释片段误伤如 dept 页 "#8980"）；白名单=令牌定义文件（`web/src/theme/tokens.ts`/`global.css`/`appearance.ts`[2026-12-25 布局壳迁移：SettingDrawer 官方色板定义处，色板候选值与 tokens.ts colorPrimary 同性质]）+生成类型目录（`web/src/api/types/`）。
 - CLI 退出码：0=通过；1=发现非白名单 hex（列 file:line:value）；2=读取失败（fail-closed）。零依赖纯 Node（CI 与本地同态可跑）。
 - 红绿验证法：非白名单文件临时加一处 hex（如 `const c = '#a1b2c3'`）→ exit 1 → 删除复绿（T002 夹具同款纪律，实录见 specs/002-ui-design/tasks.md T005）。
 - 已知检测面边界（PR 118 复审 P2-2 登记，2026-12-23）：rgba()/rgb() 函数式色值**不在检测面**（正则只匹配 #hex 字面量）——login 页 5 处 rgba(22,119,255,*) 属实态登记；调色决策（A1/A2/A3 定档）时须一并派生化改造，勿视为已由本脚本覆盖。

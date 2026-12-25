@@ -32,7 +32,13 @@ const SCAN_ROOT = path.join(PROJECT_DIR, 'web', 'src');
 const EXTENSIONS = new Set(['.ts', '.tsx', '.css']);
 
 // 白名单：相对 web/src 的 POSIX 路径（文件精确匹配 + 目录前缀匹配）
-const WHITELIST_FILES = new Set(['theme/tokens.ts', 'theme/global.css']);
+// theme/appearance.ts（2026-12-25 布局壳迁移）：SettingDrawer 官方色板定义处
+// ——色板候选值即令牌级数据（与 tokens.ts colorPrimary 同性质），非页面散落 hex
+const WHITELIST_FILES = new Set([
+  'theme/tokens.ts',
+  'theme/global.css',
+  'theme/appearance.ts',
+]);
 const WHITELIST_DIRS = ['api/types/'];
 
 // 精确长度 hex：3/6/8 位定长（\b 词界防 #1677FF8 之类粘连误报——9 位不命中任一长度）

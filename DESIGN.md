@@ -176,7 +176,8 @@ antd flat-first 沿用：边框与明度差承载层级，阴影仅用于真浮�
 ## Components
 
 - **页面范式**：ProTable（默认尺寸列表+筛选——001 已定型，五页均未设 size）+ ModalForm（创建/编辑弹窗）+ PageContainer（页面容器+面包屑+页头）——002 全系统一。
-- **顶栏（Header，2026-12-23 成熟范式定案）**：左信息右操作双区——左侧品牌区（渐变方标 30px[login v8 同源十字标]+系统名 14px/600+英文名 10px/uppercase/0.14em）；右侧独立小按钮（全屏[原生 Fullscreen API 双态图标]/语言/主题）+用户菜单最右（vben 垫底原则）；用户区=Avatar+昵称 pill（hover 态 rgba、.user-pill）→popupRender 身份卡（36px 头像+昵称+角色副行）+菜单（个人中心/偏好设置+divider+登出 danger 尾部——ant-design-pro 官方 AvatarDropdown 结构）；高度 56px sticky 常驻（zIndex 10，低于弹层 1050）+Sider 同步 sticky top:56 防脱节；antd 6 API 纪律：popupRender（非废弃 dropdownRender）/styles.root（非废弃 overlayStyle）/Avatar 数字 size。
+- **顶栏（Header，2026-12-23 成熟范式定案；2026-12-25 布局壳迁移 ProLayout 后由官方壳承载）**：PR #123 资产全部平移至 ProLayout 官方插槽——品牌区（渐变方标 30px[login v8 同源十字标]+系统名 14px/600+英文名 10px/uppercase/0.14em）→ `headerTitleRender`；右侧独立小按钮（全屏[原生 Fullscreen API 双态图标]/语言/主题）+用户菜单最右（vben 垫底原则）→ `actionsRender`；用户区=Avatar+昵称 pill（hover 态 rgba、.user-pill）→popupRender 身份卡（36px 头像+昵称+角色副行）+菜单（个人中心/偏好设置+divider+登出 danger 尾部——ant-design-pro 官方 AvatarDropdown 结构）；antd 6 API 纪律：popupRender（非废弃 dropdownRender）/styles.root（非废弃 overlayStyle）/Avatar 数字 size。
+- **布局壳（2026-12-25 迁移定案）**：ProLayout（pro-components v3 官方成品）承载全部壳职责——Sider 折叠（localStorage 持久化沿用）/移动端汉堡菜单（手写壳时代无）/水印（waterMarkProps 官方通道，内容=用户名）/色弱（ProLayout 全局滤镜）。002 T006b 全浅色基线经 LayoutToken 语义桥接保持（header.colorBgHeader=colorBgContainer 系，防官方默认深色顶栏回退）。外观自定义=官方 SettingDrawer 全项开放（用户拍板 2026-12-25 芋道式）：layout side/top/mix、contentWidth、fixedHeader、fixSiderbar、colorPrimary（色板=A0/A1/A2/A3 候选集+官方色板，经 appearance store→ConfigProvider seed）、colorWeak、navTheme（桥接 theme store 三态）；持久化 localStorage 'appearance'。
 - **按钮**：每表面唯一 primary；destructive 操作 danger 型+行级确认弹窗（`App.useApp().modal.confirm` 通道——静态方法不消费主题 context 的坑已规避）。
 - **四态齐备（每页面）**：首次空态（教学+主操作按钮）≠筛选空态（"清除筛选"入口）；错误态按 GOV.UK 三件套（页顶汇总可跳转+字段红边框+动词开头文案+永不清空已填内容）+重试；加载态骨架屏（形态已知）+10-15s 超时转错误。
 - **状态三重编码**：依从性分档/超限提示/风险等级一律色+形+文字三通道（badge 色档+图标+文字标签）。
@@ -211,3 +212,5 @@ antd flat-first 沿用：边框与明度差承载层级，阴影仅用于真浮�
 - [ ] Header/Sider 等布局容器内自绘文本显式 `lineHeight`（antd 布局容器行高继承陷阱——见 Do's 顶栏溢出事故纪律）
 - [ ] 走查含几何验证：文本/元素行盒边界落在容器边界内（`getBoundingClientRect` 断言，textContent 在场≠排版对）
 - [ ] 动效（如有）：回答了什么状态变化？≤300ms？只动 transform/opacity？
+- [ ] 对比度纪律（2026-12-25 起为建议级，非阻断）：SettingDrawer 全开后用户自选色可能低于 4.5:1——新页面默认配色仍按 4.5:1 设计，用户主动调整视为个人偏好
+- [ ] 布局壳相关改动：ProLayout 官方插槽承载（headerTitleRender/actionsRender/menuItemRender）不自研壳逻辑；外观设置项走 appearance store 单点

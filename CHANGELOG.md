@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-25 布局壳迁移 ProLayout+SettingDrawer 全开（引入成熟规范替代手写壳，用户两拍板）
+- **背景**：用户立硬规矩「前端功能不自研，必须用成熟规范方案引入」+发现芋道前端布局深度自定义能力（顶栏背景/字体颜色/菜单背景等）。调研实证：已装 `@ant-design/pro-components` v3 内含官方成品 ProLayout（LayoutToken 全套：header.colorBgHeader/colorHeaderTitle/sider.colorMenuBackground 等，dist 代码实读）与 SettingDrawer（设置面板，navTheme/layout/contentWidth/fixedHeader/fixSiderbar/colorPrimary/colorWeak，dist 导出表实测）——零新依赖
+- **迁移（用户拍板路线 A）**：`web/src/layouts/main.tsx` 手写壳（antd Layout.Header/Sider/Menu）→ ProLayout 官方壳；PR #123 资产全部平移官方插槽——品牌区→headerTitleRender、全屏/语言/主题按钮+用户菜单→actionsRender（vben 垫底原则维持）；Sider 折叠持久化沿用（SIDER_COLLAPSED_KEY 不换键）；菜单数据 menu.tsx 纯函数供给零改动（toMenuItems 孤儿导出随手写壳退役删除）；导航 menuItemRender 接管（react-router 7 语义归 router 不变）
+- **SettingDrawer 全开（用户拍板芋道式）**：layout side/top/mix、contentWidth、fixedHeader、fixSiderbar、colorPrimary（色板=A0/A1/A2/A3 候选并入+官方色板）、colorWeak、navTheme（桥接 theme store 三态不双写）全部开放；持久化 localStorage 'appearance'；水印走 ProLayout waterMarkProps（内容=用户名）；002 的 4.5:1 对比度强制纪律相应降级为建议级（DESIGN.md 自检清单同步）
+- **新增文件**：`web/src/theme/appearance.ts`（外观偏好 store，theme store 同型纪律）+`web/src/hooks/use-appearance.ts`（useSyncExternalStore 薄封装）；`web/src/app-root.tsx` seed.colorPrimary 动态化（appearance 派生，tokens.ts 保留默认值事实源地位）
+- **验证状态如实登记**：本会话沙箱阻断 pnpm junction 遍历（node/.NET 全报「不受信任的装入点」，junction 目标直路径可读写、CI linux symlink 正常——PR #121-#124 typecheck/build 全绿佐证），本地 tsc/build 无法执行；验证兜底=推送后 CI 三道闸（typecheck/lint/build）；dev 走查（SettingDrawer 全项/移动端汉堡菜单/深色矩阵）挂 CI 绿后进行
+
 ### Fixed — 2026-12-23 顶栏品牌名溢出根治（antd Header line-height 继承陷阱，用户实测发现）
 - **根因**：antd `Layout.Header` 样式 `lineHeight: unit(headerHeight)`（56px）按计算值被子元素继承——品牌名双行 div 未显式设行高，每行行盒 56px，双行 112px 溢出 56px 头高（实测行盒 top=-28/bottom=28+28；副行同炸）
 - **修复（根治式）**：Header 子树全部自绘文本节点显式 `lineHeight`（品牌名主行 20px/副行 14px/身份卡昵称 20px/角色 17px/pill 昵称 18px/Down 图标 14px——弹层门户节点同纪律防迁移）； Typography.Text 单行"侥幸居中"一并截断（换行即复现的假安全）
