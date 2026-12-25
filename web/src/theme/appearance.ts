@@ -101,9 +101,6 @@ export function subscribeAppearance(listener: () => void): () => void {
 
 export function changeAppearance(next: Partial<Appearance>): void {
   appearance = { ...appearance, ...next };
-  localStorage.setItem(
-    APPEARANCE_STORAGE_KEY,
-    JSON.stringify(appearance),
-  );
+  localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify(appearance));
   listeners.forEach((listener) => listener());
 }

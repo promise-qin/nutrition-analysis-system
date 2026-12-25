@@ -11,10 +11,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { ProLayout, SettingDrawer } from '@ant-design/pro-components';
-import type {
-  MenuDataItem,
-  ProSettings,
-} from '@ant-design/pro-components';
+import type { MenuDataItem, ProSettings } from '@ant-design/pro-components';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useNavigate } from 'react-router';
@@ -334,7 +331,10 @@ export function Component() {
   ).map(({ menu, path }) => ({
     path,
     name: menu.name,
-    icon: menu.icon !== undefined && menu.icon in ICON_MAP ? ICON_MAP[menu.icon] : undefined,
+    icon:
+      menu.icon !== undefined && menu.icon in ICON_MAP
+        ? ICON_MAP[menu.icon]
+        : undefined,
   }));
 
   return (
@@ -360,7 +360,10 @@ export function Component() {
         // waterMarkProps 类型不接受 false——关闭态走空对象（Watermark 内容为空即不渲染）
         waterMarkProps={
           appearance.watermark
-            ? { content: nickname || t('brand.name'), font: { color: token.colorTextTertiary } }
+            ? {
+                content: nickname || t('brand.name'),
+                font: { color: token.colorTextTertiary },
+              }
             : {}
         }
         // 品牌区插槽（PR 123 资产平移）
@@ -410,7 +413,11 @@ export function Component() {
       >
         {/* main-content 锚点：skip-link 目标落位（ProLayout children 首——
             内容容器内首位，跳过导航后焦点落主区） */}
-        <span id="main-content" tabIndex={-1} style={{ position: 'absolute' }} />
+        <span
+          id="main-content"
+          tabIndex={-1}
+          style={{ position: 'absolute' }}
+        />
         <Outlet />
       </ProLayout>
       {/* 官方设置面板（全开——2026-12-25 用户拍板芋道式）：设置项持久化走

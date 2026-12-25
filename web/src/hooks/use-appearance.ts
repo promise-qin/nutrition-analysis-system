@@ -25,9 +25,6 @@ export function useAppearance(): {
   appearance: Appearance;
   setAppearance: (next: Partial<Appearance>) => void;
 } {
-  const appearance = useSyncExternalStore(
-    subscribeAppearance,
-    getAppearance,
-  );
+  const appearance = useSyncExternalStore(subscribeAppearance, getAppearance);
   return { appearance, setAppearance: changeAppearance };
 }
