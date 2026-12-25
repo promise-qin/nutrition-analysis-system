@@ -1,6 +1,6 @@
 # Plan: 003-frontend-base（前端基座）
 
-<!-- last_reviewed: 2026-12-25 -->
+<!-- last_reviewed: 2026-12-25（严格审视修订轮：build 别名桥接/env 全景 6 字段/断链清单显式化/SQL 双表/CI 三补——用户批准全量修订） -->
 
 **Status**: Draft
 **Input**: specs/003-frontend-base/spec.md（Approved 2026-12-25，11 FR/5 SC）+ ADR 004 + 评估报告（PR #126）+ PoC 报告（PR #128）。PoC 已实证：CJK 路径五绿、admin 登录对接我方 DB、856 菜单、keep-alive PRESERVED、水印实效。
@@ -16,9 +16,9 @@
 
 ### A. vendor 引入（→ FR-001/002/007/010）
 
-1. **引入步骤**：`git rm -r web/src web/public web/package.json …`（旧 React 工程整删，api/client.ts 与 React 代码全弃——ADR 004：5,555 行转历史参考）→ 拷入 D:\poc\yudao-vue3 全量快照（含 .env 处理）→ `packageManager: pnpm@12.29.0` 改写 → `corepack pnpm install`（npmmirror 通道）→ `dev`（server 48080 活实例下 admin/admin123 登录）→ `build`。三绿为唯一验收口径（SC-001）。
+1. **引入步骤**：`git rm -r web/src web/public web/package.json …`（旧 React 工程整删，api/client.ts 与 React 代码全弃——ADR 004：5,555 行转历史参考）→ 拷入 D:\poc\yudao-vue3 全量快照（含 .env 处理）→ `packageManager: pnpm@12.29.0` 改写 → `corepack pnpm install`（npmmirror 通道）→ `dev`（server 48080 活实例下 admin/admin123 登录）→ `build`。三绿为唯一验收口径（SC-001）。**build 别名桥接（快照 scripts 实测）**：基座无裸 `build` 命令（仅 `build:local/dev/test/stage/prod` 带 --mode），web/package.json 加 `"build": "pnpm build:local"` 一行别名——spec SC-001/FR-002 与 CI 命令名零改动（用户拍板 A 案）；`dev`/`lint` 裸命令存在无需映射，`typecheck`→`ts:check` 映射见方案 10。
 2. **UPSTREAM.md 登记**（FR-010）：`web/UPSTREAM.md` 新建——基座仓 URL/commit bb3c258/版本 2026.11-snapshot/引入日期/裁剪范围/上游同步通道（advisory watch 长期循环既有）。
-3. **env 模板化**（FR-007）：`.env` 入 `.gitignore`；`.env.example` 入库——密钥字段占位符（如 `your-aes-key-here`）、`VITE_BASE_URL=http://127.0.0.1:48080` 实值默认（非机密，CODEBUDDY §3 同口径）。PoC 时 `.env` 已验证可登录（dev 起 80 端口）——plan 相位不重验，implement 按 verify 走。
+3. **env 模板化**（FR-007）：`.env` 入 `.gitignore`；`.env.example` 入库——**敏感字段全景 6 项**（快照实测，超出 AES 单项假设）：①API 加密双 KEY（`VITE_APP_API_ENCRYPT_REQUEST_KEY`/`RESPONSE_KEY`——`VITE_APP_API_ENCRYPT_ENABLE=true` 已启用，登录 PoC 实证配对成立）②`VITE_APP_BAIDU_CODE` ③`VITE_BAIDU_MAP_KEY` ④AJREPORT 双 CDN URL ⑤默认租户/账号/密码明文三行——均占位符化（上游公开样例值，属卫生动作非泄露处置）；`VITE_BASE_URL=http://127.0.0.1:48080` 实值默认（非机密，CODEBUDDY §3 同口径）。**构建模式 env 叠加口径**：`build:local` 读 `.env`+`.env.local`，`.env.prod` 同批核对占位符化。PoC 时 `.env` 已验证可登录（dev 起 80 端口）——plan 相位不重验，implement 按 verify 走。
 
 ### B. pnpm 12 升级（→ FR-002）
 
@@ -26,8 +26,8 @@
 
 ### C. 18 模块裁剪（→ FR-003/004，SC-002/003）
 
-5. **裁剪清单**（src/views 与 src/api 双侧同名目录）：ai/bpm/crm/erp/fms/hrm/im/iot/mall/member/mes/mp/oa/pay/pms/report/wms（18 个；PoC 快照实测 views 26 目录−保留 8 骨架 = 18）。**裁剪顺序**：①删 api 侧 → ②删 views 侧 → ③引用链反查（grep 被裁模块名于 src/ router/store/utils）→ ④ts:check 断链兜底修复（删对应路由映射/组件注册，禁恢复被裁模块——spec Edge Case 纪律）。
-6. **菜单数据清理**（开放问题②，FR-004）：**SQL 清 system_menu 被裁模块行**（方案对齐 PoC 实测 194 条"未找到视图组件"报错根因——DB 菜单含被裁模块 component 路径）。**对比前端容错方案**：SQL 清零后 console 报错根除（SC-003 验收唯一路径）；前端容错只遮掩报错不治根因（菜单数据与代码事实漂移永久存在），且 SQL 清理可逆（菜单数据可重导）。**SQL 清理登记**：删除语句入 `web/UPSTREAM.md` 或独立 SQL 文件，菜单重导脚本留档（上游发版对照时重放）。被否方案：前端路由注册容错过滤——遮掩根因+漂移永续。
+5. **裁剪清单**（src/views 与 src/api 双侧同名目录）：ai/bpm/crm/erp/fms/hrm/im/iot/mall/member/mes/mp/oa/pay/pms/report/wms（18 个；PoC 快照实测 views 26 目录−保留 8 骨架 = 18）。**裁剪顺序**：①删 api 侧 → ②删 views 侧 → ③引用链反查（grep 被裁模块名于 src/ router/store/utils）→ ④ts:check 断链兜底修复（删对应路由映射/组件注册，禁恢复被裁模块——spec Edge Case 纪律）。**断链面显式清单**（快照实测+社区裁剪实录参照）：`src/router/routes/modules/` 下约 13 个被裁模块文件整删（ai/ajreport/bpm/crm/fms/hrm/im/iot/mall/member/mes/oa/pay/pms.ts，external/ 下 ajreport/pms 同查）+ `src/store/modules/bpm/`（simpleWorkflow.ts）与 `src/store/modules/mall/`（kefu.ts）子目录删；社区实录的 DiyEditor(93 文件)/ToolHeader fms 引用经我方快照核对**不存在**（上游版本差异）——社区清单仅参照，断链面以我方 grep+ts:check 实测为准。**裁剪顺序纪律**（社区实证）：先删引用（路由/store/组件注册）→ ts:check 绿 → 再删目录，反向操作则断链报错时源码已不可恢复。
+6. **菜单数据清理**（开放问题②，FR-004）：**SQL 清 system_menu 被裁模块行 + system_role_menu 关联行**（方案对齐 PoC 实测 194 条"未找到视图组件"报错根因——DB 菜单含被裁模块 component 路径；role_menu 关联行不清理则 menu_id 悬空——快照关联表实况+社区裁剪实录双确认）。**对比前端容错方案**：SQL 清零后 console 报错根除（SC-003 验收唯一路径）；前端容错只遮掩报错不治根因（菜单数据与代码事实漂移永久存在），且 SQL 清理可逆（菜单数据可重导）。**SQL 清理登记**：双表 DELETE 语句入 `web/UPSTREAM.md` 或独立 SQL 文件，菜单重导脚本留档（上游发版对照时重放）。**重灌核对**（社区踩坑参照）：芋道 `spring.sql.init` 模式会重灌被删菜单——我方 server 为手动 SQL 导入（000 T4 实态）无重灌机制，tasks 留一行核对项确认即可。被否方案：前端路由注册容错过滤——遮掩根因+漂移永续。
 
 ### C2. 保留骨架加固（基础设施零自研边界守护）
 
@@ -37,7 +37,7 @@
 ### D. 治理链接续（→ FR-008，SC-004）
 
 9. **scan_hex_colors 适配**：白名单路径加 `.vue` 后缀扫描+EP 变量族豁免（`--el-color-*`/`--el-*` 形态）+002 token 值平移后基座文件白名单（layout/theme 相关）。**002 token 平移**：DESIGN.md token 值（色/字体）经 EP CSS 变量族（elColorPrimary `--el-color-primary` 族）平移——**值不变机制重写**（002 本就抄 antd 默认值，#1677FF 与 EP 主色一致——评估报告 §4 实锚），DESIGN.md 机制段改写属治理联动任务。
-10. **CI frontend job 映射**：CI 三步（install+类型/lint/build）命令映射基座脚本形态——基座脚本名核对（`ts:check`/`lint`/`build` vs 现行 CI 的 `typecheck`/`lint`/`build`），`.github/workflows/ci.yml` 对应行改写。**开链即绿纪律**：CI 改动 PR 内先本地全绿再推。
+10. **CI frontend job 映射**：CI 三步（install+类型/lint/build）命令映射基座脚本形态——基座脚本名核对（`ts:check`/`lint`/`build` vs 现行 CI 的 `typecheck`/`lint`/`build`），`.github/workflows/ci.yml` 对应行改写。**三处补齐**（严格审视发现）：①**node 22→24**——frontend job 钉 `node-version: '22'` 浮动 tag 可解析到 22.x 早期，基座 engines `^22.22.1 || >=24.11.0` 冲突红（本机 v24.16 满足但 CI 未核对）；②**stylelint 映射**——基座 `lint` 为 eslint+stylelint+prettier 三件套（我方现状两件），CI 映射时核实 `lint` 裸命令已含三件（基座 lint 脚本串联三 check，无需单列）；③`typecheck`→`ts:check` 映射落实（build 别名桥接见方案 1）。**开链即绿纪律**：CI 改动 PR 内先本地全绿再推。
 11. **15 文件治理联动**（ADR 004 后果⑤清单）：ADR 002 增补注记/constitution Tech Stack/CODEBUDDY §2/§3/frontend-web.md 全文重写/DESIGN.md 机制段/pending-rules 三条销项/…（全清单 ADR 004 后果⑤原文）——**统一落在 tasks 的独立任务**（治理联动任务），不混入 vendor/裁剪任务。
 12. **gen:api 类型管线双轨**（spec 假设层已定）：openapi-typescript 生成类型保留（纯 TS 跨框架）+基座手写 VO 惯例并存——`web/src/api/types/` 生成目录保留，基座手写接口用基座惯例。双轨不强制同步（基座 API 层与生成类型各自独立），gen:api/check:api 命令保留挂 CI。
 
@@ -70,3 +70,4 @@
 - **被否方案**：①前端容错过滤菜单（遮掩根因——方案 6 已否）；②React 保留+ProLayout 迁移（PR #125 已 close 不合并——多标签页无成熟整件结构性出局，ADR 004 重审记录在案）；③vben 线（CJK 红须出仓——破坏单仓治理）。
 - **治理联动 15 文件**（ADR 004 后果⑤）：独立任务承载防 vendor PR 臃肿；CODEBUDDY.md:6 滞后表述（003-营养口径底座→实为 003-frontend-base）在该任务收口。
 - **PR #128 附录环境注记**：基座 dev 起 80 端口（PoC 口径），本仓 dev 口径以基座 vite config 为准——implement 相位核对并登记（不影响验收：登录链路已实测）。
+- **裁剪方法论锚点**（社区成熟实践调研，2026-12-25）：三态模型（启用/保留不启用/归档）中我方选"归档+快照可逆"——比社区"留目录注释"更彻底，可逆性靠完整快照源+git 历史双保险；裁剪顺序纪律（先删引用后删目录）已入方案 5；依赖表死重（tinymce/bpmn-js/dhtmlx-gantt/codemirror 等随 18 模块变孤儿）属 004 评估项不阻塞本功能（手术边界原则，form-create 被 infra/build 使用须留）。
