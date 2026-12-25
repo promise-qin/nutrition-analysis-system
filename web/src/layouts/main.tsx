@@ -23,7 +23,7 @@ import { useLocale } from '../hooks/use-locale';
 import { useTheme } from '../hooks/use-theme';
 import { useAppearance, COLOR_LIST } from '../hooks/use-appearance';
 import { useDocumentTitle } from '../hooks/use-document-title';
-import { filterMenuTree } from './menu';
+import { filterMenuTree, ICON_MAP } from './menu';
 import type { ThemePreference } from '../theme';
 
 // 001 T3-T6 / 002 T006b-T008 / 顶栏成熟范式（PR 123）：历史壳为 antd Layout
@@ -324,17 +324,17 @@ export function Component() {
     setAppearance(next);
   };
 
-  // 菜单数据：menu.tsx 纯函数供给（白名单过滤，零改动）→ MenuDataItem 形状
-  // （key→path、label→name 映射；icon 已是 ReactNode 直接透传）
+  // 菜单数据：menu.tsx 纯函数供给（白名单过滤+ICON_MAP 图标映射，零改动核心逻辑）
+  // → MenuDataItem 形状（path/name/icon——icon 经 ICON_MAP 静态映射为 ReactNode）
   const menuData: MenuDataItem[] = (
     filterMenuTree(permissionInfo?.menus) as {
-      menu: { name: string; icon?: React.ReactNode };
+      menu: { name: string; icon?: string };
       path: string;
     }[]
   ).map(({ menu, path }) => ({
     path,
     name: menu.name,
-    icon: menu.icon,
+    icon: menu.icon !== undefined && menu.icon in ICON_MAP ? ICON_MAP[menu.icon] : undefined,
   }));
 
   return (
@@ -356,11 +356,12 @@ export function Component() {
         fixedHeader={appearance.fixedHeader}
         fixSiderbar={appearance.fixSiderbar}
         navTheme={preference === 'dark' ? 'realDark' : 'light'}
-        // 水印（官方成品——开关走 appearance；内容=用户名，医疗 B 端合规诉求）
+        // 水印（官方成品——开关走 appearance；内容=用户名，医疗 B 端合规诉求）。
+        // waterMarkProps 类型不接受 false——关闭态走空对象（Watermark 内容为空即不渲染）
         waterMarkProps={
           appearance.watermark
             ? { content: nickname || t('brand.name'), font: { color: token.colorTextTertiary } }
-            : false
+            : {}
         }
         // 品牌区插槽（PR 123 资产平移）
         headerTitleRender={() => brandArea}

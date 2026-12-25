@@ -18,7 +18,7 @@ import type { MenuVO } from '../api';
 // 未识别 icon 无图标兜底（不报错）；002+ 菜单大增时再评估 Iconify 本地集（芋道同款方案）。
 // 布局壳迁移 ProLayout（2026-12-25）：antd Menu items 转换层（toMenuItems）随
 // 手写壳退役删除——ProLayout 直接消费 MenuDataItem（main.tsx 内 menuData 映射），
-// 本模块回归纯过滤职责（filterMenuTree 是唯一导出）。
+// filterMenuTree/ICON_MAP 是本模块导出（映射表由 main.tsx menuData 消费）。
 
 /** 渲染白名单：与 T3 静态路由注册表逐一对齐（种子 system_menu path 实证） */
 const RENDER_WHITELIST = new Set([
@@ -29,8 +29,8 @@ const RENDER_WHITELIST = new Set([
   '/system/tenant/package',
 ]);
 
-/** Iconify 字符串 → antd 图标静态映射（白名单内全集） */
-const ICON_MAP: Record<string, ReactNode> = {
+/** Iconify 字符串 → antd 图标静态映射（白名单内全集——main.tsx menuData 消费） */
+export const ICON_MAP: Record<string, ReactNode> = {
   'ep:tools': <TeamOutlined />, // 系统管理（顶级目录）
   'ep:avatar': <UserOutlined />, // 用户管理
   'ep:user': <IdcardOutlined />, // 角色管理
