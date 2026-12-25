@@ -2,7 +2,7 @@
 
 <!-- last_reviewed: 2026-12-25 -->
 
-**Status**: Draft
+**Status**: Approved（2026-12-25 用户评审批准——本会话逐节评审+架构换轨重审后拍板；开放问题①已闭合）
 **Created**: 2026-12-25
 **Feature Branch**: agent/003-specify
 **Input**: 用户约束"严格要求不使用自研代码，全部引入成熟规范的实现"→ADR 004 选线引入 yudao-ui-admin-vue3（Vue3+Element Plus，vendor 进本仓替换现有 React 前端）
@@ -71,7 +71,7 @@ As a 营养功能开发者，I want `src/views/nutrition/` 目录骨架与菜单
 ## Edge Cases
 
 - pnpm 12 升级基座（基座钉 10.28.0）失败（install/dev/build 任一红）：**系统应**停下回报用户重拍，不静默降级回 10.x（ADR 004 既定纪律）
-- 基座 `.env` 含 AES 密钥样例与默认租户配置：入库前**必须**模板化 `.env.example`（真实值不入库——安全红线），`[NEEDS CLARIFICATION: .env 是否保留 VITE_BASE_URL 指向 48080 作为默认开发配置]`
+- 基座 `.env` 含 AES 密钥样例与默认租户配置：入库前**必须**模板化 `.env.example`（真实值不入库——安全红线）；`.env.example` 默认值含 `VITE_BASE_URL=http://127.0.0.1:48080`（非机密，与 CODEBUDDY §3 后端开发端口口径一致——2026-12-25 用户拍板"URL 入库、密钥占位"）；AES 密钥与默认租户配置一律占位符化
 - 裁剪引发隐藏断链（动态组件 import/api 模块互引）：**若** ts:check 报断链，**系统应**按引用链反查修复（删对应路由映射/菜单 mock），禁止为通过检查恢复被裁模块
 - 菜单数据与代码裁剪错配（DB 菜单含被裁模块 component 路径）：登录后 console 将报"未找到视图组件"（PoC 实见过 194 条）——plan 相位需定清理方案（SQL 清菜单或前端容错），spec 验收=登录后 console 零此类报错
 - 上游同步（芋道月度发版）与裁剪版基座的冲突：本 spec 范围内**不处理**（advisory watch 长期循环待办既有），UPSTREAM.md 登记快照基线即可
@@ -115,5 +115,5 @@ As a 营养功能开发者，I want `src/views/nutrition/` 目录骨架与菜单
 
 ## 开放问题
 
-- [NEEDS CLARIFICATION]：.env 默认配置保留范围（VITE_BASE_URL 指向 48080 是否作为入库默认值——涉开发体验与安全边界平衡）
+- ~~[NEEDS CLARIFICATION]：.env 默认配置保留范围~~ → **已闭合（2026-12-25 用户拍板）**：`VITE_BASE_URL=http://127.0.0.1:48080` 作 `.env.example` 入库默认值（非机密，与 CODEBUDDY §3 后端口径一致）；AES 密钥/默认租户配置占位符化（FR-007 红线口径不变）
 - [NEEDS CLARIFICATION]：菜单数据清理方案（SQL 清 system_menu 被裁模块行 vs 前端路由注册容错过滤——plan 相位定，影响 FR-004 验收路径）
