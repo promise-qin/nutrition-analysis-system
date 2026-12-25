@@ -3,7 +3,7 @@
 > 本文件是 AI 的主事实源：每次对话自动加载。目标 ≤200 行，只放"每任务都需要"的内容。
 > 注：本文件存在时 AGENTS.md 不被读取；@导入最多 5 层。
 
-> **last_reviewed: 2026-12-23（C13 档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 **002-ui-design 收口归档**：implement 11/11 全完成（T010 终验收敛 PR #121+T011 归档联动），specs/002-ui-design → docs/archive/specs/002-ui-design；上一轮 002 T004 引擎 3+4.2b 指针；下一个功能 003-营养口径底座，数据源闸门 [fact:data-source] 挂 data-model 相位前）
+> **last_reviewed: 2026-12-25（C13 档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 **ADR 004 选线落地**：前端基座换 yudao-ui-admin-vue3（"基础设施零自研"约束，vendor 进本仓，React 5,555 行弃用）；编号改写 003=前端基座、营养口径底座顺延 004，[fact:data-source] 闸门随挂 004 data-model 相位前；上一轮 002-ui-design 收口归档；ADR 002 决策 2 已翻案见 docs/decisions/004-frontend-base-vue3.md）
 
 ## 1. 项目定位
 
