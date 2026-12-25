@@ -53,7 +53,8 @@ function collectFacts() {
       if (!d.isDirectory() || d.name === '_templates') continue;
       const specPath = path.join(specsDir, d.name, 'spec.md');
       if (!fs.existsSync(specPath)) continue;
-      const head = fs.readFileSync(specPath, 'utf8').split(/\r?\n/).slice(0, 4).join('\n');
+      // 扫描窗对齐 _templates spec.md 结构（Status 位于头部注释区之后，前 4 行不够）
+      const head = fs.readFileSync(specPath, 'utf8').split(/\r?\n/).slice(0, 12).join('\n');
       const status = (head.match(/\*\*Status\*\*:\s*(\w+)/) || [])[1] || 'unknown';
       specPhases.push(`${d.name}=${status}`);
     }

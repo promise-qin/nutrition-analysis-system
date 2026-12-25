@@ -33,6 +33,7 @@
 - 事实源：settings.json/rules frontmatter/checks 清单/HARD_BLOCK/memory 清单——结构化可读，非散文。
 - C5 货币性检查：干跑比对现文件，事实变了忘更新即 error（被 commit 门禁拦）。
 - 2026-12-18：GOV-FACTS"已实建/待定"行随 001 归档+顺序改写实调（001 补入已实建并标注归档；数据源闸门 specs/002→003 顺延——002 让位整体 UI 设计，用户拍板）。
+- 2026-12-25：spec 相位扫描窗修复（Status 头扫描 slice(0,4)→slice(0,12)——_templates spec.md 结构中 Status 位于头部注释区之后，4 行窗漏扫致 003 显 unknown；003 spec Status 翻转 Approved 时激活发现，镜像已再生成核对）。
 
 ## 租户隔离验证：tenant_isolation.js（001 T12 / FR-007 / SC-002）
 
