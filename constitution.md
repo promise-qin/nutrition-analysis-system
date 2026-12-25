@@ -38,7 +38,7 @@
 
 ## Tech Stack
 
-已定（ADR 002，2026-12-04）：后端芋道 RuoYi-Vue-Pro（Java，MIT）+MySQL；前端 React+antd 6+Vite SPA；桌面 Electron（差分更新+境内私有更新服务器）；小程序原生微信；部署境内云+Docker Compose；API 契约=OpenAPI 构建期落盘→前端类型生成+CI 强制同步；工程=芋道 Maven 原生+前端 pnpm 独立（OpenAPI 串联）。完整决策链（两次反转）、依据分层与风险缓解纪律见 `docs/decisions/002-tech-stack.md`。
+已定（ADR 002，2026-12-04；**前端已由 ADR 004 翻案，2026-12-25**）：后端芋道 RuoYi-Vue-Pro（Java，MIT）+MySQL；前端 yudao-ui-admin-vue3 基座（Vue3+Element Plus，vendor 进本仓，基础设施零自研——用户约束）；桌面 Electron（差分更新+境内私有更新服务器，渲染层论证随前端换代留切片 3 重开）；小程序原生微信；部署境内云+Docker Compose；API 契约=OpenAPI 构建期落盘→前端类型生成+CI 强制同步；工程=芋道 Maven 原生+前端 pnpm 独立（OpenAPI 串联）。完整决策链（两次反转+前端翻案）、依据分层与风险缓解纪律见 `docs/decisions/002-tech-stack.md` 与 `docs/decisions/004-frontend-base-vue3.md`。
 
 ## 文档即活工件
 
