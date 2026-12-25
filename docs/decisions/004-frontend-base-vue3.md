@@ -7,6 +7,8 @@
 
 ADR 002 决策 2（React+antd 6+ProComponents）运行 21 天后，用户于 2026-12-25 立下**决定性新约束：严格要求不使用自研代码，全部引入成熟规范的实现**（边界经确认：基础设施——布局/标签栏/keep-alive/主题/请求层——零自研；营养业务页基于基座自写，任何路线绕不开）。同日完成三线全量评估（`docs/research/frontend-base-migration-evaluation.md`，PR #126）与 T-E 双线 PoC（`docs/research/frontend-base-poc-report.md`，PR #128）。
 
+**换轨正确性重审记录（2026-12-25，spec 评审门时用户发起）**：①当初 ADR 002 的反 Vue 论据打的是 ant-design-vue 库的冻结（4.2.6 两年无新版），对本决策选用的 Element Plus 不适用——翻案未推翻原证据，是换了证据的适用对象；②在四约束（本仓单仓/CJK 路径/多标签页一票项/基础设施零自研）下 ① 线为唯一可行线（②vben CJK 实证红须出仓、③antd-pro 一票项无成熟整件）——本决策是约束推导的结果而非偏好选择；③用户确认两前提成立（多标签页为硬需求、零自研为长期立场），换轨"正确"判定闭合；④三端影响停在论证层：桌面 Electron 壳决策全部不变（渲染层论证重开挂切片 3，FR-08-03 一致性不降级），小程序当前零影响（本就原生起步，Taro 同构顺路失效但 uni-app 成新同构候选、选项集不缩），三端公共资产（OpenAPI 契约/类型管线/server/token 值）不动；⑤证伪条件四条留 003/004 观测：pnpm 12 升级无解红、裁剪断链修复超 2 周、EP 在营养业务复杂表格/表单联动场景覆盖不足、上游 breaking 频率吞掉开箱收益。
+
 ## 决策
 
 **引入 yudao-ui-admin-vue3（Vue3+Element Plus+vite，芋道官方主力前端）为前端基座，vendor 进本仓 web/，替换现有 React 前端（5,555 行弃用）。**
