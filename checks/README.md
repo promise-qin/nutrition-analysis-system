@@ -4,7 +4,7 @@
 > 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
 > 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口由端级工程承载（web lint 已随 T11 落地 web/package.json、后端测试已随 T6 落地 OpenApiSpecTest——checks/ 侧不重复包装），CODEBUDDY §3 端级命令已随 T15 治理回填落位。
 
-> **last_reviewed: 2026-12-26（公开窗口 CI 修复档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：scan_hex 白名单 EP 基座占位重映射[公开窗口 CI 止血，T004/T005 承载终态]；上一轮 000-scaffolding 归档联动[render_facts.js 事实行 000 条目追加归档注——git mv 同批联动；顺带清 C4b 落后 warn]）
+> **last_reviewed: 2026-12-26（复审修复档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：scan_hex 白名单 util.ts 改行级豁免[HTML 实体假阳性，复审 P2]；上一轮公开窗口 CI 修复[scan_hex 白名单 EP 基座占位重映射止血，T004/T005 承载终态]）
 
 ## 总入口：run_all.js（ADR 001 增补七；002 T004 起三段链）
 
@@ -22,7 +22,7 @@
 
 ## 色值扫描：scan_hex_colors.js（002 T005 / SC-001 机器化，已挂 run_all）
 
-- `node checks/scan_hex_colors.js`：扫 `web/src/**/*.{ts,tsx,css}` 中硬编码 hex 色值字面量（**精确长度正则**——3/6/8 位定长，防注释片段误伤如 dept 页 "#8980"）；白名单=令牌定义文件+生成类型目录（`web/src/api/types/`）。**2026-12-26 状态（003 T001 换轨后）**：React 时代令牌文件 web/src/theme/tokens.ts 与 global.css 已随换轨不存在——白名单已重映射到 EP 基座占位落点（`styles/` 整目录+6 个基座框架层文件：app.ts store 默认色/color.ts EP 主题工具/captcha util/main.ts/echarts-data.ts/util.ts，126 处收敛 0 红——**仓库公开窗口 CI 止血**，2026-12-26）；扩展名 .vue/.scss 适配（实测红面 126→180）与 token 平移后正式终态仍由 **003 T004/T005 承载**。
+- `node checks/scan_hex_colors.js`：扫 `web/src/**/*.{ts,tsx,css}` 中硬编码 hex 色值字面量（**精确长度正则**——3/6/8 位定长，防注释片段误伤如 dept 页 "#8980"）；白名单=令牌定义文件+生成类型目录（`web/src/api/types/`）。**2026-12-26 状态（003 T001 换轨后）**：React 时代令牌文件 web/src/theme/tokens.ts 与 global.css 已随换轨不存在——白名单已重映射到 EP 基座占位落点（`styles/` 整目录+5 个基座框架层文件：app.ts store 默认色/color.ts EP 主题工具/captcha util/main.ts/echarts-data.ts，126 处收敛 0 红——**仓库公开窗口 CI 止血**，2026-12-26；utils/util.ts:136 的 `&#039;` 系 HTML 单引号实体假阳性，**行级豁免**处理[整文件入白偏宽——业务侧将来加真 hex 会漏检]）；扩展名 .vue/.scss 适配（实测红面 126→180）与 token 平移后正式终态仍由 **003 T004/T005 承载**。
 - CLI 退出码：0=通过；1=发现非白名单 hex（列 file:line:value）；2=读取失败（fail-closed）。零依赖纯 Node（CI 与本地同态可跑）。
 - 红绿验证法：非白名单文件临时加一处 hex（如 `const c = '#a1b2c3'`）→ exit 1 → 删除复绿（T002 夹具同款纪律，实录见 specs/002-ui-design/tasks.md T005）。
 - 已知检测面边界（PR 118 复审 P2-2 登记，2026-12-23）：rgba()/rgb() 函数式色值**不在检测面**（正则只匹配 #hex 字面量）——login 页 5 处 rgba(22,119,255,*) 属实态登记；调色决策（A1/A2/A3 定档）时须一并派生化改造，勿视为已由本脚本覆盖。

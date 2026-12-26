@@ -21,7 +21,7 @@ concurrency:
 jobs:
   # job1 治理面：双引擎检查链（agentsmd-lint + doc_consistency C1-C13）
   # fetch-depth: 0（2026-12-26）：C4b 日期比对需真实"最后提交日"——浅克隆下所有
-  # 文件最后提交日=HEAD 日期，C4b 批量误报（14 文件假红，公开窗口 CI 实测）。
+  # 文件最后提交日=HEAD 日期，C4b 批量误报（旧 run 实测 21 文件假红，公开窗口 CI）。
   checks:
     name: 治理检查（run_all）
     runs-on: ubuntu-latest
@@ -65,12 +65,15 @@ jobs:
           zizmor --persona pedantic --format plain .github/workflows/
 
   # job3 秘密扫描：gitleaks 二进制直跑（2026-12-26 修复——仓库公开窗口 CI 止血）
-  # 弃 gitleaks-action 的根因：action 的 PR 路径计算 commit range <first>^..<last>，
-  # 仓库首 commit 无 parent → git log 写 stderr → 扫描以 "failed to scan Git repository
-  # error=stderr is not empty" 中断（sarif 零 finding、scanned ~0 bytes——非真实泄露）。
-  # 成熟方案参照 barbican ADR 0007：二进制直跑+版本与 SHA256 双钉版，全历史扫描
-  # （gitleaks git --redact --no-banner .），不再依赖 action 的 range 计算。
-  # PR 增量全历史扫描见 security-weekly.yml（既有全历史周扫通道不变）。
+  # 弃 gitleaks-action 的实证：旧 run 失败形态 "failed to scan Git repository
+  # error=stderr is not empty"（sarif 零 finding、scanned ~0 bytes——无泄露检出
+  # 证据，exit code 形态非 leaks detected）。失败 range 首端 commit 有 parent 且
+  # 本地同款 git log 命令复现成功——**真实根因未定位**（疑似 runner 环境差异，
+  # gitleaks-action issue 层面的 stderr 污染），换二进制直跑为**规避性修复**
+  # （barbican ADR 0007 同款形态：二进制直跑+双钉版+全历史 gitleaks git
+  # --redact --no-banner .，不再依赖 action 的 range 计算）。
+  # PR 增量全历史扫描见 security-weekly.yml（schedule/workflow_dispatch 路径
+  # 不构造 range，不受影响——通道不变）。
   gitleaks:
     name: 秘密扫描（gitleaks）
     runs-on: ubuntu-latest

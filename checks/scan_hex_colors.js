@@ -46,9 +46,12 @@ const WHITELIST_FILES = new Set([
   'components/captcha/utils/util.ts',
   'main.ts',
   'views/home/echarts-data.ts',
-  'utils/util.ts',
 ]);
 const WHITELIST_DIRS = ['styles/', 'api/types/'];
+// 已知假阳性行级豁免（复审 P2 发现，2026-12-26）：utils/util.ts:136 的 &#039;
+// 系 HTML 单引号实体被 3 位定长正则误判——整文件入白偏宽（业务侧将来在该文件
+// 加真 hex 会漏检），改行级精确豁免（该文件其余行仍受检）。
+const WHITELIST_FILE_LINES = { 'utils/util.ts': new Set([136]) };
 
 // 精确长度 hex：3/6/8 位定长（\b 词界防 #1677FF8 之类粘连误报——9 位不命中任一长度）
 const HEX_PATTERN = /#[0-9a-fA-F]{3}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{8}\b/g;
@@ -99,8 +102,10 @@ function collectHexFindings(projectDir) {
       return { status: 'read-error', file: full, message: e.message };
     }
     const lines = text.split(/\r?\n/);
+    const lineWhitelist = WHITELIST_FILE_LINES[relPosix];
     for (let i = 0; i < lines.length; i++) {
       HEX_PATTERN.lastIndex = 0;
+      if (lineWhitelist && lineWhitelist.has(i + 1)) continue; // 已知假阳性行（HTML 实体等）
       let m;
       while ((m = HEX_PATTERN.exec(lines[i])) !== null) {
         findings.push({ file: path.relative(projectDir, full).split(path.sep).join('/'), line: i + 1, value: m[0] });
