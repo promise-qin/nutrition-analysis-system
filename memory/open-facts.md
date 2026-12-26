@@ -16,5 +16,6 @@
 | mini-program-scheme | 小程序扫码看报告功能点级方案（鉴权/医疗类目/同意/审计） | open | — | — |
 | body-composition-iface | 体成分程序厂商接口形态与集成方案 | open | — | — |
 | mini-program-multi-platform | 小程序双端架构（原生双写 vs 迁 Taro） | open | — | — |
+| repo-visibility | 仓库可见性公开窗口（结束时改回私有） | open | 触发：项目结束时（用户 2026-12-26 指令——公开目的为让 CI 生效；项目收尾时执行 `gh repo edit --visibility private --accept-visibility-change-consequences` 后本表翻 decided） | — |
 
-<!-- last_reviewed: 2026-12-25（data-source 触发随 004 顺延实调——ADR 004 前端基座占 003；T15 时点：scaffolding-000 翻 decided） -->
+<!-- last_reviewed: 2026-12-26（repo-visibility 挂起承诺登记档——仓库公开窗口） -->

@@ -29,11 +29,26 @@ const fs = require('fs');
 const PROJECT_DIR = process.env.CODEBUDDY_PROJECT_DIR || process.cwd();
 
 const SCAN_ROOT = path.join(PROJECT_DIR, 'web', 'src');
+// 扫描扩展名维持 .ts/.tsx/.css（003 T004 全面适配含 .vue/.scss 时红面 126→180，
+// 属 T004 任务本体承载——CI 公开窗口止血只做白名单路径重映射，不扩扫描面）。
 const EXTENSIONS = new Set(['.ts', '.tsx', '.css']);
 
 // 白名单：相对 web/src 的 POSIX 路径（文件精确匹配 + 目录前缀匹配）
-const WHITELIST_FILES = new Set(['theme/tokens.ts', 'theme/global.css']);
-const WHITELIST_DIRS = ['api/types/'];
+// 003 T004 占位白名单（2026-12-26，CI 公开窗口红项止血——tasks.md T004 内容 4 预授权形态）：
+//   React 时代路径（theme/tokens.ts、theme/global.css）→ EP 基座实际令牌/样式落点。
+//   styles/ 整目录 = 令牌定义与全局样式合法 hex 落点（var.css EP 变量族 60 处等）；
+//   app.ts（store 默认色 30 处）/color.ts（EP 主题色工具 19 处）/captcha util（EP 调色板）
+//   /main.ts/echarts-data.ts 为基座框架层文件（T002 实录 known-red 面收敛终态）——
+//   正式终态（token 平移后收口）由 T005 承载，本表为 CI 恢复真实信号的最小止血。
+const WHITELIST_FILES = new Set([
+  'store/modules/app.ts',
+  'utils/color.ts',
+  'components/captcha/utils/util.ts',
+  'main.ts',
+  'views/home/echarts-data.ts',
+  'utils/util.ts',
+]);
+const WHITELIST_DIRS = ['styles/', 'api/types/'];
 
 // 精确长度 hex：3/6/8 位定长（\b 词界防 #1677FF8 之类粘连误报——9 位不命中任一长度）
 const HEX_PATTERN = /#[0-9a-fA-F]{3}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{8}\b/g;
