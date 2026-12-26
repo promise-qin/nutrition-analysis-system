@@ -36,7 +36,26 @@
 
 ### Phase 2 裁剪
 
-- [ ] T002 模块裁剪与断链修复 → verify: `cd web && grep -rlEw "(ai|bpm|crm|erp|fms|hrm|im|iot|mall|member|mes|mp|oa|pay|pms|report|wms)" src/ --include="*.ts" --include="*.vue"` 零输出（词界版——复审实测：无 `-w` 时 71/81 文件因 `email`/`import`/`main` 等子串误报；带 `-w` 实测 23 文件全为真实模块引用，裁后应零；命中白名单外部残留时逐项人工核对登记）+ `corepack pnpm ts:check && corepack pnpm build` 双绿（FR-003——src/ 全域口径，与 spec 独立测试同）+ `find src -type f | wc -l` 实测计数登记（SC-002 量级锚 ≤1,200，基线 3,806）          <!-- blocked by: T001 -->
+- [x] T002 模块裁剪与断链修复 → verify: `cd web && grep -rlEw "(ai|bpm|crm|erp|fms|hrm|im|iot|mall|member|mes|mp|oa|pay|pms|report|wms)" src/ --include="*.ts" --include="*.vue"` 零输出（词界版——复审实测：无 `-w` 时 71/81 文件因 `email`/`import`/`main` 等子串误报；带 `-w` 实测 23 文件全为真实模块引用，裁后应零；命中白名单外部残留时逐项人工核对登记）+ `corepack pnpm ts:check && corepack pnpm build` 双绿（FR-003——src/ 全域口径，与 spec 独立测试同）+ `find src -type f | wc -l` 实测计数登记（SC-002 量级锚 ≤1,200，基线 3,806）          <!-- blocked by: T001 -->
+
+  **verify 实录（2026-12-26，implement）**：
+  - **词界 grep**：唯一残余命中 `src/api/types/index.ts`——openapi-typescript 从后端契约黄金文件生成的类型目录（被裁模块的后端 API 契约仍完整在 openapi.json，再生成必然出现），属**生成产物白名单残留**（T004 白名单路径含 api/types/，SC 语义不适用）；除此之外 src/ 零命中。captcha verify.vue 的 base64 假阳性（`Biz` 前缀 import 误报）实测无 constants 导入。
+  - **双绿**：ts:check 绿（断链仅 1 处：tool-header.vue FmsAccountSetSwitch 导入，删导入+渲染两行闭合）；build 绿（rolldown 58s→27s 二跑缓存态，dist/index.html 落盘且被 .gitignore 正确覆盖——dist/ajreport、dist/tinymce 为基座 public/ 静态资源拷贝，非模块代码）。
+  - **文件计数**：`find src -type f | wc -l` = **560**（SC-002 量级锚 ≤1,200 达标，基线 3,806 → 收敛 85%）。
+  - **lint**：绿（eslint+stylelint+prettier 三件套；T001 预告的 hrm Prettier 红随模块删除自消）。
+  - **run_all**：exit 1 唯一红=scan_hex known-red（PR #133 基线 105 文件 803 处 → 裁剪后 269 文件 126 处，全部位于保留框架层，红项大幅收敛无新增，T004 承载不变）；agentsmd-lint 绿+doc_consistency 绿（2 warning 观察期）；design-md-lint 降级 warn（T005 承载不变）。
+  - **断链修复实录（超出"删引用"预判的触碰面，均属"删对应组件注册/工具引用"范畴）**：
+    1. tool-header.vue：FmsAccountSetSwitch 导入+渲染（fms 账套切换挂顶栏）+ IM 聊天入口整链（im computed/goToChat 渲染块/router+openWindow 孤儿导入——目标路由 ImHome 已裁）
+    2. app.ts store：im 特性四点（type/state/getIm/setIm）——IM 入口在顶栏死链后整特性无消费者
+    3. interface-display.vue：im 开关（script+template）+setting.vue 复制配置 im 行——同一特性在设置面板的残留
+    4. external/ 路由目录整体删除（仅含 ajreport/pms 两分享页，import.meta.glob 目录空转安全）+permission.ts 白名单 '/pms/kb/document/share' 行+publicRouteNames 'ReportAjShareLink' 条目
+    5. biz-*-enum.ts 16 个孤儿枚举删除+constants/index.ts 聚合桶 19→3 行（保留 infra/system/dict）——保留代码零引用实证后删
+    6. home/index.vue 快捷入口 5 张死链卡片（商城/AI/ERP/CRM/IoT→仅留首页）+项目卡片 yudao-mall-uniapp 一项（演示数据指涉已裁模块）
+    7. demo03（erp 主子表演示页）：views/infra/demo/demo03+api/infra/demo/demo03 双侧删除（demo01/02 与 erp 无关保留）——词界 grep 唯一非生成目录真实命中，属 spec"17 模块"名义范围外的裁剪模块联动数据
+    8. login-form.vue 外包咨询二维码链接删除（static.yudao.iocoder.cn 死链指涉）+router-helper.ts 注释三处 ajreport 排除规则与示例路径改写（glob 排除清单指向已删目录，一并失效）
+  - **tags-view 保留确认**：骨架 8 目录+框架层一行未动，tags-view 随基座继承（T001 走查已见渲染），pending-rules #23 本任务销项 ✓。
+  - **实施偏差登记（2 项，均如实）**：①tasks 内容 1 预告的 external/ 子目录下 ajreport/pms 实测为 `src/router/routes/external/` 独立目录（非 modules/ 子目录）——处置等价（删除），路径表述以实态为准；②store/modules/bpm 首查 ls 红为相对路径计算错误（cd 深度差一层），目录实际存在已删——无实质偏差。
+  - **main 归位插曲（本任务前置择机重试成功）**：github.com 冷窗口恢复 → stash 裁剪改动 → main merge --ff-only 711d1caa（PR #134）→ 回分支 rebase → stash pop 恢复 3,258 删除态完好，ts:check 复绿确认。
 
   内容（plan 方案 5+裁剪顺序纪律）：
   1. **先删引用后删目录**（社区实证纪律，反向操作断链报错时源码不可恢复）：①删 `src/router/routes/modules/` 下被裁模块路由文件（快照实测 14 个：ai/ajreport/bpm/crm/fms/hrm/im/iot/mall/member/mes/oa/pay/pms.ts，external/ 下 ajreport/pms 同查）→②删 `src/store/modules/bpm/`（simpleWorkflow.ts）与 `src/store/modules/mall/`（kefu.ts）→③`ts:check` 断链兜底修复（删对应组件注册/工具引用——社区实录的 DiyEditor/ToolHeader 经我方快照核对不存在，断链面以我方 grep+ts:check 实测为准，禁恢复被裁模块——spec Edge Case ③ 纪律）→④删 `src/views/` 与 `src/api/` 双侧 17 同名目录
