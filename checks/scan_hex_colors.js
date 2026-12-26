@@ -33,13 +33,11 @@ const SCAN_ROOT = path.join(PROJECT_DIR, 'web', 'src');
 // 属 T004 任务本体承载——CI 公开窗口止血只做白名单路径重映射，不扩扫描面）。
 const EXTENSIONS = new Set(['.ts', '.tsx', '.css']);
 
-// 白名单：相对 web/src 的 POSIX 路径（文件精确匹配 + 目录前缀匹配）
-// 003 T004 占位白名单（2026-12-26，CI 公开窗口红项止血——tasks.md T004 内容 4 预授权形态）：
-//   React 时代路径（theme/tokens.ts、theme/global.css）→ EP 基座实际令牌/样式落点。
-//   styles/ 整目录 = 令牌定义与全局样式合法 hex 落点（var.css EP 变量族 60 处等）；
-//   app.ts（store 默认色 30 处）/color.ts（EP 主题色工具 19 处）/captcha util（EP 调色板）
-//   /main.ts/echarts-data.ts 为基座框架层文件（T002 实录 known-red 面收敛终态）——
-//   正式终态（token 平移后收口）由 T005 承载，本表为 CI 恢复真实信号的最小止血。
+// 白名单（2026-12-26 T005 头注对齐实态——PR #140 复审 P3-1 销项，代码白名单自 T004 起即如下）：
+//   令牌定义与全局样式 = styles/ 整目录（var.css EP 变量族——T005 起含 #1677FF 主色族；语义注释映射段）；
+//   生成类型目录 = api/types/ 整目录（openapi-typescript 契约 example 值）；
+//   基座框架层文件级（store 默认色/EP 主题色工具/EP captcha 调色板/main/echarts 演示数据）。
+//   注：React 时代路径 theme/tokens.ts、theme/global.css 已随 ADR 004 换轨消失，仅存于历史。
 const WHITELIST_FILES = new Set([
   'store/modules/app.ts',
   'utils/color.ts',
