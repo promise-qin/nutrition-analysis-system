@@ -124,6 +124,8 @@
   6. memory/decisions.md 补 2026-12-25 前端基座选线条目（ADR 004 落地流水）+ pending-rules #5 里程碑条目尾部"003 营养口径底座"过时表述修正
   7. CHANGELOG.md 前端换轨条目+根 README 目录地图核对
 
+  > **提前完成注记（2026-12-26 漂移治理轮，PR 待号）**：内容 3 的 CODEBUDDY §2 web 行/§3 命令口径（React 残留清理+后端起服回填+环境行实态）与内容 6 的 decisions.md ADR 004 索引行已由独立文档漂移治理 PR 提前完成（用户指令"审视过时性与漂移进行更新"驱动）；frontend-web.md 头部警示行已加（内容 4 的止血最小形态，**全文重写仍归本任务**）；context-injection.md:84 React 口径同步修正。T007 执行时按剩余项核对：内容 1/2/4 全文重写/5 销项/7 CHANGELOG+pending-rules #5 表述。
+
 ### Final Phase 收敛与归档
 
 - [ ] T008 终验收敛检查 → verify: 收敛表 11 行零"待验"+ `node checks/run_all.js` exit 0 + SC-001~005 全量终验实录          <!-- blocked by: T001-T007 全部 -->
