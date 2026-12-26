@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-26 003 T004 色值执法双轨化（C-2n：双官方轨+脚本守卫，用户两轮拍板）
+- **形态**：stylelint 轨（`web/stylelint.config.js` 增官方 `color-no-hex`——管 .vue style 块+.css/.scss，81 处红/12 文件豁免落 `web/.stylelintignore`）+ ESLint 轨（`web/eslint.config.mjs` 核心规则 hex 字面量选择器+官方 `vue/no-restricted-syntax`——管 .ts/.tsx/.vue script/template 表达式，135 处红/13 文件豁免块）+ **scan_hex_colors.js 零改动**转治理 job 零依赖守卫（run_all 引擎 3b 独立信号，纵深防御）
+- **调研驱动**：Polaris/Carbon/Primer/antd 社区成熟做法=stylelint+ESLint 双轨（002 自研脚本为 React 时代遗产）；第三方 no-hardcoded-color 插件盘点按安全红线判据全数不过关，零新依赖全用官方件
+- **校准实录**：stylelint 81 处/恰 12 文件与静态预测吻合；ESLint 135 处/13 文件（整值口径 123/15 的差异归因：组件 `color="#fff"` 静态属性与 UnoCSS `bg-[#fff]` 任意值类名=AST 已知盲区，登记检测面边界与 rgba() 同级；util.ts 实跑 10 处真 hex 推翻旧假阳性注记）
+- **红绿夹具五断言**：A stylelint style 块红/B ESLint script 红/C vue template 红/D .ts 双轨同步红（守卫双保险实证）/豁免反证（探针在豁免文件不红+cmp 逐字节还原）
+- **豁免哲学**：文件级枚举三轨一致（枚举=我方代码/vendored 边界，新增业务文件自动受检）；豁免死键=advisory watch 例行核对项
+- 治理联动：UPSTREAM.md 三处 vendored 配置登记+tasks.md T004 勾选（方案改道偏差如实登记）+plan.md 方案 9 注记+checks/README scan_hex 段改写+CODEBUDDY:50+decisions.md 一行
+
 ### Added — 2026-12-26 000-scaffolding 归档（sdd-workflow §5，001/002 同款第三个归档件）
 - **git mv specs/000-scaffolding → docs/archive/specs/**：implement 19/19 于 2026-12-14 收口后归档（收口 12 天，HANDOFF 遗留决策项用户拍板"顺手先做"）；spec/plan/tasks 三件套+permitall-audit.md+review-records 全量随迁
 - **九处文档联动**（同步模式同 PR #122 先例，红项以 doc_consistency 兜底）：specs/README 状态段 000 行改归档表述/根 README 目录地图 :33 归档行追加+last_reviewed bump/CODEBUDDY §3 注释 verify 实录路径改指 archive+头部 bump/render_facts.js 事实行追加归档注/CHANGELOG 本条/memory/decisions 归档一行/memory/pending-rules 里程碑条 000 段收口/docs/context-injection :245 specs 首号行改归档/checks/README last_reviewed bump（顺带清 C4b warn 两处——README 与 checks/README 落后 12-26 提交日）

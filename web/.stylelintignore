@@ -5,3 +5,19 @@ public/*
 /src/types/env.d.ts
 /docs/**/*
 /src/api/types/**
+# 003 T004 色值执法双轨化——stylelint 轨 vendored 豁免（本地改动见 UPSTREAM.md）：
+# 文件级枚举=我方代码/vendored 边界（新增业务文件自动受检）；上游删文件产生死键属
+# advisory watch 例行核对项。styles/ 整目录=令牌定义合法落点（var.css EP 变量族 60 处）。
+/src/styles/**
+/src/components/captcha/verify.vue
+/src/views/login/index.vue
+/src/views/home/index2.vue
+/src/layout/components/setting/components/layout-radio-picker.vue
+/src/layout/components/user-info/components/lock-page.vue
+/src/components/upload/file-upload.vue
+/src/components/icon/icon-select.vue
+/src/components/cropper/cropper-modal.vue
+/src/components/cropper/cropper-avatar.vue
+/src/components/cron-tab/cron-tab.vue
+/src/views/profile/modules/profile-user.vue
+/src/views/profile/index.vue

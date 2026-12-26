@@ -1,6 +1,6 @@
 # Plan: 003-frontend-base（前端基座）
 
-<!-- last_reviewed: 2026-12-25（严格审视修订轮：build 别名桥接/env 全景 6 字段/断链清单显式化/SQL 双表/CI 三补——用户批准全量修订） -->
+<!-- last_reviewed: 2026-12-26（T004 实施注记：方案 9 改道 C-2n 双官方轨——偏差与实录见 tasks.md T004） -->
 
 **Status**: Draft
 **Input**: specs/003-frontend-base/spec.md（Approved 2026-12-25，11 FR/5 SC）+ ADR 004 + 评估报告（PR #126）+ PoC 报告（PR #128）。PoC 已实证：CJK 路径五绿、admin 登录对接我方 DB、856 菜单、keep-alive PRESERVED、水印实效。
@@ -36,7 +36,7 @@
 
 ### D. 治理链接续（→ FR-008，SC-004）
 
-9. **scan_hex_colors 适配**：白名单路径加 `.vue` 后缀扫描+EP 变量族豁免（`--el-color-*`/`--el-*` 形态）+002 token 值平移后基座文件白名单（layout/theme 相关）。**002 token 平移**：DESIGN.md token 值（色/字体）经 EP CSS 变量族（elColorPrimary `--el-color-primary` 族）平移——**值不变机制重写**（002 本就抄 antd 默认值，#1677FF 与 EP 主色一致——评估报告 §4 实锚），DESIGN.md 机制段改写属治理联动任务。
+9. **scan_hex_colors 适配**：白名单路径加 `.vue` 后缀扫描+EP 变量族豁免（`--el-color-*`/`--el-*` 形态）+002 token 值平移后基座文件白名单（layout/theme 相关）。**002 token 平移**：DESIGN.md token 值（色/字体）经 EP CSS 变量族（elColorPrimary `--el-color-primary` 族）平移——**值不变机制重写**（002 本就抄 antd 默认值，#1677FF 与 EP 主色一致——评估报告 §4 实锚），DESIGN.md 机制段改写属治理联动任务。**[T004 实施注记（2026-12-26）**：本方案经成熟生态调研（Polaris/Carbon/Primer）后改道 C-2n 双轨——stylelint `color-no-hex`+ESLint no-restricted-syntax hex 选择器两官方轨承载执法，scan_hex 零改动转守卫，偏差与实录见 tasks.md T004]**
 10. **CI frontend job 映射**：CI 三步（install+类型/lint/build）命令映射基座脚本形态——基座脚本名核对（`ts:check`/`lint`/`build` vs 现行 CI 的 `typecheck`/`lint`/`build`），`.github/workflows/ci.yml` 对应行改写。**三处补齐**（严格审视发现）：①**node 22→24**——frontend job 钉 `node-version: '22'` 浮动 tag 可解析到 22.x 早期，基座 engines `^22.22.1 || >=24.11.0` 冲突红（本机 v24.16 满足但 CI 未核对）；②**stylelint 映射**——基座 `lint` 为 eslint+stylelint+prettier 三件套（我方现状两件），CI 映射时核实 `lint` 裸命令已含三件（基座 lint 脚本串联三 check，无需单列）；③`typecheck`→`ts:check` 映射落实（build 别名桥接见方案 1）。**开链即绿纪律**：CI 改动 PR 内先本地全绿再推。
 11. **15 文件治理联动**（ADR 004 后果⑤清单）：ADR 002 增补注记/constitution Tech Stack/CODEBUDDY §2/§3/frontend-web.md 全文重写/DESIGN.md 机制段/pending-rules 三条销项/…（全清单 ADR 004 后果⑤原文）——**统一落在 tasks 的独立任务**（治理联动任务），不混入 vendor/裁剪任务。
 12. **gen:api 类型管线双轨**（spec 假设层已定）：openapi-typescript 生成类型保留（纯 TS 跨框架）+基座手写 VO 惯例并存——`web/src/api/types/` 生成目录保留，基座手写接口用基座惯例。双轨不强制同步（基座 API 层与生成类型各自独立），gen:api/check:api 命令保留挂 CI。

@@ -89,13 +89,22 @@
 
 ### Phase 3 治理接续
 
-- [ ] T004 scan_hex_colors 适配 → verify: 红绿两态实录（临时夹具加非白名单 hex → exit 1 → 删夹具复绿——T002 夹具同款纪律，002 T005 惯例）+ `node checks/run_all.js` exit 0          <!-- blocked by: T002 -->
+- [x] T004 scan_hex_colors 适配 → verify: 红绿两态实录（临时夹具加非白名单 hex → exit 1 → 删夹具复绿——T002 夹具同款纪律，002 T005 惯例）+ `node checks/run_all.js` exit 0          <!-- blocked by: T002 -->
 
-  内容（plan 方案 9 治理面）：
-  1. `checks/scan_hex_colors.js`：EXTENSIONS 加 `.vue`（+基座实有样式扩展名按快照核对：`.less`/`.scss`/`.postcss` 若在 src 内出现）；扫描面注释同步改写
-  2. EP 变量族豁免：`--el-color-*`/`--el-*` 形态的 CSS 变量定义行不判红（变量名非 hex 值；实值 hex 仍判——白名单落点承载）
-  3. 白名单路径重映射：`theme/tokens.ts`/`theme/global.css`（React 时代路径，基座无此目录）→ 新 token 落点（T005 落位后登记：基座 `src/styles/var.css` 或 T005 新建 token 文件）+ `api/types/` 生成目录保留
-  4. 本任务在 T005 前执行时白名单先留基座样式文件占位，T005 落位后回填终路径
+  **实施偏差登记（2026-12-26，方案改道——用户当次指令拍板，C-2n 双官方轨+脚本守卫）**：原登记"scan_hex_colors.js 适配 .vue"经成熟生态调研（Polaris/Carbon/Primer/antd 社区——成熟系统全部 stylelint+ESLint 双轨）后改道为 **色值执法双轨化**：stylelint 轨（官方 `color-no-hex`，管 .vue style 块+.css/.scss）+ ESLint 轨（核心 `no-restricted-syntax` hex 选择器 + 官方 `vue/no-restricted-syntax`，管 .ts/.tsx/.vue script/template 表达式）+ **scan_hex_colors.js 零改动**（转任治理 job 零依赖守卫——checks job 不装 node_modules，ESLint/stylelint 在治理 job 跑不了，脚本守卫纵深防御）。原内容 1-4 全部由双轨承载：①扫描面 .vue 由两官方轨覆盖（AST 精度取代正则）；②EP 变量族豁免无需机制化（16 处 CSS 变量定义行形态的 hex 命中全在 login/index.vue 与 styles/ var.css——均已被文件级豁免覆盖；复审 P2-2 更正：原口径 `--el-*` 前缀计数写混，var.css 的 `--el-` 定义行 26 处亦在 `src/styles/**` 豁免内）；③白名单重映射已由 PR #137 完成、终态由双轨豁免清单承载；④T005 落位后 `src/styles/**` 已预留（styles/ 整目录豁免）。spec.md 场景 1 括号注"scan_hex 白名单适配 .vue 后零红"字面口径不符（spec 冻结件不动），Given/When/Then 本体（run_all 四引擎绿+CI 三步绿）成立，T008 收敛表如实注明。
+
+  内容（改道后实态）：
+  1. `web/stylelint.config.js`：rules 增 `'color-no-hex': true`（SC-001 style 块面）
+  2. `web/.stylelintignore`：+12 vendored 文件 + `src/styles/**`（文件级枚举=我方/vendored 边界）
+  3. `web/eslint.config.mjs`：hex 执法块（核心+vue 两块）+ 13 文件 vendored 豁免块（import 纪律常量复用防漂移）
+  4. `web/UPSTREAM.md` 三处 vendored 配置修改登记；豁免死键=advisory watch 例行核对项
+
+  **verify 实录（2026-12-26，implement）**：
+  - **stylelint 轨校准**：规则落位后无 cache 实跑红面 **81 处/恰好 12 文件**——与静态预测 12 文件清单逐一吻合（86→81 差=同行多 hex 聚合口径，AST 报告粒度差）；豁免落位后复绿（81→0）。
+  - **ESLint 轨校准**：执法块落位后无 cache 实跑红面 **135 处/13 文件**（核心 108+vue 27）——预测整值口径 123 处/15 文件，差异归因：①`color="#fff"` 组件 prop 静态属性与 UnoCSS `bg-[#fff]` 任意值类名=**AST 已知盲区**（属性字符串非表达式容器，如实登记为检测面边界，与 rgba() 函数色值同登记级）；②util.ts 实跑 10 处真 hex（EP captcha 调色板数组——推翻"&#039; 实体假阳性行"旧注记的该文件预期，PR #137 白名单本就在豁免它）。豁免清单按实跑 13 文件修正后复绿。
+  - **红绿夹具五断言**（新建临时文件后逐轨断言再删，git status 确认仅 3 预期文件改动）：A（style 块 hex）stylelint 红 ✓；B（script hex）ESLint 红 ✓；C（template 表达式 hex）vue 规则红 ✓；D（.ts hex）ESLint 红+**scan_hex 守卫同步红**（双保险实证）✓；豁免反证（app.ts 探针 hex→eslint 不红→cmp 逐字节还原）✓。
+  - **终验**：`cd web && corepack pnpm lint` 三件套 exit 0；`node checks/run_all.js` exit 0（agentsmd-lint 100/A、doc_consistency 0 warning、scan_hex 守卫 269 文件 0 处、design-md-lint 降级 warn 属既定形态）。
+  - **"每任务新会话"豁免**：本任务规划与实施同会话完成（用户讨论中明示连续推进，T001-T003 同先例）。
 
 - [ ] T005 002 token 平移与 DESIGN.md 机制段改写 → verify: agent-browser 走查固定四点（①菜单渲染与主题色生效 ②标签栏正常切换 ③设置面板打开无错 ④深色模式切换四点各一眼无视觉割裂——防"目测"空转的固定走查点清单）+ `node checks/scan_hex_colors.js` exit 0 + `node checks/run_all.js` exit 0          <!-- blocked by: T004 -->
 

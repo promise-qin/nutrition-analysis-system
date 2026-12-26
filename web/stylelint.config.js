@@ -4,6 +4,8 @@ module.exports = {
   customSyntax: 'postcss-html',
   extends: ['stylelint-config-standard'],
   rules: {
+    // 003 T004 色值执法双轨化——stylelint 轨：style 块零硬编码 hex（SC-001，本地改动见 UPSTREAM.md）
+    'color-no-hex': true,
     'selector-pseudo-class-no-unknown': [
       true,
       {
