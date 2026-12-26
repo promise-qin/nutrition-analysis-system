@@ -47,7 +47,7 @@
 **前端类型/契约/构建**：`corepack pnpm typecheck`（vue-tsc --noEmit） / `corepack pnpm gen:api`（黄金文件→src/api/types/） / `corepack pnpm check:api`（--check 断言，本地防漏 regen）/ `corepack pnpm build`（`build:local` 别名桥接，vite build）
 **前端 lint**：`corepack pnpm lint`（eslint+stylelint+prettier 三件套串联，基座口径）；格式化 `corepack pnpm lint:format`（prettier --write）
 <!-- 已实装（治理层）：node checks/run_all.js —— 三段检查链（引擎 1 成熟 agentsmd-lint+引擎 2 自研 doc_consistency C1-C13+引擎 3 @google/design.md lint DESIGN.md，详见 checks/README.md；引擎 1/2 零依赖，引擎 3 依赖 web node_modules、缺失降级 warn） -->
-<!-- 已实装（002 T005；003 T004/PR #137 更新）：node checks/scan_hex_colors.js —— 色值扫描（web/src 零硬编码 hex 断言；白名单=EP 基座占位落点[styles/ 目录+行级豁免]+生成类型目录[api/types/]，React 时代令牌路径已重映射——正式终态 token 平移后收口归 T004/T005；已挂 run_all） -->
+<!-- 已实装（002 T005 起；2026-12-26 T004 双轨化）：色值执法三层——stylelint 轨（web/stylelint.config.js color-no-hex）+ESLint 轨（web/eslint.config.mjs no-restricted-syntax hex 选择器，执法于 frontend job 的 pnpm lint）；node checks/scan_hex_colors.js 零改动转治理 job 零依赖守卫（.ts/.tsx/.css 面，挂 run_all 引擎 3b；白名单=EP 基座占位落点+生成类型目录，豁免清单=文件级枚举我方/vendored 边界） -->
 <!-- 事实镜像维护：node checks/render_facts.js --write —— README 状态段/注入说明 hook 表标记块再生成（C5 货币性检查守护） -->
 <!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；HARD_BLOCK=true 阻断档（漂移未清 exit 2 强制处理），2026-12-04 观察期零误报后翻转 -->
 <!-- 远程 CI（GitHub Actions，2026-12-08 实装，ADR 003 增补一；2026-12-14 T12/T13 增双构建 job）：push/PR 触发四类检查+双构建 job——治理（run_all）/工作流自审（actionlint+zizmor）/秘密扫描（gitleaks）/依赖治理（Dependabot github-actions 生态）+ backend（mvn verify：OpenApiSpecTest 契约断言+Spotless/Checkstyle，MySQL/Redis service 容器端口同构 13306/16379）/ frontend（pnpm/setup 单步+frozen install+gen:api→typecheck/lint/build）；

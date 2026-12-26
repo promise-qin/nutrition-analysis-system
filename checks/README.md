@@ -4,7 +4,7 @@
 > 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
 > 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口由端级工程承载（web lint 已随 T11 落地 web/package.json、后端测试已随 T6 落地 OpenApiSpecTest——checks/ 侧不重复包装），CODEBUDDY §3 端级命令已随 T15 治理回填落位。
 
-> **last_reviewed: 2026-12-26（复审修复档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：scan_hex 白名单 util.ts 改行级豁免[HTML 实体假阳性，复审 P2]；上一轮公开窗口 CI 修复[scan_hex 白名单 EP 基座占位重映射止血，T004/T005 承载终态]）
+> **last_reviewed: 2026-12-26（T004 双轨化档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：色值执法双轨化[stylelint 轨+ESLint 轨+scan_hex 守卫三层]，scan_hex 段改写守卫角色；上一轮复审修复档[scan_hex 白名单 util.ts 改行级豁免→后随 PR #137 整文件白名单]）
 
 ## 总入口：run_all.js（ADR 001 增补七；002 T004 起三段链）
 
@@ -22,7 +22,8 @@
 
 ## 色值扫描：scan_hex_colors.js（002 T005 / SC-001 机器化，已挂 run_all）
 
-- `node checks/scan_hex_colors.js`：扫 `web/src/**/*.{ts,tsx,css}` 中硬编码 hex 色值字面量（**精确长度正则**——3/6/8 位定长，防注释片段误伤如 dept 页 "#8980"）；白名单=令牌定义文件+生成类型目录（`web/src/api/types/`）。**2026-12-26 状态（003 T001 换轨后）**：React 时代令牌文件 web/src/theme/tokens.ts 与 global.css 已随换轨不存在——白名单已重映射到 EP 基座占位落点（`styles/` 整目录+5 个基座框架层文件：app.ts store 默认色/color.ts EP 主题工具/captcha util/main.ts/echarts-data.ts，126 处收敛 0 红——**仓库公开窗口 CI 止血**，2026-12-26；utils/util.ts:136 的 `&#039;` 系 HTML 单引号实体假阳性，**行级豁免**处理[整文件入白偏宽——业务侧将来加真 hex 会漏检]）；扩展名 .vue/.scss 适配（实测红面 126→180）与 token 平移后正式终态仍由 **003 T004/T005 承载**。
+- **2026-12-26 T004 双轨化（当前形态）**：色值执法分三层——①**stylelint 轨**（`web/stylelint.config.js` 官方 `color-no-hex`，管 .vue style 块+.css/.scss，vendored 豁免 12 文件+`src/styles/**` 落 `web/.stylelintignore`）；②**ESLint 轨**（`web/eslint.config.mjs` 核心 `no-restricted-syntax` hex 选择器+官方 `vue/no-restricted-syntax`，管 .ts/.tsx/.vue script/template 表达式，vendored 豁免 13 文件）；③**本脚本=治理 job 零依赖守卫**（.ts/.tsx/.css 维持原扫描面，run_all 引擎 3b——checks job 不装 node_modules，两官方轨在 frontend job 跑，守卫保证治理 job 独立信号，纵深防御非重复建设）。豁免清单文件级枚举（拒绝目录前缀）三轨同哲学：枚举=我方代码/vendored 边界，新增业务文件自动受检；**豁免死键（上游删文件）属 advisory watch 例行核对项**（Polaris reportNeedlessDisables 哲学轻量等价）。
+- `node checks/scan_hex_colors.js`：扫 `web/src/**/*.{ts,tsx,css}` 中硬编码 hex 色值字面量（**精确长度正则**——3/6/8 位定长，防注释片段误伤如 dept 页 "#8980"）；白名单=基座框架层文件+生成类型目录（PR #137 EP 占位重映射形态，T004 后转守卫角色维持不变）。**双轨已知检测面边界**（T004 校准实录，与下条 rgba() 边界同登记级）：①ESLint 轨 AST 整值匹配不覆盖组件 `color="#fff"` 静态属性与 UnoCSS `bg-[#fff]` 任意值类名（属性字符串非表达式容器——若纳入执法需 UnoCSS 规则或属性选择器扩展，非本任务范围）；②stylelint 轨 81 处红=AST 报告粒度（同行多 hex 聚合）。
 - CLI 退出码：0=通过；1=发现非白名单 hex（列 file:line:value）；2=读取失败（fail-closed）。零依赖纯 Node（CI 与本地同态可跑）。
 - 红绿验证法：非白名单文件临时加一处 hex（如 `const c = '#a1b2c3'`）→ exit 1 → 删除复绿（T002 夹具同款纪律，实录见 specs/002-ui-design/tasks.md T005）。
 - 已知检测面边界（PR 118 复审 P2-2 登记，2026-12-23）：rgba()/rgb() 函数式色值**不在检测面**（正则只匹配 #hex 字面量）——login 页 5 处 rgba(22,119,255,*) 属实态登记；调色决策（A1/A2/A3 定档）时须一并派生化改造，勿视为已由本脚本覆盖。
