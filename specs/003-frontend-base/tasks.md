@@ -43,7 +43,7 @@
   - **双绿**：ts:check 绿（断链仅 1 处：tool-header.vue FmsAccountSetSwitch 导入，删导入+渲染两行闭合）；build 绿（rolldown 58s→27s 二跑缓存态，dist/index.html 落盘且被 .gitignore 正确覆盖——dist/ajreport、dist/tinymce 为基座 public/ 静态资源拷贝，非模块代码）。
   - **文件计数**：`find src -type f | wc -l` = **560**（SC-002 量级锚 ≤1,200 达标，基线 3,806 → 收敛 85%）。
   - **lint**：绿（eslint+stylelint+prettier 三件套；T001 预告的 hrm Prettier 红随模块删除自消）。
-  - **run_all**：exit 1 唯一红=scan_hex known-red（PR #133 基线 105 文件 803 处 → 裁剪后 269 文件 126 处，全部位于保留框架层，红项大幅收敛无新增，T004 承载不变）；agentsmd-lint 绿+doc_consistency 绿（2 warning 观察期）；design-md-lint 降级 warn（T005 承载不变）。
+  - **run_all**：exit 1 唯一红=scan_hex known-red（PR #133 基线 105 文件 803 处 → 裁剪后**命中 7 文件 126 处**——扫描文件总数 269，全部命中位于保留框架层，红项大幅收敛无新增，T004 承载不变）；agentsmd-lint 绿+doc_consistency 绿（0 warning——PR #134 归档时收掉 C4b 两处观察期 warning）；design-md-lint 降级 warn（T005 承载不变）。
   - **断链修复实录（超出"删引用"预判的触碰面，均属"删对应组件注册/工具引用"范畴）**：
     1. tool-header.vue：FmsAccountSetSwitch 导入+渲染（fms 账套切换挂顶栏）+ IM 聊天入口整链（im computed/goToChat 渲染块/router+openWindow 孤儿导入——目标路由 ImHome 已裁）
     2. app.ts store：im 特性四点（type/state/getIm/setIm）——IM 入口在顶栏死链后整特性无消费者
@@ -53,7 +53,8 @@
     6. home/index.vue 快捷入口 5 张死链卡片（商城/AI/ERP/CRM/IoT→仅留首页）+项目卡片 yudao-mall-uniapp 一项（演示数据指涉已裁模块）
     7. demo03（erp 主子表演示页）：views/infra/demo/demo03+api/infra/demo/demo03 双侧删除（demo01/02 与 erp 无关保留）——词界 grep 唯一非生成目录真实命中，属 spec"17 模块"名义范围外的裁剪模块联动数据
     8. login-form.vue 外包咨询二维码链接删除（static.yudao.iocoder.cn 死链指涉）+router-helper.ts 注释三处 ajreport 排除规则与示例路径改写（glob 排除清单指向已删目录，一并失效）
-  - **tags-view 保留确认**：骨架 8 目录+框架层一行未动，tags-view 随基座继承（T001 走查已见渲染），pending-rules #23 本任务销项 ✓。
+    9. **（复审 P3 修复回填）** locale 孤儿键 4 行删除（zh-CN/en 双语 openChat/imIcon——IM 特性摘除后翻译键零消费者）+permission.ts publicRouteNames 空集合与守卫分支整体摘除（external 分享页机制消亡后死代码）
+  - **tags-view 保留确认**：骨架 8 目录整体保留（框架层 7 文件因断链修复有触碰——见上"断链修复实录"，均为摘被裁模块引用，保留功能零删改），tags-view 随基座继承（T001 走查已见渲染），pending-rules #23 本任务销项 ✓。
   - **实施偏差登记（2 项，均如实）**：①tasks 内容 1 预告的 external/ 子目录下 ajreport/pms 实测为 `src/router/routes/external/` 独立目录（非 modules/ 子目录）——处置等价（删除），路径表述以实态为准；②store/modules/bpm 首查 ls 红为相对路径计算错误（cd 深度差一层），目录实际存在已删——无实质偏差。
   - **main 归位插曲（本任务前置择机重试成功）**：github.com 冷窗口恢复 → stash 裁剪改动 → main merge --ff-only 711d1caa（PR #134）→ 回分支 rebase → stash pop 恢复 3,258 删除态完好，ts:check 复绿确认。
 

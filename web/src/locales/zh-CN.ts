@@ -14,8 +14,7 @@ export default {
     menuSearch: '菜单搜索',
     menuSearchPlaceholder: '请输入菜单内容',
     switchSize: '切换尺寸',
-    message: '站内信',
-    openChat: '打开即时通讯'
+    message: '站内信'
   },
   common: {
     inputText: '请输入',
@@ -120,7 +119,6 @@ export default {
     sizeIcon: '尺寸图标',
     localeIcon: '多语言图标',
     messageIcon: '消息图标',
-    imIcon: '即时通讯图标',
     tagsView: '标签页',
     tagsViewImmerse: '标签页沉浸',
     logo: '标志',
