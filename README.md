@@ -2,7 +2,7 @@
 
 三端互通（Web / Windows 桌面联网+离线 / 移动端）的膳食营养分析软件。以 VibeCoding（agentic engineering）方式开发，SDD 全链流程，主力工具 CodeBuddy。
 
-> **last_reviewed: 2026-12-25（C13 档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 **003 spec 评审批准落地**（spec.md Status→Approved+开放问题①闭合——GOV-FACTS 镜像随 render_facts 扫描窗修复再生成）；上一轮 2026-12-25 003-frontend-base spec 起草（ADR 004 选线后 specify 产出，营养口径底座顺延 004）；再上一轮 2026-12-23 002-ui-design 全收口归档（PR #121+#122））
+> **last_reviewed: 2026-12-25（C13 档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 **003 T001 漂移顺带收口**（[fact:data-source] 闸门编号 003→004 随 T001 PR 落定，render_facts 模板+README 镜像同源改写）；上一轮 2026-12-25 003 spec 评审批准落地（spec.md Status→Approved+开放问题①闭合）；再上一轮 2026-12-25 003-frontend-base spec 起草（ADR 004 选线后 specify 产出，营养口径底座顺延 004））
 
 远程：`https://github.com/promise-qin/nutrition-analysis-system`（私有；HTTPS + Git Credential Manager 认证）
 
@@ -19,7 +19,7 @@ specs/                    # SDD 活工件（每功能 NNN-目录，完成后归�
 plans/                    # 轻量计划（小任务双轨）
 checks/                   # 可机械验证检查脚本（doc_consistency.js + commit 门禁联动）
 server/                   # 后端工程（芋道精简版 subtree vendored，溯源见 server/UPSTREAM.md；T3 首建已过、T6 契约黄金文件已落、T10 后端 lint 已落（Spotless+Checkstyle，白名单仅自建代码，style/checkstyle.xml））
-web/                      # 前端工程（Vite + React 18 + TypeScript + antd 6；T8 骨架+T9 类型生成管线（gen:api/check:api）+T11 lint 已落；noUncheckedIndexedAccess 已开（PR #47）；pnpm 走 corepack+npmmirror 通道）
+web/                      # 前端工程（Vite + Vue 3 + Element Plus，yudao-ui-admin-vue3 基座 vendored 2026-12-25——ADR 004 基础设施零自研；溯源见 web/UPSTREAM.md；pnpm 走 corepack+npmmirror 通道）
 memory/                   # 仓库级知识流水（决策/踩坑/术语/挂起事实，6 文件）
 docker-compose.yml        # 本地开发环境（mysql:8.4 + redis:7.4，非默认端口 13306/16379）
 .env.example              # 本地环境变量模板（MYSQL_ROOT_PASSWORD 等，复制为 .env 使用）
@@ -43,7 +43,7 @@ temp/                     # 一次性产物（收尾即删，gitignore）
 - 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=true 阻断）
 - 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C13 + design.md lint DESIGN.md）
 - spec 相位（结构化扫描 specs/*/spec.md Status 头）：000-scaffolding=Approved；003-frontend-base=Approved
-- 已实建：000-scaffolding 脚手架（T1-T19 全收口）+ 001-admin-console 管理端基础（T1-T13 全收口，2026-12-18 归档 docs/archive/specs/）+ 002-ui-design 整体 UI 设计（T001-T011 全收口，2026-12-23 归档 docs/archive/specs/——令牌/DESIGN.md 防线/布局/登录页 v8/i18n 工具链落地）；待定：营养数据源技术决策（[fact:data-source]，specs/003 营养口径底座 data-model 相位前）；技术栈已定（ADR 002）
+- 已实建：000-scaffolding 脚手架（T1-T19 全收口）+ 001-admin-console 管理端基础（T1-T13 全收口，2026-12-18 归档 docs/archive/specs/）+ 002-ui-design 整体 UI 设计（T001-T011 全收口，2026-12-23 归档 docs/archive/specs/——令牌/DESIGN.md 防线/布局/登录页 v8/i18n 工具链落地）+ 003-frontend-base 前端基座（yudao-ui-admin-vue3 vendored，ADR 004）；待定：营养数据源技术决策（[fact:data-source]，specs/004 营养口径底座 data-model 相位前——顺延两轮，2026-12-25 ADR 004 编号改写）；技术栈已定（ADR 002）
 <!-- END:GOV-FACTS -->
 
 > 标记块内容由 checks/render_facts.js 从结构化事实生成（C5 货币性检查守护——改了事实忘改文档会被 commit 门禁拦）。
