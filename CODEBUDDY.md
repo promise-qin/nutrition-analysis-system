@@ -3,7 +3,7 @@
 > 本文件是 AI 的主事实源：每次对话自动加载。目标 ≤200 行，只放"每任务都需要"的内容。
 > 注：本文件存在时 AGENTS.md 不被读取；@导入最多 5 层。
 
-> **last_reviewed: 2026-12-26（000 归档档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 **000-scaffolding 归档**：§3 注释 verify 实录路径改指 docs/archive/（git mv 随目录迁移，000 implement 19/19 于 2026-12-14 收口后归档）；上一轮 ADR 004 选线落地（前端基座换 yudao-ui-admin-vue3，[fact:data-source] 闸门挂 004 data-model 相位前）；002-ui-design 收口归档；ADR 002 决策 2 已翻案见 docs/decisions/004-frontend-base-vue3.md）
+> **last_reviewed: 2026-12-26（漂移治理档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：**公开窗口+基座换轨双事件语义漂移清理**：仓库 12-26 转公开（README :7）；§2 web 行/§3 命令口径/§5 注记按 Vue3 基座实态改写；§3 补后端起服口径（T001 偏差③回填）。上一轮 000 归档联动；再上一轮 ADR 004 选线落地（[fact:data-source] 闸门挂 004 data-model 相位前）；002-ui-design 收口归档；ADR 002 决策 2 已翻案见 docs/decisions/004-frontend-base-vue3.md）
 
 ## 1. 项目定位
 
@@ -21,7 +21,7 @@
 | plans/ | 轻量计划（小任务） | 否 |
 | checks/ | 可机械验证检查脚本（run_all 总入口：引擎 1 成熟 agentsmd-lint+引擎 2 自研 C1-C13+引擎 3 design.md lint，见 §3；render_facts 事实镜像生成；scan_hex_colors 色值扫描——002 T004/T005） | 否，verify 步骤引用 |
 | server/ | 后端工程（芋道精简版 subtree vendored，溯源 server/UPSTREAM.md；T3 首建已过（mvn compile）、T6 契约黄金文件已落（OpenApiSpecTest+server/docs/openapi.json）、T10 后端 lint 已落（Spotless+Checkstyle 双插件+style/checkstyle.xml，白名单仅自建代码）） | 否 |
-| web/ | 前端工程（Vite + React 18 + TypeScript + antd 6；T8 骨架+T9 类型生成管线（gen:api/check:api）+T11 lint 已落，noUncheckedIndexedAccess 已开（PR #47）；pnpm 走 corepack+npmmirror 通道） | 否 |
+| web/ | 前端工程（Vite 8 + Vue 3 + TypeScript + Element Plus——yudao-ui-admin-vue3 基座 vendored 2026-12-25（ADR 004 基础设施零自研），溯源 web/UPSTREAM.md；T9 类型生成管线（gen:api/check:api）自 React 时代迁移沿用；pnpm 走 corepack+npmmirror 通道） | 否 |
 | memory/ | 仓库级知识流水（决策/踩坑/术语/挂起事实与待办） | 否，按需查档 |
 | docs/decisions/ | ADR 架构决策（团队共享） | 否 |
 | docs/research/ | 研究报告归档 | 否 |
@@ -33,24 +33,25 @@
 | .github/ | 远程 CI 工作流（治理/自审/秘密扫描+backend/frontend 双构建 job，T12/T13）+ Dependabot + SECURITY/CODEOWNERS + PR 模板 | 否，CI 变更时读 | -->
 
 ## 3. 构建与测试命令
-<!-- 技术栈已定（ADR 002：芋道 Java 后端+React 前端+Electron+原生小程序）；下列命令全部经 000-scaffolding T3-T13 实测（各任务 verify 实录见 docs/archive/specs/000-scaffolding/tasks.md，2026-12-26 归档），T15 治理回填本轮全链复跑（2026-12-14） -->
-<!-- 环境要求：JDK 21（enforcer 锚）/ Maven 3.9+ / Node ≥22.12 / pnpm ≥9（packageManager 钉 pnpm@12.29.0）；compose 端口 13306/16379 与 CI service 容器同构（application-local.yaml 零改动跨环境同源） -->
+<!-- 技术栈已定（ADR 002：芋道 Java 后端+yudao-ui-admin-vue3 基座前端[ADR 004 翻案]+Electron+原生小程序）；下列命令中 000-scaffolding T3-T13 部分为 React 时代实录（见 docs/archive/specs/000-scaffolding/tasks.md）、003 T001-T003 为 Vue 基座实录（见 specs/003-frontend-base/tasks.md），T15 治理回填全链复跑（2026-12-14） -->
+<!-- 环境要求：JDK 21（enforcer 锚）/ Maven 3.9+ / Node ^22.22.1 或 ≥24.11.0、pnpm ≥10.28.0（packageManager 钉 pnpm@12.29.0，engines 按 web/package.json）；compose 端口 13306/16379 与 CI service 容器同构（application-local.yaml 零改动跨环境同源） -->
 
 **本地环境（后端依赖）**：`docker compose up -d`（MySQL 8.4→127.0.0.1:13306 / Redis 7.4→16379；`docker compose ps` 双 healthy 后可用）；环境变量复制 `.env.example` 为 `.env`（MYSQL_ROOT_PASSWORD，默认 nutrition_dev）
 **后端构建**：`cd server && mvn compile`（T15 独立命令①，全 21 模块）
+**后端起服**：`cd server && mvn install -DskipTests`（约 2.5 分钟，聚合根无法 spring-boot:run）后 `cd server/yudao-server && mvn spring-boot:run -Dspring-boot.run.profiles=local`（48080；运行验证语境 skip lint 不影响提交链——003 T001 偏差③实录口径）
 **契约导出**：`cd server && mvn test -Dtest=OpenApiSpecTest -Dopenapi.write=true -Dsurefire.failIfNoSpecifiedTests=false`（T15 独立命令②，黄金文件 server/docs/openapi.json 落盘；compose 依赖前置）
 **契约断言（test）**：`cd server && mvn test -Dtest=OpenApiSpecTest -Dsurefire.failIfNoSpecifiedTests=false`（漏 regen 即红；同前缀亦可 `mvn verify` 单命令全含 lint+断言——CI 口径）
 **后端 lint**：`cd server && mvn spotless:check checkstyle:check`（白名单仅自建代码）；格式化 `mvn spotless:apply`（palantir apply 清理重排 import——T10 实证）
 **前端 install**：`cd web && COREPACK_NPM_REGISTRY=https://registry.npmmirror.com corepack pnpm install`（本机通道；CI 走 pnpm/setup action——双通道一事实源，packageManager 三方锚一致）
-**前端 dev**：`cd web && corepack pnpm dev`（127.0.0.1:5173）
-**前端类型/契约/构建**：`corepack pnpm typecheck` / `corepack pnpm gen:api`（黄金文件→src/api/types/） / `corepack pnpm check:api`（--check 断言，本地防漏 regen）/ `corepack pnpm build`（tsc+vite）
-**前端 lint**：`corepack pnpm lint`（eslint+prettier）；格式化 `corepack pnpm format`（T11 实录）
+**前端 dev**：`cd web && corepack pnpm dev`（`vite --mode env.local` 读 `.env`+`.env.local`，VITE_PORT=80——003 T001 实测口径，基座 vite config 端口以此为准）
+**前端类型/契约/构建**：`corepack pnpm typecheck`（vue-tsc --noEmit） / `corepack pnpm gen:api`（黄金文件→src/api/types/） / `corepack pnpm check:api`（--check 断言，本地防漏 regen）/ `corepack pnpm build`（`build:local` 别名桥接，vite build）
+**前端 lint**：`corepack pnpm lint`（eslint+stylelint+prettier 三件套串联，基座口径）；格式化 `corepack pnpm lint:format`（prettier --write）
 <!-- 已实装（治理层）：node checks/run_all.js —— 三段检查链（引擎 1 成熟 agentsmd-lint+引擎 2 自研 doc_consistency C1-C13+引擎 3 @google/design.md lint DESIGN.md，详见 checks/README.md；引擎 1/2 零依赖，引擎 3 依赖 web node_modules、缺失降级 warn） -->
-<!-- 已实装（002 T005）：node checks/scan_hex_colors.js —— 色值扫描（web/src 零硬编码 hex 断言，白名单=令牌定义文件+生成类型目录；已挂 run_all） -->
+<!-- 已实装（002 T005；003 T004/PR #137 更新）：node checks/scan_hex_colors.js —— 色值扫描（web/src 零硬编码 hex 断言；白名单=EP 基座占位落点[styles/ 目录+行级豁免]+生成类型目录[api/types/]，React 时代令牌路径已重映射——正式终态 token 平移后收口归 T004/T005；已挂 run_all） -->
 <!-- 事实镜像维护：node checks/render_facts.js --write —— README 状态段/注入说明 hook 表标记块再生成（C5 货币性检查守护） -->
 <!-- Stop hook 完成契约（文档维度）：会话收尾自动跑 --hook 模式；HARD_BLOCK=true 阻断档（漂移未清 exit 2 强制处理），2026-12-04 观察期零误报后翻转 -->
 <!-- 远程 CI（GitHub Actions，2026-12-08 实装，ADR 003 增补一；2026-12-14 T12/T13 增双构建 job）：push/PR 触发四类检查+双构建 job——治理（run_all）/工作流自审（actionlint+zizmor）/秘密扫描（gitleaks）/依赖治理（Dependabot github-actions 生态）+ backend（mvn verify：OpenApiSpecTest 契约断言+Spotless/Checkstyle，MySQL/Redis service 容器端口同构 13306/16379）/ frontend（pnpm/setup 单步+frozen install+gen:api→typecheck/lint/build）；
-     永久免费档口径：远程为红绿可见无合并阻断（个人私有仓无 rulesets），强制仍靠本地三层防线；引擎 1 已钉版本 @0.1.2 与 CI 同源；引擎 3 在 CI checks job（不装 web 依赖）自动降级 warn，本地 dist 直调全量生效 -->
+     永久免费档口径：远程为红绿可见无合并阻断（个人仓无 rulesets——2026-12-26 起公开窗口中，回私承诺挂 open-facts repo-visibility），强制仍靠本地三层防线；引擎 1 已钉版本 @0.1.2 与 CI 同源；引擎 3 在 CI checks job（不装 web 依赖）自动降级 warn，本地 dist 直调全量生效 -->
 
 ## 4. 工作纪律索引
 <!-- 4.1 上下文分工：团队约定→本文件+rules；团队决策→ADR(docs/decisions/)；
@@ -81,7 +82,7 @@
          agent-requested 规则/SKILL > always 规则与本文件其余 > 既有代码模式 > 框架默认 -->
 
 ## 5. 编码约定（仅"与默认习惯不同"的部分）
-<!-- 语言级细则下放 agent-requested 规则（frontend-web/desktop/mobile/api-contracts，frontend-web 正文已随 T15 以真实命令填充）；此处只留全局例外，例如：提交信息格式、错误处理风格等 -->
+<!-- 语言级细则下放 agent-requested 规则（frontend-web/desktop/mobile/api-contracts，frontend-web 正文仍为 React 时代口径——ADR 004 换轨后待 003 T007 重写，警示行见其头部；以本文件 §3 与基座实态为准）；此处只留全局例外，例如：提交信息格式、错误处理风格等 -->
 <!-- 命名规范（结构评审后成文，2026-12-03）：
      文件/目录：kebab-case；路径一律 ASCII（中文进内容不进路径——quotepath 乱码/NFD-NFC/agent glob 跨平台风险）
      specs 功能目录：NNN-kebab-case 三位递增（000 留脚手架）；ADR：NNN-kebab，编号永不复用
