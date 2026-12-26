@@ -1,6 +1,6 @@
 # Plan: 003-frontend-base（前端基座）
 
-<!-- last_reviewed: 2026-12-25（严格审视修订轮：build 别名桥接/env 全景 6 字段/断链清单显式化/SQL 双表/CI 三补——用户批准全量修订） -->
+<!-- last_reviewed: 2026-12-26（T004 实施注记：方案 9 改道 C-2n 双官方轨——偏差与实录见 tasks.md T004） -->
 
 **Status**: Draft
 **Input**: specs/003-frontend-base/spec.md（Approved 2026-12-25，11 FR/5 SC）+ ADR 004 + 评估报告（PR #126）+ PoC 报告（PR #128）。PoC 已实证：CJK 路径五绿、admin 登录对接我方 DB、856 菜单、keep-alive PRESERVED、水印实效。
