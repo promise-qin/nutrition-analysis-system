@@ -1,0 +1,321 @@
+<!-- 会员统计页 -->
+<script lang="ts" setup>
+import type { EChartsOption } from 'echarts'
+
+import type {
+  MemberAreaStatisticsRespVO,
+  MemberSexStatisticsRespVO,
+  MemberSummaryRespVO,
+  MemberTerminalStatisticsRespVO
+} from '@/api/mall/statistics/member'
+import type { DictDataType } from '@/utils/dict'
+
+import {
+  getMemberAreaStatisticsList,
+  getMemberSexStatisticsList,
+  getMemberSummary,
+  getMemberTerminalStatisticsList
+} from '@/api/mall/statistics/member'
+import china from '@/assets/common/china.json'
+import { CardTitle, SummaryCard } from '@/components/card'
+import echarts from '@/plugins/echarts'
+import { stripAreaSuffix, formatFenToYuan, fenToYuan, fenToYuanFormatter } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { getIntDictOptions } from '@/utils/dict'
+
+import { MemberFunnelCard, MemberTerminalCard } from './components'
+
+defineOptions({ name: 'MemberStatistics' })
+
+const loading = ref(true)
+const summary = ref<MemberSummaryRespVO>() // 会员统计数据
+const areaStatisticsList = shallowRef<MemberAreaStatisticsRespVO[]>() // 省份会员统计
+
+// 注册地图
+echarts?.registerMap('china', china as any)
+
+const terminalChartOptions = reactive<EChartsOption>({
+  tooltip: {
+    trigger: 'item',
+    confine: true,
+    formatter: '{a} <br/>{b} : {c} ({d}%)'
+  },
+  legend: {
+    orient: 'vertical',
+    left: 'right'
+  },
+  roseType: 'area',
+  series: [
+    {
+      name: '会员终端',
+      type: 'pie',
+      label: {
+        show: false
+      },
+      labelLine: {
+        show: false
+      },
+      data: []
+    }
+  ]
+}) as EChartsOption
+
+const sexChartOptions = reactive<EChartsOption>({
+  tooltip: {
+    trigger: 'item',
+    confine: true,
+    formatter: '{a} <br/>{b} : {c} ({d}%)'
+  },
+  legend: {
+    orient: 'vertical',
+    left: 'right'
+  },
+  roseType: 'area',
+  series: [
+    {
+      name: '会员性别',
+      type: 'pie',
+      label: {
+        show: false
+      },
+      labelLine: {
+        show: false
+      },
+      data: []
+    }
+  ]
+}) as EChartsOption
+
+const areaChartOptions = reactive<EChartsOption>({
+  tooltip: {
+    trigger: 'item',
+    formatter: (params: any) => {
+      return `${params?.data?.areaName || params?.name}<br/>
+会员数量：${params?.data?.userCount || 0}<br/>
+订单创建数量：${params?.data?.orderCreateUserCount || 0}<br/>
+订单支付数量：${params?.data?.orderPayUserCount || 0}<br/>
+订单支付金额：${formatFenToYuan(params?.data?.orderPayPrice || 0)}`
+    }
+  },
+  visualMap: {
+    text: ['高', '低'],
+    realtime: false,
+    calculable: true,
+    top: 'middle',
+    inRange: {
+      color: ['#fff', '#3b82f6']
+    }
+  },
+  series: [
+    {
+      name: '会员地域分布',
+      type: 'map',
+      map: 'china',
+      roam: false,
+      selectedMode: false,
+      data: []
+    }
+  ]
+}) as EChartsOption
+
+/** 加载会员统计 */
+async function loadMemberSummary() {
+  summary.value = await getMemberSummary()
+}
+
+/** 按照省份，加载会员统计列表 */
+async function loadMemberAreaStatisticsList() {
+  const list = await getMemberAreaStatisticsList()
+  areaStatisticsList.value = list.map((item: MemberAreaStatisticsRespVO) => ({
+    ...item,
+    areaName: stripAreaSuffix(item.areaName)
+  }))
+  let min = 0
+  let max = 0
+  areaChartOptions.series![0].data = areaStatisticsList.value.map((item) => {
+    min = Math.min(min, item.orderPayUserCount || 0)
+    max = Math.max(max, item.orderPayUserCount || 0)
+    return { ...item, name: item.areaName, value: item.orderPayUserCount || 0 }
+  })
+  areaChartOptions.visualMap!['min'] = min
+  areaChartOptions.visualMap!['max'] = max
+}
+
+/** 按照性别，加载会员统计列表 */
+async function loadMemberSexStatisticsList() {
+  const list = await getMemberSexStatisticsList()
+  const dictDataList = getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)
+  dictDataList.push({ label: '未知', value: null } as any)
+  sexChartOptions.series![0].data = dictDataList.map((dictData: DictDataType) => {
+    const userCount = list.find(
+      (item: MemberSexStatisticsRespVO) => item.sex === dictData.value
+    )?.userCount
+    return {
+      name: dictData.label,
+      value: userCount || 0
+    }
+  })
+}
+
+/** 按照终端，加载会员统计列表 */
+async function loadMemberTerminalStatisticsList() {
+  const list = await getMemberTerminalStatisticsList()
+  const dictDataList = getIntDictOptions(DICT_TYPE.TERMINAL)
+  dictDataList.push({ label: '未知', value: null } as any)
+  terminalChartOptions.series![0].data = dictDataList.map((dictData: DictDataType) => {
+    const userCount = list.find(
+      (item: MemberTerminalStatisticsRespVO) => item.terminal === dictData.value
+    )?.userCount
+    return {
+      name: dictData.label,
+      value: userCount || 0
+    }
+  })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  loading.value = true
+  try {
+    await Promise.all([
+      loadMemberSummary(),
+      loadMemberTerminalStatisticsList(),
+      loadMemberAreaStatisticsList(),
+      loadMemberSexStatisticsList()
+    ])
+  } finally {
+    loading.value = false
+  }
+})
+</script>
+
+<template>
+  <DocAlert title="【统计】会员、商品、交易统计" url="https://doc.iocoder.cn/mall/statistics/" />
+
+  <div class="flex flex-col">
+    <ElRow :gutter="16" class="summary">
+      <ElCol v-loading="loading" :sm="6" :xs="12">
+        <SummaryCard
+          :value="summary?.userCount || 0"
+          icon="fa-solid:users"
+          icon-bg-color="text-blue-500"
+          icon-color="bg-blue-100"
+          title="累计会员数"
+        />
+      </ElCol>
+      <ElCol v-loading="loading" :sm="6" :xs="12">
+        <SummaryCard
+          :value="summary?.rechargeUserCount || 0"
+          icon="fa-solid:user"
+          icon-bg-color="text-purple-500"
+          icon-color="bg-purple-100"
+          title="累计充值人数"
+        />
+      </ElCol>
+      <ElCol v-loading="loading" :sm="6" :xs="12">
+        <SummaryCard
+          :decimals="2"
+          :value="fenToYuan(summary?.rechargePrice || 0)"
+          icon="fa-solid:money-check-alt"
+          icon-bg-color="text-yellow-500"
+          icon-color="bg-yellow-100"
+          prefix="￥"
+          title="累计充值金额"
+        />
+      </ElCol>
+      <ElCol v-loading="loading" :sm="6" :xs="12">
+        <SummaryCard
+          :decimals="2"
+          :value="fenToYuan(summary?.expensePrice || 0)"
+          icon="fa-solid:yen-sign"
+          icon-bg-color="text-green-500"
+          icon-color="bg-green-100"
+          prefix="￥"
+          title="累计消费金额"
+        />
+      </ElCol>
+    </ElRow>
+    <ElRow :gutter="16" class="mb-4">
+      <ElCol :md="18" :sm="24">
+        <!-- 会员概览 -->
+        <MemberFunnelCard />
+      </ElCol>
+      <ElCol :md="6" :sm="24">
+        <!-- 会员终端 -->
+        <MemberTerminalCard />
+      </ElCol>
+    </ElRow>
+    <ElRow :gutter="16">
+      <ElCol :md="18" :sm="24">
+        <ElCard shadow="never">
+          <template #header>
+            <CardTitle title="会员地域分布" />
+          </template>
+          <ElRow v-loading="loading">
+            <ElCol :span="10">
+              <Echart :height="300" :options="areaChartOptions" />
+            </ElCol>
+            <ElCol :span="14">
+              <ElTable :data="areaStatisticsList" :height="300">
+                <ElTableColumn
+                  :sort-method="(obj1, obj2) => obj1.areaName.localeCompare(obj2.areaName, 'zh-CN')"
+                  align="center"
+                  label="省份"
+                  min-width="80"
+                  prop="areaName"
+                  show-overflow-tooltip
+                  sortable
+                />
+                <ElTableColumn
+                  align="center"
+                  label="会员数量"
+                  min-width="105"
+                  prop="userCount"
+                  sortable
+                />
+                <ElTableColumn
+                  align="center"
+                  label="订单创建数量"
+                  min-width="135"
+                  prop="orderCreateUserCount"
+                  sortable
+                />
+                <ElTableColumn
+                  align="center"
+                  label="订单支付数量"
+                  min-width="135"
+                  prop="orderPayUserCount"
+                  sortable
+                />
+                <ElTableColumn
+                  :formatter="fenToYuanFormatter"
+                  align="center"
+                  label="订单支付金额"
+                  min-width="135"
+                  prop="orderPayPrice"
+                  sortable
+                />
+              </ElTable>
+            </ElCol>
+          </ElRow>
+        </ElCard>
+      </ElCol>
+      <ElCol :md="6" :sm="24">
+        <ElCard v-loading="loading" shadow="never">
+          <template #header>
+            <CardTitle title="会员性别比例" />
+          </template>
+          <Echart :height="300" :options="sexChartOptions" />
+        </ElCard>
+      </ElCol>
+    </ElRow>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.summary {
+  .el-col {
+    margin-bottom: 1rem;
+  }
+}
+</style>

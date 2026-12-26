@@ -1,0 +1,398 @@
+<!-- 合同列表页 -->
+<script lang="ts" setup>
+import type { FormInstance, TabsPaneContext } from 'element-plus'
+
+import type { CrmContractPageReqVO, CrmContractRespVO } from '@/api/crm/contract'
+
+import { deleteContract, exportContract, getContractPage, submitContract } from '@/api/crm/contract'
+import { formatYuan, yuanFormatter } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import download from '@/utils/download'
+import { dateTimeColumnFormatter, dateColumnFormatter } from '@/utils/date'
+import { CustomerSelect } from '@/views/crm/customer/components'
+
+import { ContractForm } from './components'
+
+defineOptions({ name: 'CrmContract' })
+
+const message = useMessage()
+const { push } = useRouter()
+
+const loading = ref(true)
+const total = ref(0)
+const list = ref<CrmContractRespVO[]>([])
+const queryParams = reactive<CrmContractPageReqVO>({
+  pageNo: 1,
+  pageSize: 10,
+  sceneType: 1, // 默认和 activeName 相等
+  name: undefined,
+  customerId: undefined,
+  no: undefined
+})
+const queryFormRef = ref<FormInstance>()
+const exportLoading = ref(false)
+const activeName = ref('1') // 场景 tab
+const formRef = ref<InstanceType<typeof ContractForm>>()
+
+/** 刷新列表 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getContractPage(queryParams)
+    list.value = data.list
+    total.value = data.total
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  queryParams.pageNo = 1
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryFormRef.value?.resetFields()
+  handleQuery()
+}
+
+/** 切换场景 tab */
+function handleTabClick(tab: TabsPaneContext) {
+  if (tab.paneName === undefined) {
+    return
+  }
+  queryParams.sceneType = Number(tab.paneName)
+  handleQuery()
+}
+
+/** 新增或编辑合同 */
+function handleForm(id?: number) {
+  formRef.value?.open(id)
+}
+
+/** 查看合同详情 */
+function handleDetail(id: number) {
+  push({ name: 'CrmContractDetail', params: { id } })
+}
+
+/** 删除合同 */
+async function handleDelete(id: number) {
+  try {
+    await message.delConfirm()
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteContract(id)
+  message.success('删除成功')
+  // 刷新列表
+  await handleRefresh()
+}
+
+/** 提交合同审批 */
+async function handleSubmit(row: CrmContractRespVO) {
+  try {
+    await message.confirm(`您确定提交【${row.name}】审核吗？`)
+  } catch {
+    return
+  }
+  await submitContract(row.id)
+  message.success('提交审核成功！')
+  await handleRefresh()
+}
+
+/** 查看审批 */
+function handleProcessDetail(row: CrmContractRespVO) {
+  push({ name: 'BpmProcessInstanceDetail', query: { id: row.processInstanceId } })
+}
+
+/** 导出合同 */
+async function handleExport() {
+  try {
+    await message.exportConfirm()
+  } catch {
+    return
+  }
+  // 发起导出
+  exportLoading.value = true
+  try {
+    const data = await exportContract(queryParams)
+    download.excel(data, '合同.xls')
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+/** 查看客户详情 */
+function handleCustomerDetail(id: number) {
+  push({ name: 'CrmCustomerDetail', params: { id } })
+}
+
+/** 查看联系人详情 */
+function handleContactDetail(id: number) {
+  push({ name: 'CrmContactDetail', params: { id } })
+}
+
+/** 查看商机详情 */
+function handleBusinessDetail(id: number) {
+  push({ name: 'CrmBusinessDetail', params: { id } })
+}
+
+/** 初始化 */
+onMounted(handleRefresh)
+</script>
+
+<template>
+  <DocAlert title="【合同】合同管理、合同提醒" url="https://doc.iocoder.cn/crm/contract/" />
+  <DocAlert title="【通用】数据权限" url="https://doc.iocoder.cn/crm/permission/" />
+
+  <!-- 搜索 -->
+  <ContentWrap>
+    <ElForm
+      ref="queryFormRef"
+      :inline="true"
+      :model="queryParams"
+      class="-mb-15px"
+      label-width="68px"
+    >
+      <ElFormItem label="合同编号" prop="no">
+        <ElInput
+          v-model="queryParams.no"
+          class="!w-240px"
+          clearable
+          placeholder="请输入合同编号"
+          @keyup.enter="handleQuery"
+        />
+      </ElFormItem>
+      <ElFormItem label="合同名称" prop="name">
+        <ElInput
+          v-model="queryParams.name"
+          class="!w-240px"
+          clearable
+          placeholder="请输入合同名称"
+          @keyup.enter="handleQuery"
+        />
+        <ElFormItem label="客户" prop="customerId">
+          <CustomerSelect
+            v-model="queryParams.customerId"
+            class="!w-240px"
+            clearable
+            @keyup.enter="handleQuery"
+          />
+        </ElFormItem>
+      </ElFormItem>
+      <ElFormItem>
+        <ElButton @click="handleQuery">
+          <Icon class="mr-5px" icon="ep:search" />
+          搜索
+        </ElButton>
+        <ElButton @click="handleReset">
+          <Icon class="mr-5px" icon="ep:refresh" />
+          重置
+        </ElButton>
+        <ElButton v-hasPermi="['crm:contract:create']" type="primary" @click="handleForm()">
+          <Icon class="mr-5px" icon="ep:plus" />
+          新增
+        </ElButton>
+        <ElButton
+          v-hasPermi="['crm:contract:export']"
+          :loading="exportLoading"
+          plain
+          type="success"
+          @click="handleExport"
+        >
+          <Icon class="mr-5px" icon="ep:download" />
+          导出
+        </ElButton>
+      </ElFormItem>
+    </ElForm>
+  </ContentWrap>
+
+  <!-- 列表 -->
+  <ContentWrap>
+    <ElTabs v-model="activeName" @tab-click="handleTabClick">
+      <ElTabPane label="我负责的" name="1" />
+      <ElTabPane label="我参与的" name="2" />
+      <ElTabPane label="下属负责的" name="3" />
+    </ElTabs>
+    <ElTable v-loading="loading" :data="list" :show-overflow-tooltip="true" :stripe="true">
+      <ElTableColumn align="center" fixed="left" label="合同编号" prop="no" width="180" />
+      <ElTableColumn align="center" fixed="left" label="合同名称" prop="name" width="160">
+        <template #default="scope">
+          <ElLink underline="never" type="primary" @click="handleDetail(scope.row.id)">
+            {{ scope.row.name }}
+          </ElLink>
+        </template>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="客户名称" prop="customerName" width="120">
+        <template #default="scope">
+          <ElLink
+            underline="never"
+            type="primary"
+            @click="handleCustomerDetail(scope.row.customerId)"
+          >
+            {{ scope.row.customerName }}
+          </ElLink>
+        </template>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="商机名称" prop="businessName" width="130">
+        <template #default="scope">
+          <ElLink
+            underline="never"
+            type="primary"
+            @click="handleBusinessDetail(scope.row.businessId)"
+          >
+            {{ scope.row.businessName }}
+          </ElLink>
+        </template>
+      </ElTableColumn>
+      <ElTableColumn
+        align="center"
+        label="合同金额（元）"
+        prop="totalPrice"
+        width="140"
+        :formatter="yuanFormatter"
+      />
+      <ElTableColumn
+        align="center"
+        label="下单时间"
+        prop="orderDate"
+        width="120"
+        :formatter="dateColumnFormatter"
+      />
+      <ElTableColumn
+        align="center"
+        label="合同开始时间"
+        prop="startTime"
+        width="120"
+        :formatter="dateColumnFormatter"
+      />
+      <ElTableColumn
+        align="center"
+        label="合同结束时间"
+        prop="endTime"
+        width="120"
+        :formatter="dateColumnFormatter"
+      />
+      <ElTableColumn align="center" label="客户签约人" prop="signContactName" width="130">
+        <template #default="scope">
+          <ElLink
+            underline="never"
+            type="primary"
+            @click="handleContactDetail(scope.row.signContactId)"
+          >
+            {{ scope.row.signContactName }}
+          </ElLink>
+        </template>
+      </ElTableColumn>
+      <ElTableColumn align="center" label="公司签约人" prop="signUserName" width="130" />
+      <ElTableColumn align="center" label="备注" prop="remark" width="200" />
+      <ElTableColumn
+        align="center"
+        label="已回款金额（元）"
+        prop="totalReceivablePrice"
+        width="140"
+        :formatter="yuanFormatter"
+      />
+      <ElTableColumn
+        align="center"
+        label="未回款金额（元）"
+        prop="totalReceivablePrice"
+        width="140"
+        :formatter="yuanFormatter"
+      >
+        <template #default="scope">
+          {{ formatYuan(scope.row.totalPrice - scope.row.totalReceivablePrice) }}
+        </template>
+      </ElTableColumn>
+      <ElTableColumn
+        :formatter="dateTimeColumnFormatter"
+        align="center"
+        label="最后跟进时间"
+        prop="contactLastTime"
+        width="180px"
+      />
+      <ElTableColumn align="center" label="负责人" prop="ownerUserName" width="120" />
+      <ElTableColumn align="center" label="所属部门" prop="ownerUserDeptName" width="100px" />
+      <ElTableColumn
+        :formatter="dateTimeColumnFormatter"
+        align="center"
+        label="更新时间"
+        prop="updateTime"
+        width="180px"
+      />
+      <ElTableColumn
+        :formatter="dateTimeColumnFormatter"
+        align="center"
+        label="创建时间"
+        prop="createTime"
+        width="180px"
+      />
+      <ElTableColumn align="center" label="创建人" prop="creatorName" width="120" />
+      <ElTableColumn align="center" fixed="right" label="合同状态" prop="auditStatus" width="120">
+        <template #default="scope">
+          <DictTag :type="DICT_TYPE.CRM_AUDIT_STATUS" :value="scope.row.auditStatus" />
+        </template>
+      </ElTableColumn>
+      <ElTableColumn fixed="right" label="操作" width="250">
+        <template #default="scope">
+          <ElButton
+            v-if="scope.row.auditStatus === 0"
+            v-hasPermi="['crm:contract:update']"
+            link
+            type="primary"
+            @click="handleForm(scope.row.id)"
+          >
+            编辑
+          </ElButton>
+          <ElButton
+            v-if="scope.row.auditStatus === 0"
+            v-hasPermi="['crm:contract:update']"
+            link
+            type="primary"
+            @click="handleSubmit(scope.row)"
+          >
+            提交审核
+          </ElButton>
+          <ElButton
+            v-else
+            link
+            v-hasPermi="['crm:contract:update']"
+            type="primary"
+            @click="handleProcessDetail(scope.row)"
+          >
+            查看审批
+          </ElButton>
+          <ElButton
+            v-hasPermi="['crm:contract:query']"
+            link
+            type="primary"
+            @click="handleDetail(scope.row.id)"
+          >
+            详情
+          </ElButton>
+          <ElButton
+            v-hasPermi="['crm:contract:delete']"
+            link
+            type="danger"
+            @click="handleDelete(scope.row.id)"
+          >
+            删除
+          </ElButton>
+        </template>
+      </ElTableColumn>
+    </ElTable>
+    <!-- 分页 -->
+    <Pagination
+      v-model:limit="queryParams.pageSize"
+      v-model:page="queryParams.pageNo"
+      :total="total"
+      @pagination="handleRefresh"
+    />
+  </ContentWrap>
+
+  <!-- 表单弹窗 -->
+  <ContractForm ref="formRef" @success="handleRefresh" />
+</template>
