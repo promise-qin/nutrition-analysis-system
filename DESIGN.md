@@ -128,7 +128,7 @@ components:
 - **红色只留给真正危及生命的值**：过敏原强制拦截与危急值用红，营养素超限/短缺提示默认橙黄警示档（临床警示脱敏防护）。
 - **颜色不是唯一语义载体**：任何状态展示以色+形+文字三通道并行（WCAG 1.4.1）。
 
-**色彩策略（2026-12-26 拍板落位）**：primary 采用 antd 蓝 **#1677FF**（白字对比度 4.10:1，低于 WCAG AA 4.5:1——antd 官方 design.md 自认的默认缺陷；EP 基座默认 #409EFF 仅 3.02:1，B 方案为两优取一）。已验证可达标候选 A1 #275BA5 / A2 #2361B8 / A3 #206AC5 留档 specs/002-ui-design/research.md，后续调色仍为 token 单点切换（`web/src/styles/var.css` `html:root`/`html:root.dark` 双块主色族——默认轨事实源；设置面板用户自定义轨走 appStore.setTheme 运行时重算，零改动继承）。
+**色彩策略（2026-12-26 拍板落位）**：primary 采用 antd 蓝 **#1677FF**（白字对比度 4.10:1，低于 WCAG AA 4.5:1——antd 官方 design.md 自认的默认缺陷；EP 基座默认 #409EFF 实测 2.78:1，B 方案为两优取一）。已验证可达标候选 A1 #275BA5 / A2 #2361B8 / A3 #206AC5 留档 specs/002-ui-design/research.md，后续调色仍为 token 单点切换（`web/src/styles/var.css` `html:root`/`html:root.dark` 双块主色族——默认轨事实源；设置面板用户自定义轨走 appStore.setTheme 运行时重算，零改动继承）。
 
 ## Colors
 
