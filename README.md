@@ -2,9 +2,9 @@
 
 三端互通（Web / Windows 桌面联网+离线 / 移动端）的膳食营养分析软件。以 VibeCoding（agentic engineering）方式开发，SDD 全链流程，主力工具 CodeBuddy。
 
-> **last_reviewed: 2026-12-26（000 归档档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 **000-scaffolding 归档联动**：目录地图 :33 归档行追加 000（git mv + 九处文档同步，001/002 同款第三个归档件）；上一轮 2026-12-25 003 T001 漂移顺带收口（[fact:data-source] 闸门编号 003→004 随 T001 PR 落定）；再上一轮 2026-12-25 003 spec 评审批准落地）
+> **last_reviewed: 2026-12-26（公开窗口+漂移治理档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：①仓库转公开事态同步（私有→公开，:7 远程行+CI 口径）②公开窗口+基座换轨双事件语义漂移清理（CODEBUDDY/context-injection/frontend-web 警示+decisions 索引）；上一轮 2026-12-26 000 归档联动；再上一轮 2026-12-25 003 T001 漂移顺带收口）
 
-远程：`https://github.com/promise-qin/nutrition-analysis-system`（私有；HTTPS + Git Credential Manager 认证）
+远程：`https://github.com/promise-qin/nutrition-analysis-system`（**公开窗口中**——2026-12-26 由私有转公开：动机=公共仓 CI 全量配额+作品集价值，决策见 [memory/decisions.md](memory/decisions.md)；项目结束时改回私有，承诺挂 open-facts `repo-visibility`；HTTPS + Git Credential Manager 认证）
 
 ## 规范结构
 

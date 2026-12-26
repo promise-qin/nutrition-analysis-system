@@ -81,7 +81,7 @@
 |---|---|---|
 | coding-examples.md | 写代码/评审 diff 需要正反例参照 | 原版 EXAMPLES.md 九例译编+反模式速查表 |
 | sdd-workflow.md | 启动新功能开发/收到功能需求 | 四相位+评审门+收敛检查已定稿 |
-| frontend-web.md | 编写/修改 Web 端代码 | 正文已随 T15 以真实命令填充（技术栈 ADR 002：React+antd，命令锚见其 §1/§5） |
+| frontend-web.md | 编写/修改 Web 端代码 | **React 时代正文，ADR 004 已换轨 Vue3 基座（警示行见其头部），待 003 T007 重写**——命令口径暂以 CODEBUDDY §3 为准 |
 | desktop.md / mobile.md | 编写/修改桌面/移动端代码 | 占位骨架，技术栈已定（ADR 002：Electron / 原生微信），正文填充挂切片 3（2026-12-08 壳取舍拍板） |
 | api-contracts.md | API 设计/数据模型/接口变更 | 占位，契约是三端唯一事实源 |
 

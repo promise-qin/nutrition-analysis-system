@@ -2,12 +2,12 @@
 description: Web 前端规范：编写或修改 Web 端代码（组件/路由/状态/样式/API 调用）时参考。
 alwaysApply: false
 enabled: true
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-26
 ---
 
 # Web 前端规范（agent-requested）
 
-> 状态：正文已随 T15 治理回填以真实命令为锚填充（000-scaffolding 实建完成，技术栈 ADR 002 决策 2）。desktop/mobile 维持占位（切片 3 触发）。
+> 状态：**React 时代正文（2026-12-14 T15 填充）——ADR 004 已换轨 yudao-ui-admin-vue3 基座，技术栈/命令口径以 CODEBUDDY §3 与基座实态为准，全文待 003 T007 重写**；desktop/mobile 维持占位（切片 3 触发）。
 > 若内容增长为长文档+模板/脚本，迁移为 .codebuddy/skills/ 下的 Skill（references/ 渐进披露）。
 
 ## 1. 技术栈与版本
