@@ -1,9 +1,35 @@
-# 依赖与构建产物零入库（ADR 003 提交内容红线；dist 可由 pnpm build 重建）
+# Dependencies
 node_modules/
+.pnpm-store/
+
+# Build outputs
 dist/
+dist-*/
+/dist*
+coverage/
+*.tsbuildinfo
 
-# openapi-typescript 生成物（SC-004 零入库，构建期由 gen:api 重建——T9 已落地）
-src/api/types/
+# Tool caches
+**/.vitepress/cache/
 
-# 本地环境
+# Logs
+*.log
+*-debug.log*
+*-error.log*
+
+# Local overrides（.env/.env.local 不入库——003 T001 FR-007：本地文件从 .env.example 拷贝）
 *.local
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.history
+
+# Generated / local tooling
+auto-*.d.ts
+!src/types/auto-imports.d.ts
+!src/types/auto-components.d.ts
+output
+.playwright-cli
+.playwright-mcp

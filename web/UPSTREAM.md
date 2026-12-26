@@ -1,0 +1,24 @@
+# UPSTREAM —— 前端基座溯源
+
+> 本目录由成熟开源基座 vendor 引入（ADR 004 决策：基础设施零自研，2026-12-25）。
+
+| 项 | 值 |
+|---|---|
+| 上游仓库 | https://gitee.com/yudaocode/yudao-ui-admin-vue3 |
+| 引入 commit | bb3c258（2026-12-24，`fix(iot): 修正 Cron 下次执行时间和频率显示`） |
+| 上游版本 | 2026.11-snapshot |
+| 引入日期 | 2026-12-25 |
+| 引入方式 | 全量快照拷贝（排除 `.git`/`node_modules`/`.image`/`.vscode`；本地 PoC 验证后引入，报告见 PR #128） |
+
+## 本地化改动（引入时叠加，git 历史可回溯）
+
+- `package.json`：`packageManager` 10.28.0→`pnpm@12.29.0`（ADR 004 决策 3）；新增 `build`/`typecheck` 别名桥接与 `gen:api`/`check:api` 契约类型管线脚本（openapi-typescript，本仓 000-scaffolding T9 既有管线迁移）；devDependencies 增 `openapi-typescript`。
+- `pnpm-workspace.yaml`：追加 `overrides.eslint-scope: 9.1.2`（2026-12-15 供应链钉版迁移）。
+- `.env*`：`.env.example` 新建（敏感字段占位符化）；`.env.dev/.env.test/.env.stage/.env.prod` 芋道演示域名占位符化；`.gitignore` 移除 `!.env.local` 反向解禁（`.env`/`.env.local` 不入库）。
+- `.prettierignore`/`.stylelintignore`/`eslint.config.mjs`：追加 `src/api/types/`（openapi-typescript 生成目录豁免 lint）。
+- 计划中的本地化（T002 裁剪后回填实况）：17 个非目标业务模块裁剪（ai/bpm/crm/erp/fms/hrm/im/iot/mall/member/mes/mp/oa/pay/pms/report/wms）+ `system_menu` 表菜单数据 SQL 清理。
+
+## 上游同步通道
+
+- 芋道上游 advisory watch 长期循环（memory/pending-rules.md 既有待办）：月度发版关注安全公告与关键修复。
+- 不做上游月度自动同步（ADR 004：vendored 快照基线+git 历史双保险可逆）。

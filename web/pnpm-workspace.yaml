@@ -1,14 +1,21 @@
-# pnpm 12 配置载体（v11+ 不再读 package.json#pnpm——官方迁移指南 pnpm.io/migration）
-# packages 省略 = workspace 仅含根包（单项目工程，无 monorepo 副作用——官方 settings 文档）
-overrides:
-  # 钉版复活（自 web/package.json pnpm.overrides 迁移，2026-12-15）；
-  # 注意与 T11 时期"pnpm-workspace.yaml 豁免痕迹不入库"语义相反——豁免是策略弱化痕迹，
-  # 此处是版本钉版（策略强化），故入库
-  eslint-scope: 9.1.2
+# 基座 workspace 配置（yudao-ui-admin-vue3 snapshot 2026.11 快照随迁——catalog/allowBuilds 为基座原生）
+packages:
+  - .
 
-peerDependencyRules:
-  # 002 T001（plan F 依赖审查表）：jsx-a11y 6.x 对 eslint ^8||^9 的 peer 范围不含
-  # 本仓 eslint 10——官方 allowedVersions 机制只静音该包 peer 警告，不改变解析版本。
-  # 规则真实生效的判定点在 T002 红绿夹具（tasks.md 注记），此处仅装包通道
-  allowedVersions:
-    'eslint-plugin-jsx-a11y>eslint': '^10'
+catalog:
+  element-plus: '2.14.4'
+  rimraf: '^6.1.3'
+  typescript: '6.0.3'
+  vue: '3.5.41'
+
+allowBuilds:
+  '@parcel/watcher': true
+  core-js: true
+  core-js-pure: false
+  es5-ext: false
+  esbuild: true
+  vue-demi: true
+
+overrides:
+  # 供应链钉版（2026-12-15 事故根治，自旧 React 工程 workspace 文件迁移——003 T001）
+  eslint-scope: 9.1.2

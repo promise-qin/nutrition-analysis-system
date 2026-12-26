@@ -1,8 +1,8 @@
 # Tasks: 003-frontend-base（前端基座）
 
-<!-- last_reviewed: 2026-12-25 -->
+<!-- last_reviewed: 2026-12-26（T001 verify 实录回填档） -->
 
-**Status**: Approved（2026-12-25 用户评审门确认——独立证伪复审 P1×2/P2×4/P3×5 全修复后，用户完整审视拍板）
+**Status**: Approved（2026-12-25 用户评审门确认——独立证伪复审 P1×2/P2×4/P3×5 全修复后，用户完整审视拍板）；implement 进行中（T001 完成 2026-12-26，1/9）
 **Input**: specs/003-frontend-base/spec.md（Approved 2026-12-25，11 FR/5 SC）+ plan.md（评审门经 PR #131 关闭，A-F 16 方案点）+ ADR 004。
 
 > 任务→用户故事映射：T001→故事1/FR-001/002/007/010 ｜ T002+T003→故事2/FR-003/004 ｜ 故事3（FR-005/006）基座原生继承——验收断言落 T008 终验走查 ｜ T004+T005+T006→故事4/5/FR-008/009（T006→故事5）｜ T007→故事4/FR-008 治理联动 ｜ T008+T009→收敛与归档（T008 含故事3 断言+FR-011 a11y 走查）。
@@ -15,7 +15,15 @@
 
 ### Phase 1 基座就位
 
-- [ ] T001 基座 vendor 引入与三绿 → verify: `cd web && corepack pnpm install && corepack pnpm dev && corepack pnpm build` 三命令全绿（SC-001，dev 起服后 agent-browser 断言首页 HTML 200+admin/admin123 登录跳工作台动态菜单渲染——FR-001 故事1场景2）+ `corepack pnpm typecheck && corepack pnpm lint && corepack pnpm check:api` 三检查绿 + `git ls-files 'web/.env*'` 集合恰为 5 个预期文件（.env.example/.env.dev/.env.test/.env.stage/.env.prod——mode 文件占位符化入库支撑 CI 构建，`.env`/`.env.local` 本地不入库）+ 6 项敏感字段抽查全占位符（grep 快照 .env 实值清单零命中——FR-007）+ 推 PR 后 CI frontend job 五步绿（install/gen:api/typecheck/lint/build）          <!-- blocked by: 无 -->
+- [x] T001 基座 vendor 引入与三绿 → verify: `cd web && corepack pnpm install && corepack pnpm dev && corepack pnpm build` 三命令全绿（SC-001，dev 起服后 agent-browser 断言首页 HTML 200+admin/admin123 登录跳工作台动态菜单渲染——FR-001 故事1场景2）+ `corepack pnpm typecheck && corepack pnpm lint && corepack pnpm check:api` 三检查绿 + `git ls-files 'web/.env*'` 集合恰为 5 个预期文件（.env.example/.env.dev/.env.test/.env.stage/.env.prod——mode 文件占位符化入库支撑 CI 构建，`.env`/`.env.local` 本地不入库）+ 6 项敏感字段抽查全占位符（grep 快照 .env 实值清单零命中——FR-007）+ 推 PR 后 CI frontend job 五步绿（install/gen:api/typecheck/lint/build）          <!-- blocked by: 无 -->
+
+  **verify 实录（2026-12-26，implement）**：
+  - 三绿：install 全绿（pnpm 12.29.0，"Lockfile passes supply-chain policies"+Done；**lockfile 经 `pnpm clean --lockfile` 一次性重建**——快照源 lockfile 锁 npmmirror tarball URL 与 pnpm 12 严格验证冲突[ERR_PNPM_TARBALL_URL_MISMATCH 265 条]，官方 help 路径重建后仅含 integrity 哈希、registry 无关；重建后本地 npmmirror 与 CI npmjs 均可验证）；dev 起服 **80 端口**（`.env` VITE_PORT=80，PR #128 附录注记吻合——本仓 dev 口径以此为准登记）；build ✓ built in 58.93s。
+  - 登录断言（agent-browser）：首页 HTML 200 + `/src/main.ts` 200（场景1）；admin/admin123 登录 → `POST /system/auth/login → 200`（141ms）→ 跳 `/index` 工作台 → **动态菜单 856 项渲染**（get-permission-info 200）；console "未找到视图组件" 0 条（PoC 基线 194 属 T003 裁剪后错配，全量快照无此问题）。登录按钮触发需先选租户"芋道源码"（combobox 默认未选中时点登录无请求）。
+  - 三检查：typecheck 绿（vue-tsc 3m11s）；lint 绿（**首次红：hrm/performance 一个 .vue 文件 Prettier 格式不符——`lint:format` 单文件修复后复绿**，该模块属 T002 裁剪范围）；check:api 绿（gen:api 先行生成 26k 行类型）。
+  - env verify：`git ls-files 'web/.env*'` 提交后恰 5 文件；敏感字段 grep 实值零命中（AES 双 KEY/BAIDU 双 KEY 4 项高危值全库零命中——复审 git grep+全量 diff 落盘双验证；"芋道源码"/admin123 在基座演示代码 social-login.vue 与生成类型 example 值中有命中，属上游公开演示值非机密，如实登记）。
+  - **实施偏差登记（4 项，均如实）**：①lockfile 重建（上述）；②`pnpm approve-builds core-js vue-demi` 增补进 pnpm-workspace.yaml allowBuilds（pnpm 12 供应链默认拒绝未裁决构建——core-js/vue-demi 为基座依赖图必需，人工裁决批准）；③后端起服发现 `mvn spring-boot:run` 在聚合根跑不了（No plugin prefix）且单模块跑 checkstyle 路径红——正确路径 `cd server && mvn install -DskipTests`（约 2.5 分钟）后 `cd yudao-server && mvn spring-boot:run -Dspring-boot.run.profiles=local`（运行验证语境 skip lint 不影响提交链——mvn verify/CI 正常全跑）。此为 CODEBUDDY §3 未覆盖的运行口径，T007 治理联动时回填；④**CI typecheck 断链修复（复审 P1 闭环）**：`auto-imports.d.ts`/`auto-components.d.ts`（unplugin dev 模式生成，原被 gitignore `auto-*.d.ts` 忽略）本地有文件 CI 全新 checkout 无 → vue-tsc TS2304 大面积断链——修复=gitignore 加 `!src/types/auto-*.d.ts` 反向解禁两文件入库（`.eslintrc-auto-import.json` 同类先例），CI 可复现性恢复。
+  - **CI typecheck 断链修复后远程 frontend job 复跑绿确认**（见合并前复审核记 PR-133.md）。
 
   内容（plan 方案 1-4+10 CI 联动部分）：
   1. `git rm -r` 旧 React 工程（src/public/package.json/eslint.config.js/tsconfig 等旧文件，.gitignore 保留待基座覆盖）；**另手工删除本地未跟踪的 `web/dist/`**（git rm 不覆盖未跟踪产物，防基座文件混入旧构建缓存）

@@ -1,3 +1,12 @@
-dist
-src/api/types
-pnpm-lock.yaml
+**/node_modules/**
+**/dist/**
+**/dist-*/**
+/dist*
+**/.vitepress/cache/**
+**/public/**
+/CHANGELOG.md
+/pnpm-lock.yaml
+/src/types/auto-components.d.ts
+/src/types/auto-imports.d.ts
+# openapi-typescript 生成类型（003 T001 管线迁移——防 26k 行生成文件炸 lint）
+/src/api/types/
