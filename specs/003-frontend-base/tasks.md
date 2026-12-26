@@ -1,8 +1,8 @@
 # Tasks: 003-frontend-base（前端基座）
 
-<!-- last_reviewed: 2026-12-26（T001 verify 实录回填档） -->
+<!-- last_reviewed: 2026-12-26（T003 verify 实录回填档） -->
 
-**Status**: Approved（2026-12-25 用户评审门确认——独立证伪复审 P1×2/P2×4/P3×5 全修复后，用户完整审视拍板）；implement 进行中（T001 完成 2026-12-26，1/9）
+**Status**: Approved（2026-12-25 用户评审门确认——独立证伪复审 P1×2/P2×4/P3×5 全修复后，用户完整审视拍板）；implement 进行中（T001-T003 完成 2026-12-26，3/9——T003 用户明示豁免"每任务新会话"纪律于本会话实施）
 **Input**: specs/003-frontend-base/spec.md（Approved 2026-12-25，11 FR/5 SC）+ plan.md（评审门经 PR #131 关闭，A-F 16 方案点）+ ADR 004。
 
 > 任务→用户故事映射：T001→故事1/FR-001/002/007/010 ｜ T002+T003→故事2/FR-003/004 ｜ 故事3（FR-005/006）基座原生继承——验收断言落 T008 终验走查 ｜ T004+T005+T006→故事4/5/FR-008/009（T006→故事5）｜ T007→故事4/FR-008 治理联动 ｜ T008+T009→收敛与归档（T008 含故事3 断言+FR-011 a11y 走查）。
@@ -65,7 +65,21 @@
   4. a11y 继承（FR-011）：EP Menu 原生键盘可达，无动作项——T008 走查时键盘 Tab 导航回归断言一次
   5. **计数勘误注记**：spec/plan/ADR 004 称"18 个模块"实为 **17 个**（views 25 目录−保留 8 骨架=17；api 侧同名 17；spec L26 括号列表数一数也是 17 个名字）——继承性计数错误，本任务以实测清单为准；归档时 open-facts/CHANGELOG 登记更正，避免 004 沿用
 
-- [ ] T003 菜单数据 SQL 清理 → verify: SQL 语句文本呈**用户人工确认后**执行（宪法 Must Never #2——DB 数据删除闸门）+ agent-browser 登录走查 console"未找到视图组件"报错 194→0（SC-003/FR-004，PoC 基线 194 条）+ 菜单渲染走查截图或实录          <!-- blocked by: T002 -->
+- [x] T003 菜单数据 SQL 清理 → verify: SQL 语句文本呈**用户人工确认后**执行（宪法 Must Never #2——DB 数据删除闸门）+ agent-browser 登录走查 console"未找到视图组件"报错 194→0（SC-003/FR-004，PoC 基线 194 条）+ 菜单渲染走查截图或实录          <!-- blocked by: T002 -->
+
+  **verify 实录（2026-12-26，implement）**：
+  - **基线勘误（CODEBUDDY §4.7 以实态为准）**："PoC 基线 194"不可验——PoC 报告（PR #128）grep 零命中该数字；本任务 implement 时以 playwright-cli 实测登录后 console 计数重锚：**删前 676 条**（登录 10 秒窗口累计，`temp/console_*.log` 留档后随 temp 清理）。194 实为 eam 模块 component 行数（探索发现），属历史登记数字误植。
+  - **删除范围口径（用户拍板：闭包口径）**：不可解析叶子+子树闭包+死目录收拢=25 个闭包根（18 个被裁模块菜单根——对应 views 侧 17 个模块目录，ai1/ai2 菜单根各自独立；复审 P2 勘误构成自洽）。超出任务文本"17 模块"名义范围：**eam(12940,1,032 行)/cms(1637,294 行)两模块 views 从未进基座**（菜单数据却随 000 T4 全量导入）+ eam 外围 workbench(22429)/chart-center(22430) + infra demo03 三页(536/549/555)——只删 17 模块 console 不归零，闭包口径是 SC-003 唯一达标路径。
+  - **意外发现：8 行保留功能 component 数据错位（UPDATE 修正而非删除）**：上游种子数据的 component 路径与基座 views 实际目录不符（kebab 化/camelCase 拆双层：`system/operatelog/index`→`system/operate-log/index`、`system/tenantPackage/index`→`system/tenant/package/index` 等，id 21/22/86/89/182/187/195/565）——这些行属保留功能，删则误伤 admin console，修正后功能页正常解析。删前首条 console 报错正是"租户套餐"（id 182），佐证修正必要性。
+  - **执行实录**：双备份表先建（`system_menu_bak_t003` 3,507 行/`system_role_menu_bak_t003` 6,519 行，保留至 T008 终验后处置）→ 用户人工确认（"必须充分深入理解全面后可以执行"）→ UPDATE 8 行 + 事务内递归 CTE DELETE：**menu 3,312 行删除（3,507→195）**、**role_menu 4,266 行悬空清理（6,519→2,253）**、孤儿核对=0。
+  - **口径偏差登记（41 行，均无害）**：实际删除 3,312 vs 脚本预期 3,271——差 41 行=①停用行（status=1 的被裁模块页，脚本语义只建模 status=0 报错面，SQL 物理子树不区分）②挂被删父行下的 t3 按钮（物理随父删除正确）。逐 id 比对留档 `temp/actual_deleted.txt`。
+  - **缓存清理**：Redis 权限缓存 4 键（menu_role_ids×2/permission_menu_ids×2）DEL 后重启后端（SQL 直删绕过 @CacheEvict 的补偿动作，走查栈口径见 T001 实录③）。
+  - **SC-003 终验**：playwright-cli 复登录走查 console"未找到视图组件"=**0**（唯一残留 ERROR 为 hm.baidu.com 统计脚本 Permissions policy，与菜单无关）；菜单树渲染干净（首页/作者动态/双文档外链/系统管理/基础设施——被裁模块目录全消失）；系统管理子菜单 12 项全渲染（租户/用户/角色/菜单/部门/岗位/字典/消息中心/审计日志/OAuth 2.0/三方登录/地区管理）；截图 `temp/t003-after-cleanup.png`（收尾随 temp 删除，截图结论以本实录为准）。
+  - **走查通道降级实录**：agent-browser 登录走查时 daemon 挂起（snapshot 60s+ 无响应，2026-12-17 同型前科）→ 60s 止损 close → 降级 playwright-cli（001 惯例通道）；playwright-cli 每命令间 session 会断，登录+断言流程须单命令串联闭环。
+  - **tenant_package 悬空登记（不清理，跟随上游设计）**：`system_tenant_package.menu_ids` JSON 列引用被删菜单 id 悬空——芋道官方"迁移模块"文档与本地 vendored 源码（`PermissionServiceImpl.processMenuDeleted` 只清 role_menu）均不触碰该表；悬空无安全/功能影响（权限查询 join system_menu 过滤 deleted，套餐经 UI 编辑时按有效菜单重建）。影响面仅租户套餐管理页显示。
+  - **重灌核对**：application-local.yaml 无 spring.sql.init、Quartz initialize-schema=NEVER → **无自动重灌**（000 T4 手动导入实态）；重灌=重放 `server/sql/mysql/ruoyi-vue-pro.sql`（幂等 DROP+CREATE，还原"SQL 文件态"3,507 行——注意 live role_menu 曾漂移至 6,519，文件态为 2,386）。
+  - **留档**：`web/sql/menu-cleanup.sql`（完整脚本：注释头含前置条件/重灌说明/tenant_package 登记/否决理由 + 8 UPDATE + 递归 CTE DELETE + post-check 清单）；`web/UPSTREAM.md` 槽位行改写指向该文件（T002 实况同段落补齐）。
+  - **实施偏差登记**：①SQL 文件中 DELETE 用物理递归子树（含 status=1 行），脚本语义集只含 status=0——两口径差 41 行已如上登记；②生成脚本 `temp/gen-delete-set.js` 模拟前端解析语义（后端 AuthConvert:54 removeIf(BUTTON)/前端 router-helper findViewComponent 四态+模糊 includes），断言三重（17+2 模块根落网/删后零残余/幸存者零误删）后产出删除集，任务收尾随 temp 删除。
 
   内容（plan 方案 6）：
   1. 编写双表 DELETE 语句：`system_menu` 被裁模块行（component 路径指向被裁 views 目录）+ `system_role_menu` 关联行（不清理则 menu_id 悬空——快照关联表实况+社区裁剪实录双确认）；语句留档（`web/UPSTREAM.md` 或独立 SQL 文件 `web/sql/menu-cleanup.sql`）
@@ -136,7 +150,7 @@
 | FR-001 基座就位 | 待验 | T001：dev 起服+admin 登录跳工作台 |
 | FR-002 pnpm 统一 | 待验 | T001：三绿唯一验收口径 |
 | FR-003 模块裁剪 | 待验 | T002：17 模块零残留+ts:check/build 双绿（计数勘误见 T002 内容 5） |
-| FR-004 菜单一致性 | 待验 | T003：console 零"未找到视图组件" |
+| FR-004 菜单一致性 | 已验（T003，2026-12-26） | console"未找到视图组件"实测 676→0（基线勘误：194 不可验）；菜单树干净渲染，系统管理 12 子菜单全绿；口径详见 T003 verify 实录 |
 | FR-005 keep-alive | 待验 | T008：表单保活断言（PoC 回归） |
 | FR-006 设置面板 | 待验 | T008：四能力即时生效+刷新持久化 |
 | FR-007 env 安全 | 待验 | T001：git ls-files env 集合恰为 5 个预期文件+6 项敏感字段全占位符 |
