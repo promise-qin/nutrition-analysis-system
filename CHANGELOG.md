@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added — 2026-12-26 000-scaffolding 归档（sdd-workflow §5，001/002 同款第三个归档件）
+- **git mv specs/000-scaffolding → docs/archive/specs/**：implement 19/19 于 2026-12-14 收口后归档（收口 12 天，HANDOFF 遗留决策项用户拍板"顺手先做"）；spec/plan/tasks 三件套+permitall-audit.md+review-records 全量随迁
+- **九处文档联动**（同步模式同 PR #122 先例，红项以 doc_consistency 兜底）：specs/README 状态段 000 行改归档表述/根 README 目录地图 :33 归档行追加+last_reviewed bump/CODEBUDDY §3 注释 verify 实录路径改指 archive+头部 bump/render_facts.js 事实行追加归档注/CHANGELOG 本条/memory/decisions 归档一行/memory/pending-rules 里程碑条 000 段收口/docs/context-injection :245 specs 首号行改归档/checks/README last_reviewed bump（顺带清 C4b warn 两处——README 与 checks/README 落后 12-26 提交日）
+- **render_facts --write 再生成**：GOV-FACTS 000 行注入归档注，spec 相位扫描行随目录迁移只剩 003
+- 简化复审（coding-discipline 第 11 条④——纯文档移动+同步类轻量 PR）：核记落 docs/archive/specs/000-scaffolding/review-records/
+- 已知预期红：run_all 引擎 4（hex 扫描 803 处基座债）——003 T004 处置（tasks.md T007 注记登记口径），本 PR 对照 PR #133 合并基线不新增红项
+
 ### Fixed — 2026-12-23 顶栏品牌名溢出根治（antd Header line-height 继承陷阱，用户实测发现）
 - **根因**：antd `Layout.Header` 样式 `lineHeight: unit(headerHeight)`（56px）按计算值被子元素继承——品牌名双行 div 未显式设行高，每行行盒 56px，双行 112px 溢出 56px 头高（实测行盒 top=-28/bottom=28+28；副行同炸）
 - **修复（根治式）**：Header 子树全部自绘文本节点显式 `lineHeight`（品牌名主行 20px/副行 14px/身份卡昵称 20px/角色 17px/pill 昵称 18px/Down 图标 14px——弹层门户节点同纪律防迁移）； Typography.Text 单行"侥幸居中"一并截断（换行即复现的假安全）

@@ -3,7 +3,7 @@
 > 本文件是 AI 的主事实源：每次对话自动加载。目标 ≤200 行，只放"每任务都需要"的内容。
 > 注：本文件存在时 AGENTS.md 不被读取；@导入最多 5 层。
 
-> **last_reviewed: 2026-12-25（C13 档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 **ADR 004 选线落地**：前端基座换 yudao-ui-admin-vue3（"基础设施零自研"约束，vendor 进本仓，React 5,555 行弃用）；编号改写 003=前端基座、营养口径底座顺延 004，[fact:data-source] 闸门随挂 004 data-model 相位前；上一轮 002-ui-design 收口归档；ADR 002 决策 2 已翻案见 docs/decisions/004-frontend-base-vue3.md）
+> **last_reviewed: 2026-12-26（000 归档档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次 **000-scaffolding 归档**：§3 注释 verify 实录路径改指 docs/archive/（git mv 随目录迁移，000 implement 19/19 于 2026-12-14 收口后归档）；上一轮 ADR 004 选线落地（前端基座换 yudao-ui-admin-vue3，[fact:data-source] 闸门挂 004 data-model 相位前）；002-ui-design 收口归档；ADR 002 决策 2 已翻案见 docs/decisions/004-frontend-base-vue3.md）
 
 ## 1. 项目定位
 
@@ -33,7 +33,7 @@
 | .github/ | 远程 CI 工作流（治理/自审/秘密扫描+backend/frontend 双构建 job，T12/T13）+ Dependabot + SECURITY/CODEOWNERS + PR 模板 | 否，CI 变更时读 | -->
 
 ## 3. 构建与测试命令
-<!-- 技术栈已定（ADR 002：芋道 Java 后端+React 前端+Electron+原生小程序）；下列命令全部经 000-scaffolding T3-T13 实测（各任务 verify 实录见 specs/000-scaffolding/tasks.md），T15 治理回填本轮全链复跑（2026-12-14） -->
+<!-- 技术栈已定（ADR 002：芋道 Java 后端+React 前端+Electron+原生小程序）；下列命令全部经 000-scaffolding T3-T13 实测（各任务 verify 实录见 docs/archive/specs/000-scaffolding/tasks.md，2026-12-26 归档），T15 治理回填本轮全链复跑（2026-12-14） -->
 <!-- 环境要求：JDK 21（enforcer 锚）/ Maven 3.9+ / Node ≥22.12 / pnpm ≥9（packageManager 钉 pnpm@12.29.0）；compose 端口 13306/16379 与 CI service 容器同构（application-local.yaml 零改动跨环境同源） -->
 
 **本地环境（后端依赖）**：`docker compose up -d`（MySQL 8.4→127.0.0.1:13306 / Redis 7.4→16379；`docker compose ps` 双 healthy 后可用）；环境变量复制 `.env.example` 为 `.env`（MYSQL_ROOT_PASSWORD，默认 nutrition_dev）

@@ -1,6 +1,6 @@
 # 项目结构与上下文注入说明
 
-> **last_reviewed: 2026-12-22**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档——本次 T15 治理回填：§二 CODEBUDDY 职责行、§三 rules 表 frontend-web 行、§三 hooks 待实装行、§四 checks 端级入口行、§七 五层程序化行、§十 空置表改切片 3+T15 收口口径）
+> **last_reviewed: 2026-12-26（000 归档档）**（结构性变化时按 CODEBUDDY.md §4.5 跑 doc_consistency 按红项修，当次更新本文档——本次 000-scaffolding 归档：§十 specs 首号行 000 状态改归档（随 git mv 至 docs/archive/specs/）；上一轮 2026-12-22 T15 治理回填：§二/§三/§四/§七/§十 各表更新）
 > 本文是《VibeCoding 规范与最佳实践研究报告》（docs/research/）与 ADR 001 在本项目的操作手册：
 > 谁在什么时候被自动注入、谁需要显式触发、各目录职责与相互影响。
 > 机制依据：CodeBuddy 官方文档《规则》《记忆》《Skills》《Hooks》《上下文》五页 + CLI《权限规则》《安全中心》两页。
@@ -242,4 +242,4 @@
 | desktop/mobile 端级规则正文 | .codebuddy/rules/desktop\|mobile.md | 占位骨架，正文填充挂切片 3（2026-12-08 壳取舍拍板）——frontend-web 已随 T15 落地（真实命令锚） |
 | 代码维度 hooks 扩展 | .codebuddy/hooks/ + settings.json | PreToolUse 危险命令拦截 + Stop 完成契约扩展至代码维度（文档维度与 commit 门禁已实装；端级命令已回填 CODEBUDDY §3；实施标准见 ADR 001 增补三，挂首个业务代码相位） |
 | 契约细则 | .codebuddy/rules/api-contracts.md + specs/*/contracts/ | 三端数据模型与变更流程 |
-| specs 首号 | specs/000-scaffolding（已定 000 留脚手架） | spec/plan/tasks 三件套已过评审门（PR #19/#22/#25）；implement 相位 T1-T19 已完成（T1 vendor PR #27 / T2 compose / T4 sql 导入 / T8 前端骨架 / T18 trailer 验证 / T3 后端首建 / T5 启动健康 / T6+T7 契约黄金文件+红绿 / T9+T11 类型管线+lint / T10 后端 lint / T12+T13+T14 CI 双 job+契约红绿 PR #53 / T15 治理回填 / T16 @PermitAll 全仓审计——31 处判定落 permitall-audit.md，处理项 3 条转 pending-rules）；**T17 isPathValid 补丁+T19 三坑断言已完成（PR #56）——implement 相位 19/19 全部收口（2026-12-14）；治理后续 C8-C11 入链见 PR #57/#59；进度见 specs/README.md 活状态行** |
+| specs 首号 | 000-scaffolding（已定 000 留脚手架；**已归档 2026-12-26 → docs/archive/specs/**） | spec/plan/tasks 三件套过评审门（PR #19/#22/#25）；implement 相位 T1-T19 全收口（2026-12-14：vendor/compose/sql 导入/后端首建+启动/契约黄金文件+红绿/类型管线+lint/CI 双 job/治理回填/@PermitAll 审计/isPathValid 补丁/三坑断言——FR-001~007 收，FR-008 占位挂切片 3）；T16 审计 31 处判定随目录归档（permitall-audit.md），处理项 3 条转 pending-rules；核记 review-records 随目录归档；进度见 specs/README.md 活状态行 |

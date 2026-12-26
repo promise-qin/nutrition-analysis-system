@@ -4,6 +4,7 @@
 > 分工：正式架构决策（选型/结构、需对比与结论）→ docs/decisions/ 的 ADR；本文件只记不值得开 ADR 的小决策与 ADR 的一行索引。
 > 格式：`- YYYY-MM-DD 决策 —— 理由（→ ADR-NNN / spec-NNN / commit）`
 
+- 2026-12-26 000-scaffolding 归档（docs/archive/specs/000-scaffolding，项目第三个归档功能件）—— implement 19/19 收口 12 天后 git mv 纯移动（HANDOFF 遗留"归档时机"决策项用户拍板顺手先做，与 003 T002 无耦合）；九处文档联动+render_facts 再生成；简化复审路径（纯文档轻量 PR）（→ docs/archive/specs/000-scaffolding/）
 - 2026-12-23 顶栏成熟范式四拍板（品牌区左侧/头像下拉用户区/sticky+全屏/独立小按钮维持）—— 成熟规范驱动（vben 源码垫底原则/antd-pro AvatarDropdown 结构/antd 6 popupRender API 实态）；面包屑留页内+触发器维持 Sider 自带为用户明示不动项；Space direction 存量债顺手修（新路由暴露）（→ plans/20261223-header-redesign.md / web/src/layouts/main.tsx）
 - 2026-12-23 002-ui-design 收口归档（docs/archive/specs/002-ui-design，项目第二个归档功能件）—— implement 11/11（T001-T009 PR #99-#118+T010 终验收敛 PR #121+T011 归档 PR #122）；令牌体系/DESIGN.md 防线/统一布局骨架/登录页 v8/i18n 工具链落地；开放项移交 pending-rules（调色候选/FR-005+FR-019 约束起点）（→ PR #122 / docs/archive/specs/002-ui-design/tasks.md T011 实录）
 - 2026-12-23 登录页深色主题下锁浅色 —— 品牌门面不随主题翻转（用户拍板）；嵌套 ConfigProvider inherit:false+seed+defaultAlgorithm+LoginView 子组件承载（antd 嵌套主题陷阱两轮走查实证：inherit 透传父层已派生 MapToken、组件体 useToken 读外层 context）（→ PR #118 / specs/002-ui-design tasks.md T009 实录）

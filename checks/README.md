@@ -4,7 +4,7 @@
 > 命名：小写下划线（如 `lint_web.py`、`test_desktop.ps1`）；每脚本独立可执行、退出码 0/1/2（2=hook 模式 HARD_BLOCK 阻断，对齐官方 hook 语义）。
 > 状态：**双引擎检查链已实装**（run_all.js 总入口）；lint/test 类入口由端级工程承载（web lint 已随 T11 落地 web/package.json、后端测试已随 T6 落地 OpenApiSpecTest——checks/ 侧不重复包装），CODEBUDDY §3 端级命令已随 T15 治理回填落位。
 
-> **last_reviewed: 2026-12-25（C10 联动档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：003 T001 漂移顺带收口[render_facts 模板"003 营养口径底座"→"004"——ADR 004 编号改写漏网镜像，README GOV-FACTS 同步再生成]；上一轮 2026-12-25 render_facts 扫描窗修复记录入档[4→12 行对齐 spec 模板结构，PR #130]）
+> **last_reviewed: 2026-12-26（000 归档联动档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：000-scaffolding 归档顺带收口[render_facts.js 事实行 000 条目追加归档注——git mv 同批联动；顺带清 C4b 落后 warn]；上一轮 2026-12-25 003 T001 漂移顺带收口[render_facts 模板"003 营养口径底座"→"004"，README GOV-FACTS 同步再生成]）
 
 ## 总入口：run_all.js（ADR 001 增补七；002 T004 起三段链）
 
