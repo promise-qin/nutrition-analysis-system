@@ -343,9 +343,6 @@ onMounted(() => {
             <ElLink href="https://www.iocoder.cn/Interview/good-collection/" target="_blank">
               ⚡面试手册
             </ElLink>
-            <ElLink href="http://static.yudao.iocoder.cn/mp/Aix9975.jpeg" target="_blank">
-              🤝外包咨询
-            </ElLink>
           </div>
         </ElFormItem>
       </ElCol>
