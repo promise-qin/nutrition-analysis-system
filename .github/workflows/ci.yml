@@ -79,8 +79,7 @@ jobs:
       contents: read
     env:
       GITLEAKS_VERSION: 8.24.3 # 与 action 同源版本（缓存命中同版）；升级手动改版本+SHA256
-      # SHA256 钉版两步走：首次跑注释态（打印实际值），拿到真值后填入启用校验。
-      # GITLEAKS_SHA256: <待首次 CI 运行打印实际值后回填>
+      GITLEAKS_SHA256: 9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c # gitleaks_8.24.3_linux_x64.tar.gz（首跑实测取字节，PR #137）
     steps:
       - name: Checkout
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
