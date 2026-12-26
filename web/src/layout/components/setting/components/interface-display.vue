@@ -58,12 +58,6 @@ function messageChange(show: boolean) {
   appStore.setMessage(show)
 }
 
-const im = ref(appStore.getIm)
-
-function imChange(show: boolean) {
-  appStore.setIm(show)
-}
-
 const tagsView = ref(appStore.getTagsView)
 
 function tagsViewChange(show: boolean) {
@@ -176,11 +170,6 @@ watch(
     <div class="flex items-center justify-between">
       <span class="text-14px">{{ t('setting.messageIcon') }}</span>
       <ElSwitch v-model="message" @change="messageChange" />
-    </div>
-
-    <div class="flex items-center justify-between">
-      <span class="text-14px">{{ t('setting.imIcon') }}</span>
-      <ElSwitch v-model="im" @change="imChange" />
     </div>
 
     <div class="flex items-center justify-between">

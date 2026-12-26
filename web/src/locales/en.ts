@@ -14,8 +14,7 @@ export default {
     menuSearch: 'Search menu',
     menuSearchPlaceholder: 'Enter menu title or path',
     switchSize: 'Switch size',
-    message: 'Messages',
-    openChat: 'Open chat'
+    message: 'Messages'
   },
   common: {
     inputText: 'Please input',
@@ -120,7 +119,6 @@ export default {
     sizeIcon: 'Size icon',
     localeIcon: 'Locale icon',
     messageIcon: 'Message icon',
-    imIcon: 'IM icon',
     tagsView: 'Tags view',
     logo: 'Logo',
     greyMode: 'Grey mode',

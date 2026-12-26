@@ -17,19 +17,13 @@ import {
 
 import { isHttpUrl } from './inference'
 
-// AJ 报表的设计器、查看器、匿名分享页走静态路由，它们内部的近百个组件不会作为菜单页面被解析；
-// 排除后不进入这张按路径查找页面的映射表，避免首屏入口随之变大
-const modules = import.meta.glob<{ default: Component }>([
-  '../views/**/*.{vue,tsx}',
-  '!../views/report/ajreport/dashboard/{designer,viewer,components}/**',
-  '!../views/report/ajreport/document/excel/{designer,viewer,components}/**',
-  '!../views/report/ajreport/share/link/**'
-])
+// 静态注册 views 下全部页面组件，侧行政路由（菜单驱动）按路径解析
+const modules = import.meta.glob<{ default: Component }>(['../views/**/*.{vue,tsx}'])
 
 /**
  * 按视图路径（相对 src/views，可带前导 /、可带扩展名）查找组件模块的键：
  * 先精确匹配 .vue、.tsx 文件，再精确匹配同名目录的 index.vue，未命中再按原有的包含规则匹配。
- * 精确优先，避免 oa/leave/index 这类路径先命中后缀相同的 bpm/oa/leave/index.vue
+ * 精确优先，避免 user/profile 这类路径先命中后缀相同的 user/profile/index.vue
  */
 const resolveViewModuleKey = (
   viewPath: string,
@@ -47,7 +41,7 @@ const resolveViewModuleKey = (
 
 /**
  * 注册一个异步组件
- * @param componentPath 例:/bpm/oa/leave/detail
+ * @param componentPath 例:/system/user/detail
  */
 export const registerComponent = (componentPath: string) => {
   const key = resolveViewModuleKey(componentPath)
@@ -228,8 +222,8 @@ export const generateRoute = (routes: AppCustomRouteRecordRaw[]): AppRouteRecord
       }
       if (route.children) {
         data.children = generateRoute(route.children)
-        // Vue Router 要求路由 name 全局唯一；后端菜单可能生成父子同名，例如 /mall/trade/delivery/express。
-        // 父级只有一个同名默认页时才折叠；存在兄弟节点时必须保留子菜单，例如商城装修下的装修模板。
+        // Vue Router 要求路由 name 全局唯一；后端菜单可能生成父子同名，例如 /infra/codegen/detail。
+        // 父级只有一个同名默认页时才折叠；存在兄弟节点时必须保留子菜单。
         const sameNameChild = findDescendantRouteByName(data.children, data.name)
         if (sameNameChild) {
           data.name = `${data.name}Parent`
