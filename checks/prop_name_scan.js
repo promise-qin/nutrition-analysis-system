@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 禁改名注解扫描（specs/000-scaffolding T19③ 三坑断言之 3 / plan C 坑 3 / ADR 002 决策 6；
+ * 禁改名注解扫描（docs/archive/specs/000-scaffolding T19③ 三坑断言之 3 / plan C 坑 3 / ADR 002 决策 6；
  * 2026-12-14 入链 doc_consistency 挂 C8，用户拍板：模块复用 / error 档 / CI 浅克隆 fail-open）。
  *
  * 用途：扫描自建代码中序列化改名注解（@JsonProperty / @JSONField 的 name/value 属性），
@@ -28,7 +28,7 @@
  *
  * CLI 退出码：0=通过（含 git fail-open）；1=发现改名注解；2=空清单/读失败（fail-closed）。
  * 红绿验证：临时在自建代码加 `@JsonProperty("别名") private String 字段名;` 形态反例
- * → 报红 → 复原 → 空集通过（两态实录见 specs/000-scaffolding/tasks.md T19 完成登记）。
+ * → 报红 → 复原 → 空集通过（两态实录见 docs/archive/specs/000-scaffolding/tasks.md T19 完成登记）。
  */
 'use strict';
 
