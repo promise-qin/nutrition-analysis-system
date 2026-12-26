@@ -28,6 +28,8 @@ Thumbs.db
 
 # Generated / local tooling
 auto-*.d.ts
+!src/types/auto-imports.d.ts
+!src/types/auto-components.d.ts
 output
 .playwright-cli
 .playwright-mcp

@@ -22,7 +22,7 @@
 
 ## 色值扫描：scan_hex_colors.js（002 T005 / SC-001 机器化，已挂 run_all）
 
-- `node checks/scan_hex_colors.js`：扫 `web/src/**/*.{ts,tsx,css}` 中硬编码 hex 色值字面量（**精确长度正则**——3/6/8 位定长，防注释片段误伤如 dept 页 "#8980"）；白名单=令牌定义文件+生成类型目录（`web/src/api/types/`）。**2026-12-26 状态（003 T001 换轨后）**：React 时代令牌文件 web/src/theme/tokens.ts 与 global.css 已随换轨不存在（C1 语义：历史路径不带反引号叙述）——白名单落点重映射与 .vue 扩展名适配由 **003 T004 承载**（blocked by T002）；适配前基座快照含 hex 的 .ts/.css 文件（实测 88 个）会使本扫描红（run_all 正常模式与远端 checks job 已知红，T004 收口）。
+- `node checks/scan_hex_colors.js`：扫 `web/src/**/*.{ts,tsx,css}` 中硬编码 hex 色值字面量（**精确长度正则**——3/6/8 位定长，防注释片段误伤如 dept 页 "#8980"）；白名单=令牌定义文件+生成类型目录（`web/src/api/types/`）。**2026-12-26 状态（003 T001 换轨后）**：React 时代令牌文件 web/src/theme/tokens.ts 与 global.css 已随换轨不存在（C1 语义：历史路径不带反引号叙述）——白名单落点重映射与 .vue 扩展名适配由 **003 T004 承载**（blocked by T002）；适配前基座快照含 hex 的 .ts/.css 文件（实测 **105 个**——3/6/8 位精确长度口径全量，803 处；若仅 6 位口径则 88 个）会使本扫描红（run_all 正常模式与远端 checks job 已知红，T004 收口）。
 - CLI 退出码：0=通过；1=发现非白名单 hex（列 file:line:value）；2=读取失败（fail-closed）。零依赖纯 Node（CI 与本地同态可跑）。
 - 红绿验证法：非白名单文件临时加一处 hex（如 `const c = '#a1b2c3'`）→ exit 1 → 删除复绿（T002 夹具同款纪律，实录见 specs/002-ui-design/tasks.md T005）。
 - 已知检测面边界（PR 118 复审 P2-2 登记，2026-12-23）：rgba()/rgb() 函数式色值**不在检测面**（正则只匹配 #hex 字面量）——login 页 5 处 rgba(22,119,255,*) 属实态登记；调色决策（A1/A2/A3 定档）时须一并派生化改造，勿视为已由本脚本覆盖。
