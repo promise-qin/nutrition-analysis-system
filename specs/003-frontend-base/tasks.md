@@ -69,7 +69,7 @@
 
   **verify 实录（2026-12-26，implement）**：
   - **基线勘误（CODEBUDDY §4.7 以实态为准）**："PoC 基线 194"不可验——PoC 报告（PR #128）grep 零命中该数字；本任务 implement 时以 playwright-cli 实测登录后 console 计数重锚：**删前 676 条**（登录 10 秒窗口累计，`temp/console_*.log` 留档后随 temp 清理）。194 实为 eam 模块 component 行数（探索发现），属历史登记数字误植。
-  - **删除范围口径（用户拍板：闭包口径）**：不可解析叶子+子树闭包+死目录收拢=25 个闭包根。超出任务文本"17 模块"名义范围：**eam(12940,1,032 行)/cms(1637,294 行)两模块 views 从未进基座**（菜单数据却随 000 T4 全量导入）+ eam 外围 workbench(22429)/chart-center(22430) + infra demo03 三页(536/549/555)——只删 17 模块 console 不归零，闭包口径是 SC-003 唯一达标路径。
+  - **删除范围口径（用户拍板：闭包口径）**：不可解析叶子+子树闭包+死目录收拢=25 个闭包根（18 个被裁模块菜单根——对应 views 侧 17 个模块目录，ai1/ai2 菜单根各自独立；复审 P2 勘误构成自洽）。超出任务文本"17 模块"名义范围：**eam(12940,1,032 行)/cms(1637,294 行)两模块 views 从未进基座**（菜单数据却随 000 T4 全量导入）+ eam 外围 workbench(22429)/chart-center(22430) + infra demo03 三页(536/549/555)——只删 17 模块 console 不归零，闭包口径是 SC-003 唯一达标路径。
   - **意外发现：8 行保留功能 component 数据错位（UPDATE 修正而非删除）**：上游种子数据的 component 路径与基座 views 实际目录不符（kebab 化/camelCase 拆双层：`system/operatelog/index`→`system/operate-log/index`、`system/tenantPackage/index`→`system/tenant/package/index` 等，id 21/22/86/89/182/187/195/565）——这些行属保留功能，删则误伤 admin console，修正后功能页正常解析。删前首条 console 报错正是"租户套餐"（id 182），佐证修正必要性。
   - **执行实录**：双备份表先建（`system_menu_bak_t003` 3,507 行/`system_role_menu_bak_t003` 6,519 行，保留至 T008 终验后处置）→ 用户人工确认（"必须充分深入理解全面后可以执行"）→ UPDATE 8 行 + 事务内递归 CTE DELETE：**menu 3,312 行删除（3,507→195）**、**role_menu 4,266 行悬空清理（6,519→2,253）**、孤儿核对=0。
   - **口径偏差登记（41 行，均无害）**：实际删除 3,312 vs 脚本预期 3,271——差 41 行=①停用行（status=1 的被裁模块页，脚本语义只建模 status=0 报错面，SQL 物理子树不区分）②挂被删父行下的 t3 按钮（物理随父删除正确）。逐 id 比对留档 `temp/actual_deleted.txt`。

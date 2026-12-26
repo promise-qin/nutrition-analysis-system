@@ -17,7 +17,7 @@
 - `.env*`：`.env.example` 新建（敏感字段占位符化）；`.env.dev/.env.test/.env.stage/.env.prod` 芋道演示域名占位符化；`.gitignore` 移除 `!.env.local` 反向解禁（`.env`/`.env.local` 不入库）。
 - `.prettierignore`/`.stylelintignore`/`eslint.config.mjs`：追加 `src/api/types/`（openapi-typescript 生成目录豁免 lint）。
 - T002 裁剪实况（2026-12-26，PR #135）：17 个非目标业务模块裁剪（ai1/ai2/bpm/crm/erp/fms/hrm/im/iot/mall/member/mes/mp/oa/pay/pms/report/wms——views/api/路由/store 双侧 + 断链修复，3,806→560 文件）。
-- T003 菜单数据清理（2026-12-26）：`system_menu` 表 SQL 清理脚本见 `web/sql/menu-cleanup.sql`（25 闭包根 3,271 行删除 + 8 行 component 数据错位修正——含 eam/cms 两个从未进基座的模块数据）。
+- T003 菜单数据清理（2026-12-26）：`system_menu` 表 SQL 清理脚本见 `web/sql/menu-cleanup.sql`（25 闭包根，物理实删 3,312 行——含 eam/cms 两个从未进基座的模块数据；另 UPDATE 修正 8 行保留功能 component 数据错位）。
 
 ## 上游同步通道
 
