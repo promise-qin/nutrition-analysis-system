@@ -1,8 +1,8 @@
 # Tasks: 003-frontend-base（前端基座）
 
-<!-- last_reviewed: 2026-12-26（T003 verify 实录回填档） -->
+<!-- last_reviewed: 2026-12-26（T005 实施档） -->
 
-**Status**: Approved（2026-12-25 用户评审门确认——独立证伪复审 P1×2/P2×4/P3×5 全修复后，用户完整审视拍板）；implement 进行中（T001-T003 完成 2026-12-26，3/9——T003 用户明示豁免"每任务新会话"纪律于本会话实施）
+**Status**: Approved（2026-12-25 用户评审门确认——独立证伪复审 P1×2/P2×4/P3×5 全修复后，用户完整审视拍板）；implement 进行中（T001-T005 完成 2026-12-26，5/9——T003/T004/T005 用户明示豁免"每任务新会话"纪律于同会话实施）
 **Input**: specs/003-frontend-base/spec.md（Approved 2026-12-25，11 FR/5 SC）+ plan.md（评审门经 PR #131 关闭，A-F 16 方案点）+ ADR 004。
 
 > 任务→用户故事映射：T001→故事1/FR-001/002/007/010 ｜ T002+T003→故事2/FR-003/004 ｜ 故事3（FR-005/006）基座原生继承——验收断言落 T008 终验走查 ｜ T004+T005+T006→故事4/5/FR-008/009（T006→故事5）｜ T007→故事4/FR-008 治理联动 ｜ T008+T009→收敛与归档（T008 含故事3 断言+FR-011 a11y 走查）。
@@ -106,7 +106,18 @@
   - **终验**：`cd web && corepack pnpm lint` 三件套 exit 0；`node checks/run_all.js` exit 0（agentsmd-lint 100/A、doc_consistency 0 warning、scan_hex 守卫 269 文件 0 处、design-md-lint 降级 warn 属既定形态）。
   - **"每任务新会话"豁免**：本任务规划与实施同会话完成（用户讨论中明示连续推进，T001-T003 同先例）。
 
-- [ ] T005 002 token 平移与 DESIGN.md 机制段改写 → verify: agent-browser 走查固定四点（①菜单渲染与主题色生效 ②标签栏正常切换 ③设置面板打开无错 ④深色模式切换四点各一眼无视觉割裂——防"目测"空转的固定走查点清单）+ `node checks/scan_hex_colors.js` exit 0 + `node checks/run_all.js` exit 0          <!-- blocked by: T004 -->
+- [x] T005 002 token 平移与 DESIGN.md 机制段改写 → verify: agent-browser 走查固定四点（①菜单渲染与主题色生效 ②标签栏正常切换 ③设置面板打开无错 ④深色模式切换四点各一眼无视觉割裂——防"目测"空转的固定走查点清单）+ `node checks/scan_hex_colors.js` exit 0 + `node checks/run_all.js` exit 0          <!-- blocked by: T004 -->
+
+  **verify 实录（2026-12-26，implement——用户两轮网络调研令+四项拍板：主色 B #1677FF/值差异登记待裁/vendored 残留仅改联动项/本会话单任务）**：
+  - **调研定形（用户令"充分调研成熟规范"后两轮）**：EP 官方 WARNING——运行时改 `--el-color-primary` 不带动 light-3/5/7/8/9+dark-2（编译期字面量）；本地基座双轨机制逐行核实（比 gitee master 新）：默认轨事实源=var.css `html:root`/`html:root.dark` 双块字面量（选择器优先级压 EP dist，与官方 Theme Editor 导出同构），自定义轨 `customThemeParts` 守卫+`setPrimaryLight()` mix 重算+`setAllColorRgbVars` 零改动保留。方案=随基座 var.css 机制（乙 SCSS 编译期/丙运行时伪装自定义/vben 桥接层三案否决——理由见 decisions.md 2026-12-26 条）。
+  - **派生值生成（红锚双保险）**：temp 脚本复用基座 `mix()` 公式（utils/color.ts:108），先以 #409eff 代入再生 12 值与 var.css 现值**逐位一致（14/14 OK，公式同源证明）**，再产出 #1677FF 12 值——亮 #5ca0ff/#8bbbff/#b9d6ff/#d0e4ff/#e8f1ff/#125fcc、暗 #1559b9/#15468a/#15325b/#142843/#141e2b/#4592ff。
+  - **落位**：var.css 双块 14 行替换（`:122-129`/`:143-150`）；app.ts 四处（elColorPrimary/两处 RGBA(22,119,255,0.1)/两处 fallback/注释行）；setting.vue swatch 首项 #409eff→#1677ff。UPSTREAM.md T005 段登记全部修改+已知残留四项（operate-log Tag 色/home 图表色/PREDEFINE_COLORS/tags-view mask SVG fill——**调研修正：mask 场景 fill 仅贡献 alpha 形状非渲染色**，可见色由 background: var(--el-color-primary) 承担）+EP ≥2.14.10 升级时 -rgb 前瞻注记。
+  - **DESIGN.md 机制段改写**（值不变通道重写，11 处）：frontmatter description EP 化；色彩策略段主色拍板落位（#1677FF，AA 4.10:1 缺口如实保留，A1-A3 候选留档）；Colors 消费通道 useToken→EP 变量族+双轨说明；Components 节 React 范式（ProTable/AvatarDropdown/useApp().modal）→EP 等价（ElTable/基座 ToolHeader/ElMessageBox）；Do's 图标与执法口径 EP 化；顶栏溢出事故纪律保留为通用教训（antd→容器行高继承通用化）；login-canvas/card 失效锚（web/src/theme/global.css React 路径）标注 v8 意图留档待 004+ 重锚；**换轨已知差异登记表三项**（圆角 6vs4/语义色 antd 值vs EP 值/hover 算法——用户拍板登记待裁，004+ 首批真实页面视觉批次与 FR-005/FR-019 同批）；token 消费链落位说明（var.css 桥接=令牌实现单一事实源+本文件文档级令牌源——CSS-first 三层规范）。
+  - **意外发现修复（P2 漂移，T001 遗漏）**：`@google/design.md` devDep（0.4.0，002 PR #99 装入）在 T001 基座 package.json 覆盖时被冲掉——引擎 3 自那以后本地一直降级 warn（run_all 输出"不可用"），PR #133/#140 复审均未发现。本任务恢复（002 既有管线恢复非新依赖，安全豁免面）+`pnpm install` 后引擎 3 全量生效验证。
+  - **验证全绿**：typecheck（36.6s）✓；lint 三件套 ✓；check:api ✓；scan_hex 269 文件 0 处 ✓；run_all exit 0（agentsmd-lint 100/A、doc_consistency 2 warning 均为 C10 改码提示——package.json 恢复 002 依赖非命令变更/scan_hex 纯头注对齐，commit 说明承载；引擎 3 **全量直调通过 0 error**，contrast warn=已知 #1677FF 4.10:1 缺口如实保留）✓。
+  - **走查（agent-browser 降级实录+playwright-cli 四点全过）**：agent-browser open daemon 挂起（2m36s 无输出，2026-12-17/T003 同型前科）→60s 止损 close →降级 playwright-cli（001 惨例通道；**每命令 session 断，全流程单命令串联闭环**——T003 实录同款纪律；多行 eval 会断行改单行化）。登录（租户 combobox DOM click 链）后四点：①主色断言 `--el-color-primary`=**#1677ff**+light-3=**#5ca0ff**（工作台 getComputedStyle 直读）+菜单树干净渲染（T003 后形态）②标签栏 6 项渲染、系统管理→用户管理路由切换、active 标签=用户管理（/system/user）③设置抽屉打开无错（项目配置按钮 role 定位；系统主题/布局/水印区块在；**主色 swatch 首项=rgb(22,119,255)=#1677FF** ✓）④暗色块生效（dark class 直验：pri=#1677ff light3=#1559b9 dark2=#4592ff——与脚本生成值逐位一致）。console 唯一残留错误=hm.baidu 统计+unisvg 外网图标 404（登录页残留外部资源，非主色改动引入）。
+  - **顺手项**：pending-rules #25 销项（scan_hex 头注对齐守卫实态）✓；#21 注记 B 拍板不销项（AA 缺口+A1-A3 留档，切换点改 var.css）✓；decisions.md 主色拍板流水 ✓；tasks.md 状态行 3/9→5/9（漂移修复）✓。
+  - **实施偏差登记（2 项，均如实）**：①原计划 tags-view.vue:766 mask SVG fill 属"主色联动项须改"——调研证伪（mask fill 不参与渲染色）改登记不改，**修正于实施前**（计划文件 2026-12-26 调研终版）；②走查④"深色模式切换"以 dark class 直验 CSS 变量族承载（变量值逐位断言），抽屉内暗色切换按钮 UI 交互未单独走查（暗色视觉无割裂由变量族一致性保证，T008 终验 SC-005/FR-006 将全量回归）。
 
   内容（plan 方案 9 治理面+主色决策点）：
   1. **主色拍板（任务内用户决策点）**：EP 基座默认 `#409eff`（快照 src/store/modules/app.ts:183 实锚——**plan 方案 9"#1677FF 与 EP 主色一致"为表述错误**，评估报告 §4 该表述属 antd-pro 列，按 CODEBUDDY §4.7 以代码为准）；三选一（均为单点 `elColorPrimary` 切换）：A. 沿 EP 默认 #409EFF ｜ B. **#1677FF（antd 蓝，4.10:1 对比度优于 #409EFF 的 3.02:1；002 设计系统本就抄 antd 默认值——用户 2026-12-25 调研轮已表意向）** ｜ C. 调色候选 A1 #275BA5/A2 #2361B8/A3 #206AC5（002 归档移交）。拍板结果同步 DESIGN.md 与 002 归档移交的调色决策待办（pending-rules #21 若选 C 则销项）

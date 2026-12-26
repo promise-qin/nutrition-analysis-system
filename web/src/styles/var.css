@@ -120,13 +120,13 @@
  * html:root 的优先级高于 Element Plus 的 :root；html:root.dark 高于其 html.dark，与引入顺序无关。
  */
 html:root {
-  --el-color-primary: #409eff;
-  --el-color-primary-light-3: #79bbff;
-  --el-color-primary-light-5: #a0cfff;
-  --el-color-primary-light-7: #c6e2ff;
-  --el-color-primary-light-8: #d9ecff;
-  --el-color-primary-light-9: #ecf5ff;
-  --el-color-primary-dark-2: #337ecc;
+  --el-color-primary: #1677ff;
+  --el-color-primary-light-3: #5ca0ff;
+  --el-color-primary-light-5: #8bbbff;
+  --el-color-primary-light-7: #b9d6ff;
+  --el-color-primary-light-8: #d0e4ff;
+  --el-color-primary-light-9: #e8f1ff;
+  --el-color-primary-dark-2: #125fcc;
   --el-bg-color: #fff;
   --el-bg-color-page: #f6f7fb;
   --el-bg-color-overlay: #fff;
@@ -141,13 +141,13 @@ html:root {
 }
 
 html:root.dark {
-  --el-color-primary: #409eff;
-  --el-color-primary-light-3: #3375b9;
-  --el-color-primary-light-5: #2a598a;
-  --el-color-primary-light-7: #213d5b;
-  --el-color-primary-light-8: #1d3043;
-  --el-color-primary-light-9: #18222b;
-  --el-color-primary-dark-2: #66b1ff;
+  --el-color-primary: #1677ff;
+  --el-color-primary-light-3: #1559b9;
+  --el-color-primary-light-5: #15468a;
+  --el-color-primary-light-7: #15325b;
+  --el-color-primary-light-8: #142843;
+  --el-color-primary-light-9: #141e2b;
+  --el-color-primary-dark-2: #4592ff;
   --el-bg-color: #151e30;
   --el-bg-color-page: #0b1120;
   --el-bg-color-overlay: #1b2538;

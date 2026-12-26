@@ -176,7 +176,7 @@ function clear() {
       <ColorRadioPicker
         v-model="systemTheme"
         :schema="[
-          '#409eff',
+          '#1677ff',
           '#5b5bd6',
           '#009688',
           '#536dfe',

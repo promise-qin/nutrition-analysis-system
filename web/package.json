@@ -106,6 +106,7 @@
   "devDependencies": {
     "@commitlint/cli": "21.2.1",
     "@commitlint/config-conventional": "21.2.0",
+    "@google/design.md": "0.4.0",
     "@iconify/json": "^2.2.470",
     "@intlify/unplugin-vue-i18n": "11.2.4",
     "@types/codemirror": "^5.60.18",
