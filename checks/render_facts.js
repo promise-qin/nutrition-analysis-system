@@ -75,7 +75,7 @@ function renderGovBlock(f) {
     `- 能力实态：双注入（SESSION-CONTEXT/CORE-REMINDER）+ 信号（SYNC-DUTY）+ 门禁（PreToolUse git 操作/自保护 self_guard + Stop 收尾，HARD_BLOCK=${f.hardBlock ? 'true 阻断' : 'false 观察期不阻断'}）`,
     `- 检查链：node checks/run_all.js（成熟引擎 agentsmd-lint + 自研 doc_consistency C1-C13 + design.md lint DESIGN.md）`,
     `- spec 相位（结构化扫描 specs/*/spec.md Status 头）：${f.specPhases.length > 0 ? f.specPhases.join('；') : '（无）'}`,
-    `- 已实建：000-scaffolding 脚手架（T1-T19 全收口，2026-12-26 归档 docs/archive/specs/）+ 001-admin-console 管理端基础（T1-T13 全收口，2026-12-18 归档 docs/archive/specs/）+ 002-ui-design 整体 UI 设计（T001-T011 全收口，2026-12-23 归档 docs/archive/specs/——令牌/DESIGN.md 防线/布局/登录页 v8/i18n 工具链落地）+ 003-frontend-base 前端基座（yudao-ui-admin-vue3 vendored，ADR 004）；待定：营养数据源技术决策（[fact:data-source]，specs/004 营养口径底座 data-model 相位前——顺延两轮，2026-12-25 ADR 004 编号改写）；技术栈已定（ADR 002）`,
+    `- 已实建：000-scaffolding 脚手架（T1-T19 全收口，2026-12-26 归档 docs/archive/specs/）+ 001-admin-console 管理端基础（T1-T13 全收口，2026-12-18 归档 docs/archive/specs/）+ 002-ui-design 整体 UI 设计（T001-T011 全收口，2026-12-23 归档 docs/archive/specs/——令牌/DESIGN.md 防线/布局/登录页 v8/i18n 工具链落地）+ 003-frontend-base 前端基座（yudao-ui-admin-vue3 vendored，ADR 004）；待定：营养数据源技术决策（[fact:data-source]，specs/005 营养口径底座 data-model 相位前——顺延三轮，2026-12-28 004 让位生产化清理）；技术栈已定（ADR 002）`,
   ].join('\n');
 }
 

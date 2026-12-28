@@ -3,7 +3,7 @@
 > 本文件是 AI 的主事实源：每次对话自动加载。目标 ≤200 行，只放"每任务都需要"的内容。
 > 注：本文件存在时 AGENTS.md 不被读取；@导入最多 5 层。
 
-> **last_reviewed: 2026-12-26（漂移治理档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：**公开窗口+基座换轨双事件语义漂移清理**：仓库 12-26 转公开（README :7）；§2 web 行/§3 命令口径/§5 注记按 Vue3 基座实态改写；§3 补后端起服口径（T001 偏差③回填）。上一轮 000 归档联动；再上一轮 ADR 004 选线落地（[fact:data-source] 闸门挂 004 data-model 相位前）；002-ui-design 收口归档；ADR 002 决策 2 已翻案见 docs/decisions/004-frontend-base-vue3.md）
+> **last_reviewed: 2026-12-28（003 归档档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：**003-frontend-base 归档联动**：implement 9/9 收口（T009），specs/ 只余 004 起位点；003 tasks 实录路径改指 docs/archive/specs/003-frontend-base/；下一功能=004 生产化清理 spec（芋道残留彻底清除——演示数据/死重/配置基线/首页净化），营养口径底座顺延 005。上一轮公开窗口+基座换轨双事件语义漂移清理；上一轮 000 归档联动；再上一轮 ADR 004 选线落地（[fact:data-source] 闸门改挂 005 data-model 相位前）；002-ui-design 收口归档；ADR 002 决策 2 已翻案见 docs/decisions/004-frontend-base-vue3.md）
 
 ## 1. 项目定位
 
