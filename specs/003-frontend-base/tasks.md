@@ -167,7 +167,7 @@
   **verify 实录·批2（2026-12-28，implement——品牌清理 PR #144 并入③④+待办 #24 A 类扩项；用户两拍板：③删 3 行/④租户名"山东国康"）**：
   - **DB 侧（宪法 DB 闸门全链：SELECT 预览呈用户逐项确认→三张备份表→事务执行→post-check）**：③外链菜单 DELETE 3 行（194 作者动态 https://www.iocoder.cn /347 Boot 文档 /348 Cloud 文档——T003 后幸存全部 http 外链）+system_role_menu 关联 1 行；④system_tenant id=1 name "芋道源码"→"山东国康"（DESCRIBE 实锚：本快照 2026.11 **无** system_title/logo_url 品牌字段族——调研发现的字段属更新版，name 为唯一品牌字段，全字段核对结论如实）。全库 path LIKE 'http%' 归零；Redis 无权限缓存键（后端停机态执行，起服从 DB 重建免 DEL 补偿——T003 同场景需 DEL 的差异如实登记）。SQL 留档 `web/sql/brand-cleanup.sql`（备份表×3 留至 T008 终验后处置）。
   - **模板侧（A1/A2/A5-A8+DocAlert）**：A1+A2 index.html meta keywords/description 换膳食营养口径+lang zh-CN（curl 直读断言 200+`<title>膳食营养分析系统</title>`+`lang="zh-CN"`）；A5 login-form.vue 萌新必读 ElDivider+三条 iocoder ElLink 删除；A6 user-info.vue toDocument+菜单项+openWindow 孤儿导入删除；A7 service.ts 901 弹窗剥离 iocoder 教程链接+"5 分钟搭建本地环境"上游导流文案（保留演示模式核心提示——locales errMsg901 无品牌词不动）；A8 footer ©2021→©2026；DocAlert 本地 `.env` true→false（37 页组件行不删——env 开关隐藏渲染，vendored 最小 diff，fork 生态共识）。A3 跳过（拍板：logo 属品牌资产非治理债务）。本地 `.env` 另同步 `VITE_APP_DEFAULT_LOGIN_TENANT` 芋道源码→山东国康（登录预填与 DB 拍板值一致，不入库零 diff）。
-  - **品牌词 grep 断言（verify 级，改后清点）**：src/+index.html 排除 api/types/ 后 69 处——**非注释用户可见面=0**（A1-A8 全清）；残留归因四类全拍板保留：①DocAlert×37 文件组件行（env false 隐藏渲染）②skywalking iframe 第三方演示服务（非品牌字面量）③push-form docUrl×2（system 模块演示数据）④注释级溯源×15（F 类）——注记锚=web/UPSTREAM.md"vendored 品牌残留有意保留清单"。
+  - **品牌词 grep 断言（verify 级，改后清点）**：src/+index.html 排除 api/types/ 后 69 处——**非注释用户可见面=0（env 开关生效+演示归因口径下——复审 P2-1 修正：DocAlert 归零依赖本地 .env false+dev/build 均走 env.local 模式两前提；入库 .env.example 已同步 false，.env.dev/.env.test/.env.stage/.env.prod 无此键但当前零构建路径触及）**；残留归因四类全拍板保留：①DocAlert×37 文件组件行（env false 隐藏渲染）②skywalking iframe 第三方演示服务（非品牌字面量）③push-form docUrl×2（system 模块演示数据）④注释级溯源×15（F 类）——注记锚=web/UPSTREAM.md"vendored 品牌残留有意保留清单"。
   - **三绿**：typecheck（24.7s）/lint 三件套/build 全 exit 0。
   - **登录链走查（curl 通道——agent-browser daemon 第 4 次同型前科+playwright-cli 沙箱拦截用户拒绝，静态断言闭环先例 PR #144 同款）**：POST login 200（tenant-id 1=山东国康）→token 获取→get-permission-info 200→**菜单树外链 0**（顶层仅系统管理/基础设施+前端静态路由首页 dashboard.ts——"首页"非 DB 菜单行属前端静态路由，T003 实录中首页与外链并列表述的实态澄清，登录跳 /index redirect 不受影响）。console 零报错断言由 T008 终验 playwright 全量走查承载（本批静态断言覆盖菜单数据源+模板产物）。
   - **run_all**：exit 0（四引擎绿，scan_hex 268 文件 0 处）。
@@ -182,6 +182,7 @@
   1. SC 终验：SC-001 三绿（T001 已验，回归断言）/SC-002 文件计数（T002 实测入表）/SC-003 console 零报错（T003 已验，回归）/SC-004 run_all+CI 四绿/SC-005 keep-alive 表单保活（agent-browser：用户页搜索框填标记→切首页标签→切回→内容保留——PoC 断言回归）
   2. FR 收敛表 11 行（FR-005 keep-alive/FR-006 设置面板四能力即时生效+刷新持久化/FR-011 键盘 Tab 菜单导航——故事 3 口径走查断言）
   3. 遗漏/偏差/用户豁免项如实登记（大声失败原则，002 T010 同款）
+  4. T007 批2 复审移交顺带项：skywalking 页 iframe（src 指向 skywalking.shop.iocoder.cn 第三方站点——"非品牌字面量"归因保留，页面内容第三方可控）走查顺带看一眼；暗黑导航栏干净态断言（UPSTREAM.md 已知行为条目）
 
 - [ ] T009 归档与治理联动 → verify: `node checks/run_all.js` exit 0（C4b last_reviewed 档/C5 事实镜像绿）+ `ls docs/archive/specs/003-frontend-base/` 存在          <!-- blocked by: T008 -->
 
