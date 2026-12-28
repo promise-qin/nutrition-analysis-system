@@ -1,11 +1,11 @@
-# Feature Specification: 004-prod-hygiene（生产化清理）
+# Feature Specification: 004-prod-hygiene（生产化清理与营养导航骨架）
 
 <!-- last_reviewed: 2026-12-28 -->
 
 **Status**: Draft
 **Created**: 2026-12-28
 **Feature Branch**: agent/004-prod-hygiene
-**Input**: 用户打开系统看到大量芋道演示内容（首页/用户/角色/租户/站内信/demo 页），要求"充分完整分析现有系统中还有哪些是芋道的部分"后彻底清理；全仓盘点+芋道官方《生产环境安全》对照完成，用户三拍板（起 spec 彻底清理/清理占 004/首页纳入）。
+**Input**: 用户打开系统看到大量芋道演示内容（首页/用户/角色/租户/站内信/demo 页），要求"充分完整分析现有系统中还有哪些是芋道的部分"后彻底清理；全仓盘点+芋道官方《生产环境安全》对照完成；讨论中用户追加：清空后建立营养域模块的导航占位（菜单+占位页），业务功能后续逐模块填充。用户拍板：起 spec 彻底清理/清理占 004/首页净化纳入/导航骨架同 spec 承载（不拆两个 spec）。
 
 ## 用户故事与测试
 
@@ -71,6 +71,19 @@ As a 前端开发者，I want demo 接口从 OpenAPI 契约与生成类型中消
 1. **Given** demo Controller 已删，**When** 重生成 openapi.json，**Then** /admin-api/infra/demo01-contact 等路径零出现
 2. **Given** 黄金文件已更新，**When** 跑 `check:api`，**Then** 生成类型与黄金文件逐字节一致（demo 类型收敛）
 
+### 用户故事 6 - 营养域导航骨架（Priority: P1）
+
+As a 系统使用者，I want 清理后的侧栏导航出现"营养业务"模块分组（档案管理/膳食调查/基础测量/标签管理/成分库五个模块菜单+占位页面），so that 系统的导航结构呈现我们的产品域而非只剩芋道的系统管理工具集。
+
+**Why this priority**：清理只做减法——清完后侧栏仅剩"系统管理/基础设施"两组合芋道工具，产品无脸面；导航骨架是加法侧的最小产品形态，让 004 交付"清理后的系统有我们的骨架"，与数据清理同级（用户讨论中追加的核心诉求）。
+
+**Independent Test**：admin 登录后侧栏出现"营养业务"分组与五模块菜单；逐模块点击进入占位页（统一空态模板，无 console 报错）；菜单数据走 system_menu SQL 脚本化插行（T006 README 落位规则）。
+
+**Acceptance Scenarios**:
+1. **Given** 导航骨架建立后，**When** admin 登录查看侧栏，**Then** 出现"营养业务"目录分组，含档案管理/膳食调查/基础测量/标签管理/成分库五项菜单（与 `web/src/views/nutrition/` 五子目录一一对应）
+2. **Given** 导航骨架建立后，**When** 依次点击五个模块菜单，**Then** 每个进入统一占位页（模块名+规划中空态卡），console 零"未找到视图组件"
+3. **Given** 成分库模块的占位页，**When** 查看页面内容，**Then** 占位页含"[fact:data-source] 数据源决策完成前不建模"红线提示（nutrition README 口径一致）
+
 ### Edge Cases
 
 - 删除演示角色时若 `system_role_menu`/`system_user_role` 存在关联行：一并清理（悬空引用），芋道官方五步法第一步要求
@@ -94,6 +107,8 @@ As a 前端开发者，I want demo 接口从 OpenAPI 契约与生成类型中消
 - **FR-008**（生产基线登记）：**当** 本 spec 实施时，**系统应** 在 pending-rules 登记生产配置基线六项（mock-enable/验证码 9999/init-password/register-enabled/admin 轮转/Swagger-Druid-Actuator）挂"上线部署前"触发位，本地 local 配置零改动
 - **FR-009**（种子同步）：**当** 任一演示数据清理动作作用于本地 DB 时，**系统应** 同步改写 `server/sql/mysql/ruoyi-vue-pro.sql` 对应行（防重建复活）
 - **FR-010**（备份纪律，可并行）：**若** 涉及 DB 破坏性操作（DROP/DELETE），**系统应** 先备份受影响表至 temp/ 并经用户逐项确认（宪法 DB 闸门）
+- **FR-011**（营养导航骨架）：**当** 清理完成后，**系统应** 在侧栏建立"营养业务"菜单分组（system_menu SQL 脚本化插行——component 路径与 `web/src/views/nutrition/` 五子目录视图路径逐字一致，generateRoutes 动态注册），含档案管理/膳食调查/基础测量/标签管理/成分库五模块
+- **FR-012**（占位页）：**当** 用户点击任一营养模块菜单时，**系统应** 显示统一占位页模板（模块名+能力域说明+规划中空态卡；成分库页含 [fact:data-source] 红线提示），console 零"未找到视图组件"
 
 ## 非目标
 
@@ -106,7 +121,7 @@ As a 前端开发者，I want demo 接口从 OpenAPI 契约与生成类型中消
 ## 成功标准
 
 - **SC-001** 三端验证链全绿：`mvn compile`+OpenApiSpecTest 断言绿 / 前端 typecheck+lint+build 三绿 / `check:api` 绿
-- **SC-002** 走查断言：登录 admin → 首屏零芋道词 → 用户/角色/租户/站内信页零演示数据 → demo 菜单不存在 → 演示账号登录失败（playwright-core 通道）
+- **SC-002** 走查断言：登录 admin → 首屏零芋道词 → 用户/角色/租户/站内信页零演示数据 → demo 菜单不存在 → 演示账号登录失败 → 营养业务五模块菜单渲染+占位页可达（playwright-core 通道）
 - **SC-003** 种子重建断言：演示数据不复活（种子 SQL 与本地 DB 清理动作一一对应——抽样比对演示行在种子 SQL 零命中）
 - **SC-004** run_all 治理链 exit 0（含 C 系列文档联动）
 - **SC-005** 品牌词 grep 断言：死重对象（教程 md/方言 SQL/营销 README/banner）归零；运行态用户可见面零芋道词（保留清单除外——UPSTREAM.md 注记锚）
