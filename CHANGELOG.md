@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-28 003 T007 治理联动·批1 文档收口（frontend-web.md 重写+换轨总条目+UPSTREAM 两段登记）
+- **前端基座换轨综述（ADR 004）**：前端由 React 18+antd 6（自建 5,555 行）换轨为 yudao-ui-admin-vue3 vendored 基座（Vue 3+Element Plus，基础设施零自研——用户约束）；T001 vendor 三绿（pnpm 12 统一，lockfile 供应链重建）/T002 17 模块裁剪（3,806→560 文件）/T003 菜单 SQL 清理（3,312 行）/T004 色值执法双轨化/T005 主色 #1677FF——任务实录见 specs/003-frontend-base/tasks.md
+- **`.codebuddy/rules/frontend-web.md` 全文重写**（内容 4）：React/antd/tsc/5173 口径→Vue3/EP/vue-tsc/VITE_PORT=80 基座实态；§3 契约纪律沿用；新增 §6 高频机制三条（菜单驱动路由/色值执法双轨/vendored 边界）；头部 React 时代警示行随重写完成删除
+- **`web/UPSTREAM.md` 两段登记**：暗黑模式导航栏已知行为（`setIsDark` 只重算主色族，自定义色冻结浅色内联——拍板记录不改 vendored 代码，T008 断言承载）+ vendored 品牌残留有意保留清单（注记锚：README/package.json 上游身份字段/api-types 生成目录/F 类注释级溯源，逐项保留原因——人工核对锚点，待办 #48/#24 销项载体）
+- 原定义 7 项内容经逐项核对，大半已由 12-26 漂移治理轮与 T002/T005 顺带完成（ADR 002 翻案注/constitution Tech Stack/CODEBUDDY §2§3/decisions.md/DESIGN.md 核对项）；tasks.md 状态 7/9
+
 ### Changed — 2026-12-28 003 T006 落位预留+待办 #24 ①②品牌清理（PR #143/#144，用户三拍板）
 - **T006 nutrition/ 落位预留**（PR #143）：`web/src/views/nutrition/` README（004+ 五子目录落位规则×PRD FR 锚+菜单驱动动态路由机制说明——system_menu SQL 脚本化插行+generateRoutes 动态注册+component 路径逐字一致纪律）+ profile/tags/measurement/survey/food-composition 五空子目录（.gitkeep，零业务代码——[fact:data-source] 建模红线归 004）；tasks.md 6/9
 - **tongji 百度统计插件移除**（PR #144，用户拍板"彻底移除"非仅清值）：`src/plugins/tongji/` 整目录+`main.ts:37` 导入行（插件自包含，引用闭环核实——grep 唯一外部引用+`_hmt` 零类型声明零悬空）；本地 `.env` 标题改"膳食营养分析系统"+统计码置空（不入库零 diff）；验证=curl 直读 title+构建产物零 hm.baidu.com 引用+三绿+run_all（scan_hex 268 文件 0 处）

@@ -22,6 +22,20 @@
 - T004 色值执法双轨化（2026-12-26）：三处 vendored 配置修改——①`stylelint.config.js` rules 增 `color-no-hex: true`（style 块零硬编码 hex，SC-001）；②`.stylelintignore` 增 12 文件 + `src/styles/**`（vendored 豁免，文件级枚举=我方/vendored 边界）；③`eslint.config.mjs` 增 hex 字面量执法块（核心 `no-restricted-syntax` + 官方 `vue/no-restricted-syntax`）+ 13 文件 vendored 豁免块（import 纪律常量复用）。scan_hex_colors.js 零改动转任治理 job 零依赖守卫。豁免死键属 advisory watch 例行核对项。
 - T005 主色切换 #1677FF（2026-12-26，用户拍板 B 方案）：`src/styles/var.css` `html:root`/`html:root.dark` 双块主色族 14 行字面量替换（默认轨事实源，派生值由基座 mix() 公式再生成并经 #409eff 红锚断言同源）；`src/store/modules/app.ts` 四处同步（`elColorPrimary` 默认值/两处 `RGBA(64,158,255,0.1)`→`RGBA(22,119,255,0.1)` 菜单浅色选中底/两处 fallback `#409eff`）；`src/layout/components/setting/setting.vue` 系统主题 swatch 首项。**已知残留（内容色/非渲染色，不改动——vendoring 最小 diff 纪律）**：①`src/components/operate-log/operate-log.vue:31` 操作类型 Tag 分类色；②`src/views/home/index.vue:63` 演示图表色（004+ 重写对象）；③`src/utils/color.ts:88` PREDEFINE_COLORS 选色器色板内容；④`src/layout/components/tags-view/tags-view.vue:766` 沉浸式标签 mask SVG fill（mask 场景 fill 仅贡献 alpha 形状，可见色由同文件 `background: var(--el-color-primary)` 承担，改之零视觉收益）。**前瞻（2026-12-26 复审 P2-1 修正）**：EP 2.14.4 dist 已定义 `-rgb` 伴随变量（`--el-color-primary-rgb:64,158,255`——仍为基座默认主色旧值）；当前 EP 组件 CSS 零消费该变量族且基座 `setAllColorRgbVars()` 运行时重算兜底，风险未显——但若上游组件开始消费或升级 EP，var.css 需连带覆写 `-rgb` 族防半透明 UI 挂旧色（本仓未覆写），advisory watch 例行核对项。
 - 芋道品牌残留清理①②（2026-12-28，待办 #24 拍板）：**tongji 百度统计插件移除**——`src/plugins/tongji/` 目录删除 + `src/main.ts:37` 导入行删除（插件自包含，引用闭环核实后移除；本地 `.env` 标题改"膳食营养分析系统"、`VITE_APP_BAIDU_CODE` 置空留占位）。③外链菜单 SQL 清理与④租户名/版权文案并入 T007 治理联动批次。
+- T007 治理联动·品牌模板侧清理（2026-12-28，**批2 执行后回填实况**——本行当前为计划口径，实施偏差以 tasks.md T007 批2 实录为准）：A1 `index.html` meta description 芋道描述→膳食营养分析系统口径、A2 `lang="en"`→`zh-CN`、A5 登录页"萌新必读" ElDivider+三条 iocoder ElLink 删除、A6 user-info 组件开发文档外链删除、A8 footer 起始年份 ©2021→©2026；本地 `.env`（不入库）`VITE_APP_DOCALERT_ENABLE` true→false（37 页绿色文档提示横幅隐藏；`.env.example` 本就 false）。A3 favicon/logo 跳过（拍板：logo 属品牌资产非治理债务，等正式 logo 定稿后一轮换齐）。DB 侧③外链菜单/④租户品牌字段 SQL 留档 `web/sql/`。
+
+## 已知行为（登记不改，验证断言承载）
+
+- **暗黑模式导航栏不变色（待办 #48，拍板方案 A：记录+验证）**：`setIsDark` 只重算主色族；菜单/头部背景色一旦被标记"已自定义"即浅色内联样式冻结，压死 `:root.dark` 块——误点设置抽屉色板首项（#fff）极易触发。规避=设置抽屉"清空缓存并刷新"。根因与四参照系调研（EP 官方 `:root`+`.dark` 双块为成熟规范、vben 同款冻结）结论拍板**不改 vendored 代码**；T008 终验断言承载（干净态切暗色导航栏应变 `#111827`）。
+
+## vendored 品牌残留有意保留清单（注记锚——人工核对锚点，非机器断言）
+
+| 保留项 | 原因 |
+|---|---|
+| `web/README.md` 与 `package.json` 上游身份字段（name/description/author） | vendored diff 对照成本（用户拍板 2026-12-28，ADR 004 增补一合规注记同源） |
+| `src/api/types/` 生成目录品牌词 | 生成产物（openapi-typescript 从 server 侧契约生成），源头在 server 侧 |
+| 注释级 iocoder/yudao 溯源（如 sso-login.vue 示例 URL） | F 类：代码注释属上游溯源信息，不构成用户可见品牌暴露 |
+| MIT 义务边界 | LICENSE 文件及版权行（义务仅此，UI 品牌清理全部合法——2026-12-28 合规矩阵核实） |
 
 ## 上游同步通道
 
