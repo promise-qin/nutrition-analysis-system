@@ -1,0 +1,43 @@
+# Tasks: 004-prod-hygiene（生产化清理与营养导航骨架）
+
+<!-- last_reviewed: 2026-12-28 -->
+
+> 前提：plan.md 已过评审门（Approved 2026-12-28）。每任务一条，小到单个会话内可实现并验证。
+> **环境前置**：走查类任务（T7/T10/T11）前置——`docker compose up -d` 双 healthy（13306/13379）+ 后端 48080（`cd server/yudao-server && mvn spring-boot:run -Dspring-boot.run.profiles=local`）+ 前端 80（`cd web && corepack pnpm dev`）。
+> **宪法闸门**：T2/T7 含破坏性 DB 操作（DELETE/DROP），实施时逐表/逐项用户确认+temp/ 备份（FR-010，Must Never 2）。
+> verify 尾注为 oracle 类型标注（命令/DB truth/走查/grep——Spec Kit 社区规范）。
+
+## 任务清单
+
+- [ ] T1  **死重清理**（方案 A，validates FR-005）[P]：`git rm` 21 个《芋道入门》教程 md+9 个非 MySQL 方言 SQL 目录（server/sql/{db2,dm,highgo,kingbase,oceanbase,opengauss,oracle,postgresql,sqlserver}，mysql+quartz.sql 保留）+banner.txt 删除+`server/README.md` 重写为项目工程说明（模块结构/构建命令/契约管线，溯源指 server/UPSTREAM.md）→ verify: `cd server && mvn compile` 绿 + `grep -ri "芋道入门\|ruoyi-vue-pro 的文档" server/ --include="*.md" -l` 零命中 + 方言目录 `ls server/sql/` 仅剩 mysql（命令+grep）
+- [ ] T2  **demo 删除①②DB 面**（方案 B1/B2，validates FR-004 前半+FR-009）[P]：种子 SQL+本地 DB 双轨删除 demo 菜单段（537-548+25447/565+id=83 死链目录——行内容特征定位）+ role_menu 关联行 + 五张 yudao_demo 表 DROP（备份先行 temp/）+ **租户套餐 111 menu_ids 数组清 demo 段 id**（复审发现，否则删除侧悬空引用）+ 565 种子旧值随删行消解；**破坏性逐表用户确认** → verify: DELETE/DROP 后 COUNT 落盘核对（DB truth：菜单 537-548 零行+role_menu 悬空零+五表不存在+套餐 111 数组无 demo id）+ 种子 SQL 抽样 grep 断言（grep）
+- [ ] T3  **demo 删除③后端代码**（方案 B3+复审核实，validates FR-004）blocked by: T2：`git rm -r` yudao-module-infra 下 controller/admin/demo+service/demo+dal/demo 三套 + websocket demo（DemoWebSocketMessageListener/DemoSendMessage/DemoReceiveMessage）+ **SseController.java:11,81 DemoReceiveMessage 引用同批处理**（复审发现唯一编译红风险点——删 sendDemoMessage 接口或换类型）→ verify: `cd server && mvn compile` 绿 + `grep -r "Demo01Contact\|Demo02Category\|Demo03\|DemoWebSocketMessageListener\|DemoReceiveMessage\|DemoSendMessage" server/yudao-module-infra/src/ --include="*.java" -l` 零命中（命令+grep——官方"编译≠隔离消失"）
+- [ ] T4  **demo 删除④前端代码**（方案 B4，validates FR-004）blocked by: T2：`git rm -r` web/src/views/infra/demo/+web/src/api/infra/demo/+web/src/views/infra/sse/+web/src/views/infra/web-socket/+web/src/api/infra/sse/（SSE/WebSocket 演示页同批——通道保留，yudao.websocket.enable 不动）→ verify: `cd web && corepack pnpm typecheck && corepack pnpm lint && corepack pnpm build` 三绿 + `grep -r "demo01\|demo02\|demo03" web/src/ -l` 零命中（命令+grep）
+- [ ] T5  **demo 删除⑤契约同步**（方案 B5，validates FR-007，故事 5）blocked by: T3：OpenApiSpecTest 重生成黄金文件→前端类型再生成→断言 → verify: `cd server && mvn test -Dtest=OpenApiSpecTest -Dopenapi.write=true -Dsurefire.failIfNoSpecifiedTests=false` + `cd web && corepack pnpm gen:api && corepack pnpm check:api` 全绿 + `grep -c "demo01-contact\|demo02-category\|demo03-student" server/docs/openapi.json web/src/api/types/index.ts` 双零（命令——业界契约同步标准动作）
+- [ ] T6  **演示数据清理脚本编写**（方案 C 前半，validates FR-009）[P]：web/sql/prod-data-cleanup.sql——先例同款四件套（备份表→事务→post-check COUNT）+幂等写法（DELETE 按 id 集合）；白名单（admin/系统角色/部门 100 根改名/1 号租户/default OAuth2 客户端/register 通知模板）+删除清单（用户/角色/部门/租户/站内信/配置/SMS 渠道保留禁用）+字典 406 行前缀批量删（实数清单）+种子 SQL 同步改写（行内容特征定位）→ verify: 脚本本地 DB 执行（独立测试库先演练）+post-check COUNT 人工核对落盘（DB truth——web/sql 先例 post-check 为注释态人工核对，无 dry-run 机制）+种子抽样 grep 断言（grep）
+- [ ] T7  **演示数据执行**（方案 C 后半+复审并入，validates FR-001/002/003）blocked by: T6：八步顺序执行（①oauth2 token 断登录态→②user_role/user_post→③system_users→④role_menu→⑤system_role→⑥system_dept 叶到根→⑦tenant 侧含**套餐 113 悬空（brand-cleanup 残留）+114 Peter 翻译验收包**（复审并入）→⑧通知/配置/字典）每步 COUNT 前后落盘；**破坏性逐项用户确认** → verify: 走查演示账号（admin107 等）登录失败+用户/角色/部门/租户/站内信页零演示条目+种子重建抽样零命中 SC-003（走查+DB truth）
+- [ ] T8  **生产基线登记**（方案 D+复审核实，validates FR-008）[P]：memory/pending-rules.md 新增一条挂"上线部署前"触发位，六项清单——①mock-enable=false（yaml 项，application-local.yaml:262 现 true）②验证码范围化（captcha enable 现 false）③init-password 强密码（**DB infra_config id=2 行，现 '123456'**）④register-enabled 处置（**DB infra_config id=13 行，现 'true'**）⑤admin 密码轮转⑥Swagger-Druid-Actuator 关闭——引用芋道官方《生产环境安全》为依据源；本地 application-local.yaml 零改动 → verify: `node checks/run_all.js` exit 0（命令）
+- [ ] T9  **首页净化**（方案 E+复审核实，validates FR-006）[P]：重写 web/src/views/home/index.vue——空态三段式（ElCard 欢迎区+el-empty+单主按钮"查看营养模块"路由跳转+低权重 link 次入口）+删全部演示数据函数/图表/外链；**先读 DESIGN.md**（002 FR-023 防线）；色值走 EP 主色 var；i18n 文案进 locales；**组件 name 维持 `Index`**（keep-alive 匹配——003 PoC/T008 断言链回归）→ verify: 前端三绿+首屏零芋道词走查（yudao/芋艿/iocoder/yudaocode）+路由跳转后返回首页组件仍挂载（走查——003 POC_MARKER 协议形态）
+- [ ] T10 **营养导航骨架**（方案 F+复审核实，validates FR-011/012）blocked by: T2, T7：nutrition/ 五子目录扩八（profile/tags/measurement/survey/food-composition+analysis/meal-plan/report）+八占位页统一模板（组件 name 与菜单 component_name 一致——keep-alive）+web/sql/nutrition-menu.sql（menu id 30000 段避让+role_menu 授权行 INSERT...NOT EXISTS 幂等+租户套餐 menu_ids 核对）+nutrition/README 落位表扩八模块 → verify: 前端三绿+走查 admin 登录侧栏"营养业务"八模块渲染+逐模块占位页可达 console 零错+**租户 1 common 角色（user 2/role 2 种子实锚）可见性抽查**（不走种子租户管理员通道——tenant_isolation.js:33 实锚密码未知）+登录直跳营养路由 404 时序防回归（走查）
+- [ ] T11 **走查与收敛**（方案 G，validates SC-001~005 全量）blocked by: T1-T10：playwright-core+系统 Chrome 库级走查脚本（console 零错误全局守门——pageerror+console.error 收集器模式）跑 SC-002 断言集全链+CHANGELOG+UPSTREAM.md 保留清单更新+HANDOFF+render_facts+收敛表逐 FR 对照（FR-001~FR-012 遗漏/偏差如实列出，**不允许静默缺漏**）→ verify: 走查脚本 exit 0+`node checks/run_all.js` exit 0+收敛表零静默缺漏（命令+走查）
+- [ ] T12 **归档与治理联动**（SDD §5，validates 全功能收口）blocked by: T11：git mv specs/004-prod-hygiene→docs/archive/specs/+specs/README 状态段+README.md/CODEBUDDY.md 目录地图同步+pending-rules 主线索引条更新（005 营养口径底座启动语境）——归档即本 PR 同 003 T009 先例 → verify: `ls docs/archive/specs/` 含 004-prod-hygiene+`node checks/run_all.js` exit 0（命令+DB truth）
+
+## 收敛检查（implement 末尾必做）
+
+| FR | 状态 | 说明 |
+|---|---|---|
+| FR-001 演示数据-用户 | <!-- T7 --> | |
+| FR-002 演示数据-角色部门租户 | <!-- T7 --> | |
+| FR-003 演示数据-内容 | <!-- T7 --> | |
+| FR-004 demo 功能删除 | <!-- T2/T3/T4 --> | |
+| FR-005 死重清理 | <!-- T1 --> | |
+| FR-006 首页净化 | <!-- T9 --> | |
+| FR-007 契约同步 | <!-- T5 --> | |
+| FR-008 生产基线登记 | <!-- T8 --> | |
+| FR-009 种子同步 | <!-- T2/T6 --> | |
+| FR-010 备份纪律 | <!-- T2/T7 --> | |
+| FR-011 营养导航骨架 | <!-- T10 --> | |
+| FR-012 占位页 | <!-- T10 --> | |
+
+- 遗漏/偏差清单：
+- 用户豁免项（如有）：
