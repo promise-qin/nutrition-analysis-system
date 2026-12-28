@@ -420,6 +420,8 @@ export const useAppStore = defineStore('app', {
       }
       wsCache.set(CACHE_KEY.IS_DARK, this.isDark)
       this.setPrimaryLight()
+      // 暗色让位/恢复需要重渲染布局变量（菜单/头部自定义浅色在暗色下让位 var.css，切回亮色恢复）
+      this.setCssVarTheme()
     },
     setCurrentSize(currentSize: ElementPlusSize) {
       this.currentSize = currentSize
@@ -442,26 +444,35 @@ export const useAppStore = defineStore('app', {
       this.setCssVarTheme()
     },
     // 按已保存主题渲染 CSS 变量；加载、切换布局、明暗切换等自动路径只走这里，不写缓存、不改主题对象。
-    // 已自定义部分写内联变量，未自定义部分移除内联由 var.css 提供；顶部导航布局下菜单显示跟随头部色
+    // 已自定义部分写内联变量，未自定义部分移除内联由 var.css 提供；顶部导航布局下菜单显示跟随头部色。
+    // 暗色让位：暗色下已自定义的浅色菜单/头部背景不写内联（含派生主题），由 var.css .dark 块提供暗色默认
+    // （同 --top-tool-dark-bg-color 先例语义；深色自定义保留，切回亮色自定义恢复——只影响渲染层，不改已存主题）
     setCssVarTheme() {
       const isCustom = (part: ThemePart) => this.customThemeParts.includes(part)
+      // 暗色下自定义拾色为浅色时该 part 让位（isDarkColor：亮度权重 <192 为深色）
+      const darkYields = (part: ThemePart, color?: string) =>
+        this.isDark && isCustom(part) && !!color && !isDarkColor(color)
       // 先渲染主色，菜单推导选中色时读取的是当前生效主色
       if (isCustom('primary') && this.theme.elColorPrimary) {
         setCssVar('--el-color-primary', this.theme.elColorPrimary)
       }
       this.setPrimaryLight()
       const headerColor = isCustom('header') ? this.theme.topHeaderBgColor : undefined
+      const menuYield = darkYields('menu', this.theme.leftMenuBgColor)
       let menuTheme: Recordable | undefined
       if (isHeaderNavLayout(this.layout)) {
         menuTheme = headerColor ? getMenuThemeByColor(headerColor) : undefined
       } else {
-        menuTheme = isCustom('menu') ? this.theme : undefined
+        menuTheme = isCustom('menu') && !menuYield ? this.theme : undefined
       }
+      const headerYield = darkYields('header', headerColor)
       for (const key in this.theme) {
         const part = getThemePart(key)
         const prop = `--${camelToKebabCase(key)}`
         if (part === 'menu') {
           menuTheme ? setCssVar(prop, menuTheme[key]) : removeCssVar(prop)
+        } else if (part === 'header' && headerYield) {
+          removeCssVar(prop)
         } else if (!part || isCustom(part)) {
           setCssVar(prop, this.theme[key])
         } else {

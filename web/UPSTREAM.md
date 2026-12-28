@@ -24,9 +24,11 @@
 - 芋道品牌残留清理①②（2026-12-28，待办 #24 拍板）：**tongji 百度统计插件移除**——`src/plugins/tongji/` 目录删除 + `src/main.ts:37` 导入行删除（插件自包含，引用闭环核实后移除；本地 `.env` 标题改"膳食营养分析系统"、`VITE_APP_BAIDU_CODE` 置空留占位）。③外链菜单 SQL 清理与④租户名/版权文案并入 T007 治理联动批次。
 - T007 治理联动·品牌模板侧清理（2026-12-28 批2 执行实况）：A1 `index.html` meta keywords/description 芋道描述→膳食营养分析系统口径+A2 `lang="en"`→`zh-CN`（curl 直读断言）；A5 登录页"萌新必读" ElDivider+三条 iocoder ElLink 删除（login-form.vue）；A6 user-info 下拉"项目文档"入口删除（toDocument 函数+菜单项+openWindow 孤儿导入）；A7 901 弹窗剥离 iocoder 教程链接+上游导流文案（保留演示模式核心提示——locales errMsg901 文案无品牌词不动）；A8 footer 起始年份 ©2021→©2026；本地 `.env`（不入库）`VITE_APP_DOCALERT_ENABLE` true→false（37 页 DocAlert 组件行不删——env 开关隐藏渲染，vendored 最小 diff）+`VITE_APP_DEFAULT_LOGIN_TENANT` 芋道源码→山东国康（与 DB 租户名拍板值同步）。A3 favicon/logo 跳过（拍板：logo 属品牌资产非治理债务，等正式 logo 定稿后一轮换齐）。DB 侧③外链菜单 3 行（194 作者动态/347 Boot 文档/348 Cloud 文档）+④租户名"芋道源码"→"山东国康"——SQL 留档 `web/sql/brand-cleanup.sql`（三张备份表 system_menu_bak_t007/system_role_menu_bak_t007/system_tenant_bak_t007 留至 T008 终验后处置）。
 
-## 已知行为（登记不改，验证断言承载）
+- T-fix 暗色下自定义布局色让位修复（2026-12-28，用户实测拍板翻案"登记不改"方案 A）：`app.ts` 两处接线——①`setCssVarTheme` 渲染分支加暗色守卫（`darkYields`：暗色×已自定义×拾色为浅色[`isDarkColor` 判] → menu 派生主题不渲染、header 内联变量 `removeCssVar` 让位 var.css `.dark` 块；深色自定义保留，同 `--top-tool-dark-bg-color` 先例语义）；②`setIsDark` 补 `setCssVarTheme()` 重渲染（原只重算主色族，菜单/头部变量切换明暗时不重渲染——冻结根因之一）。红绿实录：复现红态（暗色+菜单色板 #fff → 内联 `--left-menu-bg-color="#fff"` 压死 `.dark` 块）→ 修复后绿态六断言（让位/`#111827` 接管/深色 `#001529` 保留/切亮自动恢复 `#fff`/刷新持久）。通道：playwright-core（全局 npm）+ 系统 Chrome 库级脚本（agent-browser daemon 第 5 次同型挂起 + Chromium 网络探测被沙箱拦后降级，T003/T005/T008 走查通道纪律的库级等价物）。根因定性：基座自身注释承诺"默认颜色随明暗变化"（setting.vue:40/var.css:11）但点过色板后承诺失效；机制存在但接线不全（`--top-tool-dark-bg-color` 单变量有让位逻辑、`getMenuThemeByColor` 有 `isDarkColor` 分支、渲染循环有 `removeCssVar` 路径——三零件均未接入暗色切换链）。
 
-- **暗黑模式导航栏不变色（待办 #48，拍板方案 A：记录+验证）**：`setIsDark` 只重算主色族；菜单/头部背景色一旦被标记"已自定义"即浅色内联样式冻结，压死 `:root.dark` 块——误点设置抽屉色板首项（#fff）极易触发。规避=设置抽屉"清空缓存并刷新"。根因与四参照系调研（EP 官方 `:root`+`.dark` 双块为成熟规范、vben 同款冻结）结论拍板**不改 vendored 代码**；T008 终验断言承载（干净态切暗色导航栏应变 `#111827`）。
+## 已知行为（登记项，部分已修复）
+
+- **暗黑模式导航栏不变色（原登记方案 A"记录+验证"，2026-12-28 用户实测拍板翻案为 bug 并修复——见上方 T-fix 条）**：原根因 `setIsDark` 只重算主色族；菜单/头部被标记"已自定义"即浅色内联冻结压死 `:root.dark` 块——误点设置抽屉色板首项（#fff）极易触发。原规避=设置抽屉"清空缓存并刷新"。四参照系调研（EP 官方 `:root`+`.dark` 双块为成熟规范、vben 同款冻结）结论曾拍板**不改 vendored 代码**；**用户翻案后已修复**（T-fix 暗色让位：暗色下浅色自定义让位 `.dark` 块、深色保留、切亮自动恢复——不再需要清缓存）。待办 #48 断言口径更新：干净态切暗色导航栏 `#111827`（T008 终验断言承载，绿态六断言已预验）。
 
 ## vendored 品牌残留有意保留清单（注记锚——人工核对锚点，非机器断言）
 
