@@ -4,6 +4,7 @@
 > 分工：正式架构决策（选型/结构、需对比与结论）→ docs/decisions/ 的 ADR；本文件只记不值得开 ADR 的小决策与 ADR 的一行索引。
 > 格式：`- YYYY-MM-DD 决策 —— 理由（→ ADR-NNN / spec-NNN / commit）`
 
+- 2026-12-28 003 待办 #24 ①②拍板执行（用户三拍板：标题=膳食营养分析系统/②tongji 彻底移除/③④并入 T007）—— tongji 插件自包含引用闭环核实后整目录移除（plugins/tongji/+main.ts 导入行，PR #144）；本地 .env 标题与统计码改值（不入库零 diff）；curl 直读 title+构建产物零统计引用+三绿全验；浏览器动态走查降级实录（agent-browser daemon 挂起第 4 次同型前科+playwright-cli 沙箱拦截用户拒绝→静态断言闭环，T007/T008 走查回归）（→ PR #144 / web/UPSTREAM.md / memory/pending-rules.md #24）
 - 2026-12-26 000-scaffolding 归档（docs/archive/specs/000-scaffolding，项目第三个归档功能件）—— implement 19/19 收口 12 天后 git mv 纯移动（HANDOFF 遗留"归档时机"决策项用户拍板顺手先做，与 003 T002 无耦合）；九处文档联动+render_facts 再生成；简化复审路径（纯文档轻量 PR）（→ docs/archive/specs/000-scaffolding/）
 - 2026-12-26 003 T005 主色拍板 B #1677FF（antd 蓝 4.10:1 优于 EP 默认实测 2.78:1——3.02 为预存数字失实，复审 P2-2 修正）—— 两轮调研（EP 官方 WARNING 派生族机制+vendoring 最小 diff 纪律+design token CSS-first 架构）后落位：var.css html:root/html:root.dark 双块 14 行整族替换（默认轨事实源；派生值经基座 mix() 公式再生+#409eff 红锚 14/14 同源断言）；vendored 内容色四处登记不改（mask SVG/演示图表/Tag 分类色/色板）；值差异三处（圆角/语义色/hover 算法）DESIGN.md 登记待 004+ 视觉批次裁决；@google/design.md devDep 恢复（T001 基座覆盖冲掉的 002 既有管线，P2 漂移修复）（→ specs/003-frontend-base/tasks.md T005 实录 / web/UPSTREAM.md T005 段）
 - 2026-12-26 003 T004 色值执法双轨化（C-2n）—— 用户四方案讨论（A 脚本终态/B stylelint 单轨/C 双轨/D greenfield）后选 C，再经"成熟度审计"补查改 C-2n：stylelint 官方 color-no-hex+ESLint 核心/官方规则 hex 选择器两官方轨，scan_hex 零改动转守卫；第三方色值插件按安全红线判据（包龄/维护者/采用量）全数不过关不引入；豁免=文件级枚举我方/vendored 边界（→ specs/003-frontend-base/tasks.md T004 实录 / CHANGELOG 同日条）
