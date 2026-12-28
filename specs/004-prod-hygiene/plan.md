@@ -24,10 +24,12 @@
 
 ### 方案 B：demo 功能删除（FR-004，官方五步法顺序）
 
+**范围扩展（审视+调研拍板 2026-12-28）**：除 demo01/02/03 外，同批删除——①SSE/WebSocket 演示页（菜单 25447/565+views/infra/sse+views/infra/web-socket+api/infra/sse；**通道保留**——yudao.websocket.enable 不动，WebSocketSenderApi 站内信推送依赖，用户拍板"删页保通道"）②菜单 id=83 目录死链。**codegen/表单构建保留**（用户拍板：先保留+登记 pending-rules 后期讨论删除——理由：开发期建模可能自用；风险缓释：菜单权限不授予业务角色）。
+
 1. **菜单**：种子 SQL 删行（menu id 537-548 区段，以行内容 `infra/demo` 特征定位）+ 本地 DB DELETE（含 role_menu 悬空引用）
-2. **表**：DROP `infra_demo01_contact`/`infra_demo02_category`（+demo03 三表若存在——SQL grep 定位），备份先行
+2. **表**：DROP 五张 `yudao_demo01_contact`/`yudao_demo02_category`/`yudao_demo03_course`/`yudao_demo03_grade`/`yudao_demo03_student`（本地库实锚：表名带 yudao_ 前缀非 infra_ 前缀，五张全在），备份先行
 3. **后端**：`git rm -r` yudao-module-infra 的 demo01/02/03（controller/service/dal 三套）+ websocket demo（DemoWebSocketMessageListener/DemoSend/DemoReceive）——启动报错驱动清引用（官方五步法③）
-4. **前端**：`git rm -r web/src/views/infra/demo/`
+4. **前端**：`git rm -r web/src/views/infra/demo/` + `web/src/api/infra/demo/`（API 目录同删——审视补漏）；菜单 id=83"代码生成案例"目录（component 指向已不存在的 infra/testDemo/index 死链）+25447"SSE 推送"+565"WebSocket 推送"演示菜单行同批删除
 5. **契约联动**（故事 5）：`mvn test -Dtest=OpenApiSpecTest -Dopenapi.write=true` 黄金文件重生成→`gen:api`→`check:api` 绿
 
 ### 方案 C：演示数据清理（FR-001/002/003/009，双轨）
@@ -43,7 +45,10 @@
 - infra_config：test2/eam 编号规则 ~20 行（id 2 init-password/register-enabled 12/13 属生产基线登记对象不删）
 - system_sms_channel：演示渠道行保留+禁用（验签待办语境——FR-003 口径）
 
-**执行形态**：清理 SQL 脚本落 `web/sql/`（与 menu-cleanup/brand-cleanup 同款先例，含备份表→事务→post-check）；种子 SQL 同步删行（防重建复活——SC-003 断言）。
+**删除顺序**（官方/社区成熟口径——先断令牌、先删关联表后主表，防孤儿行）：①oauth2 token（断演示账号登录态）→②user_role/user_post→③system_users→④role_menu→⑤system_role→⑥system_dept（叶子到根）→⑦tenant 侧（演示租户+关联）→⑧通知/配置/字典。每步 COUNT(*) 前后落盘核对。
+- **字典清理（本轮调研新发现漏网项）**：system_dict_type 477 行中被裁模块前缀（MES/IoT/IM/HRM/FMS/CMS/AI/BPM/CRM/ERP/EAM/OA/PMS/WMS/AJ/云盘/写作等 ~440 行）+对应 system_dict_data——官方《迁移模块》SQL 口径按前缀批量删；**保留 system_*/infra_* 前缀**（~30 行，枚举文案/操作类型/错误码展示依赖）
+
+**执行形态**：清理 SQL 脚本落 `web/sql/`（与 menu-cleanup/brand-cleanup 同款先例，含备份表→事务→post-check+每步 COUNT 落盘）；种子 SQL 同步删行（防重建复活——SC-003 断言）；**幂等写法**（INSERT 清单行用 NOT EXISTS/DELETE 按 id 集合——社区二开成熟范式）。
 
 ### 方案 D：生产配置基线登记（FR-008）
 
@@ -51,7 +56,7 @@ pending-rules 新增一条（挂"上线部署前"触发位，与验证码/防暴
 
 ### 方案 E：首页净化（FR-006）
 
-重写 `web/src/views/home/index.vue`：ElCard 欢迎区（系统名+用户名+日期问候）+空态引导卡（"营养业务模块建设中——侧栏导航查看各模块"）；删除全部演示数据函数/图表/外链。**纪律**：UI 任务先读 DESIGN.md（002 FR-023 文件层防线）；色值走 EP 主色 var（色值执法双轨豁免面不变）；i18n 文案进 locales（基座 i18n 体系）。组件 name 维持 `Index`（路由 name 稳定——调研坑②）。
+重写 `web/src/views/home/index.vue`（空态三段式规范——Ant Design 空状态+el-empty 官方 API 口径）：ElCard 欢迎区（系统名+用户名+日期问候）+`el-empty`（description="营养业务模块建设中"，default 插槽=该空间是做什么的一句话说明+单个主按钮"查看营养模块"路由到首个模块+低权重 link 次入口）；**禁用报错色**（建设中属正常状态非错误——Ant 规范明确）；删除全部演示数据函数/图表/外链。占位页同款三段式（description=状态+插槽=模块能力域说明+单主按钮返回首页）。**纪律**：UI 任务先读 DESIGN.md（002 FR-023 文件层防线）；色值走 EP 主色 var（色值执法双轨豁免面不变）；i18n 文案进 locales（基座 i18n 体系）。组件 name 维持 `Index`（路由 name 稳定——调研坑②）。
 
 ### 方案 F：营养导航骨架（FR-011/012）
 
@@ -63,7 +68,7 @@ pending-rules 新增一条（挂"上线部署前"触发位，与验证码/防暴
 
 ### 方案 G：走查与收敛
 
-- 走查通道：playwright-core+系统 Chrome 库级脚本（pitfalls 实录通道，agent-browser daemon 不稳定）
+- 走查通道：playwright-core+系统 Chrome 库级脚本（pitfalls 实录通道，agent-browser daemon 不稳定）；**console 零错误全局守门**（Checkly 成熟范式 auto fixture 的库级等价物）：脚本启动即挂 pageerror+console.error 收集器，末尾统一断言数组为空——非逐用例手写
 - 断言集（SC-002）：登录→首屏零芋道词→用户/角色/租户/站内信零演示→demo 菜单不存在→演示账号登录失败→八模块菜单渲染+占位页可达+登录直跳路由（404 时序）
 - 治理联动：CHANGELOG+UPSTREAM.md 保留清单更新+HANDOFF+render_facts+归档
 
@@ -78,6 +83,6 @@ openapi.json 黄金文件重生成（demo 接口段消失）+前端 gen:api 类�
 ## 风险与权衡
 
 - **删除量级大**（demo 三套+种子演示行+方言 SQL）：风险=漏删引用致编译红——缓解=官方五步法"启动报错驱动"顺序+每步 verify；回滚=git 历史可逆
-- **menu id 冲突**：新增营养菜单 id 若撞芋道保留段会覆盖语义——缓解=id 高段实锚（现存最大 id 之上）+预留间隔
+- **menu id 冲突**：新增营养菜单 id 若撞芋道保留段会覆盖语义——缓解=**30000 段起步**（本地实锚修正：MAX(id)=25448——SSE 演示菜单 25447/25448 已占 25400+ 段，20000 段撞车；官方菜单占 1-9999 段，社区二开惯例高段避让——营养业务 1 目录取 30000、八模块取 30500/31000/31500/32000/32500/33000/33500/34000 各留 500 预留间隔，插入前 MAX(id) 实锚复核）
 - **role_menu 授权遗漏**（调研坑①）：非 super_admin 角色看不到新菜单——缓解=SQL 内置授权行+走查用非超管角色抽查（可行时）
 - **被否方案**：①包名/模块名 yudao 化改名（保 advisory watch 参照性+ADR 004 最小 diff——成本远超收益）；②多租户功能删除（B 端 SaaS 架构根基，官方示例的反向决策）；③首页做完整营养工作台（依赖业务设计，本 spec 只做净化过渡态——spec 非目标已锚）
