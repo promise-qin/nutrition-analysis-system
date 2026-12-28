@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-28 003 T007 批2 品牌清理（外链菜单 SQL+租户名+A 类模板，用户两拍板）
+- **DB 侧**（宪法 DB 闸门全链：预览确认→备份表×3→事务→post-check）：外链菜单 DELETE 3 行（194 作者动态/347 Boot 文档/348 Cloud 文档——T003 后幸存全部 http 外链，role_menu 关联 1 行同清）；租户名"芋道源码"→"山东国康"（DESCRIBE 实锚：本快照无 system_title 等品牌字段族，name 为唯一）；SQL 留档 `web/sql/brand-cleanup.sql`；全库外链归零
+- **模板侧**：A1/A2 index.html meta+lang zh-CN（curl 直读断言）；A5 萌新必读三条 iocoder ElLink 删除；A6 user-info 文档外链入口删除（含 openWindow 孤儿导入）；A7 901 弹窗剥离 iocoder 教程链接+导流文案；A8 ©2026；DocAlert 本地 .env false（37 页组件行保留——env 开关隐藏，vendored 最小 diff）。A3 favicon 跳过（logo 非治理债务，等正式 logo 一轮换齐）
+- **品牌词 grep 断言**：非注释用户可见面归零；残留四类全拍板保留（DocAlert 组件行/skywalking iframe/push-form docUrl/注释溯源）——注记锚 UPSTREAM.md
+- **登录链走查**（curl 通道，静态断言闭环）：登录 200+菜单树外链 0+title/lang 断言过；三绿（typecheck/lint/build）+run_all 四引擎绿
+- 澄清登记："首页"非 DB 菜单行——前端静态路由（dashboard.ts），T003 走查表述的实态澄清；菜单接口 5→2 项=本批删 3 行外链，非回归
+
 ### Changed — 2026-12-28 003 T007 治理联动·批1 文档收口（frontend-web.md 重写+换轨总条目+UPSTREAM 两段登记）
 - **前端基座换轨综述（ADR 004）**：前端由 React 18+antd 6（自建 5,555 行）换轨为 yudao-ui-admin-vue3 vendored 基座（Vue 3+Element Plus，基础设施零自研——用户约束）；T001 vendor 三绿（pnpm 12 统一，lockfile 供应链重建）/T002 17 模块裁剪（3,806→560 文件）/T003 菜单 SQL 清理（3,312 行）/T004 色值执法双轨化/T005 主色 #1677FF——任务实录见 specs/003-frontend-base/tasks.md
 - **`.codebuddy/rules/frontend-web.md` 全文重写**（内容 4）：React/antd/tsc/5173 口径→Vue3/EP/vue-tsc/VITE_PORT=80 基座实态；§3 契约纪律沿用；新增 §6 高频机制三条（菜单驱动路由/色值执法双轨/vendored 边界）；头部 React 时代警示行随重写完成删除
