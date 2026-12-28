@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-28 003 T006 落位预留+待办 #24 ①②品牌清理（PR #143/#144，用户三拍板）
+- **T006 nutrition/ 落位预留**（PR #143）：`web/src/views/nutrition/` README（004+ 五子目录落位规则×PRD FR 锚+菜单驱动动态路由机制说明——system_menu SQL 脚本化插行+generateRoutes 动态注册+component 路径逐字一致纪律）+ profile/tags/measurement/survey/food-composition 五空子目录（.gitkeep，零业务代码——[fact:data-source] 建模红线归 004）；tasks.md 6/9
+- **tongji 百度统计插件移除**（PR #144，用户拍板"彻底移除"非仅清值）：`src/plugins/tongji/` 整目录+`main.ts:37` 导入行（插件自包含，引用闭环核实——grep 唯一外部引用+`_hmt` 零类型声明零悬空）；本地 `.env` 标题改"膳食营养分析系统"+统计码置空（不入库零 diff）；验证=curl 直读 title+构建产物零 hm.baidu.com 引用+三绿+run_all（scan_hex 268 文件 0 处）
+- **残留③（菜单外链 SQL）④（租户名/版权文案）并入 T007 治理联动批次**（用户拍板）；⑤home 演示卡片维持 004+ 重写对象不动
+- CI 插曲实录：PR #143 首跑 frontend job 红——基座 lint prettier 覆盖 `src/**/*.md`，README 表格格式不符（`prettier --write` 修复复绿——**新增 src 下 markdown 文件须过 prettier 的既知点**）
+
 ### Changed — 2026-12-26 003 T004 色值执法双轨化（C-2n：双官方轨+脚本守卫，用户两轮拍板）
 - **形态**：stylelint 轨（`web/stylelint.config.js` 增官方 `color-no-hex`——管 .vue style 块+.css/.scss，81 处红/12 文件豁免落 `web/.stylelintignore`）+ ESLint 轨（`web/eslint.config.mjs` 核心规则 hex 字面量选择器+官方 `vue/no-restricted-syntax`——管 .ts/.tsx/.vue script/template 表达式，135 处红/13 文件豁免块）+ **scan_hex_colors.js 零改动**转治理 job 零依赖守卫（run_all 引擎 3b 独立信号，纵深防御）
 - **调研驱动**：Polaris/Carbon/Primer/antd 社区成熟做法=stylelint+ESLint 双轨（002 自研脚本为 React 时代遗产）；第三方 no-hardcoded-color 插件盘点按安全红线判据全数不过关，零新依赖全用官方件
