@@ -2,7 +2,7 @@
 
 <!-- last_reviewed: 2026-12-28 -->
 
-**Status**: Draft
+**Status**: Approved（2026-12-28 用户评审门通过——严格审视后无问题放行：本地 DB 实锚修正[menu id 30000 段/yudao_ 表名/demo 全范围]+三轮外部调研[官方清理规范+社区裁剪实践+安全 CVE]+三组拍板[八模块全量/删页保通道/codegen 保留登记]全部消化）
 **Created**: 2026-12-28
 **Input**: specs/004-prod-hygiene/spec.md（Approved 2026-12-28，6 用户故事/12 FR/11 Edge Cases/5 SC）+ 芋道官方《生产环境安全》《删除功能五步法》+ 社区调研（role_menu 授权链/keep-alive name/路径大小写/404 时序四坑）。
 
