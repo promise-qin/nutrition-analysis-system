@@ -3,7 +3,7 @@
 > 本文件是 AI 的主事实源：每次对话自动加载。目标 ≤200 行，只放"每任务都需要"的内容。
 > 注：本文件存在时 AGENTS.md 不被读取；@导入最多 5 层。
 
-> **last_reviewed: 2026-12-28（003 归档档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：**003-frontend-base 归档联动**：implement 9/9 收口（T009），specs/ 只余 004 起位点；003 tasks 实录路径改指 docs/archive/specs/003-frontend-base/；下一功能=004 生产化清理 spec（芋道残留彻底清除——演示数据/死重/配置基线/首页净化），营养口径底座顺延 005。上一轮公开窗口+基座换轨双事件语义漂移清理；上一轮 000 归档联动；再上一轮 ADR 004 选线落地（[fact:data-source] 闸门改挂 005 data-model 相位前）；002-ui-design 收口归档；ADR 002 决策 2 已翻案见 docs/decisions/004-frontend-base-vue3.md）
+> **last_reviewed: 2026-12-28（003 归档+漂移顺带档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：003 归档联动+漂移顺带三处（003 tasks 实录路径改指 archive/CHANGELOG 同改/context-injection frontend-web 状态行改已重写）+004 spec 起草（Draft）+编号改写五处漏改修正（data-source 触发行改指 005）；上一轮同日 003 归档联动：implement 9/9 收口（T009），specs/ 只余 004 起位点；003 tasks 实录路径改指 docs/archive/specs/003-frontend-base/；下一功能=004 生产化清理 spec（芋道残留彻底清除——演示数据/死重/配置基线/首页净化），营养口径底座顺延 005。上一轮公开窗口+基座换轨双事件语义漂移清理；上一轮 000 归档联动；再上一轮 ADR 004 选线落地（[fact:data-source] 闸门改挂 005 data-model 相位前）；002-ui-design 收口归档；ADR 002 决策 2 已翻案见 docs/decisions/004-frontend-base-vue3.md）
 
 ## 1. 项目定位
 
@@ -33,7 +33,7 @@
 | .github/ | 远程 CI 工作流（治理/自审/秘密扫描+backend/frontend 双构建 job，T12/T13）+ Dependabot + SECURITY/CODEOWNERS + PR 模板 | 否，CI 变更时读 | -->
 
 ## 3. 构建与测试命令
-<!-- 技术栈已定（ADR 002：芋道 Java 后端+yudao-ui-admin-vue3 基座前端[ADR 004 翻案]+Electron+原生小程序）；下列命令中 000-scaffolding T3-T13 部分为 React 时代实录（见 docs/archive/specs/000-scaffolding/tasks.md）、003 T001-T003 为 Vue 基座实录（见 specs/003-frontend-base/tasks.md），T15 治理回填全链复跑（2026-12-14） -->
+<!-- 技术栈已定（ADR 002：芋道 Java 后端+yudao-ui-admin-vue3 基座前端[ADR 004 翻案]+Electron+原生小程序）；下列命令中 000-scaffolding T3-T13 部分为 React 时代实录（见 docs/archive/specs/000-scaffolding/tasks.md）、003 T001-T008 为 Vue 基座实录（见 docs/archive/specs/003-frontend-base/tasks.md，2026-12-28 归档），T15 治理回填全链复跑（2026-12-14） -->
 <!-- 环境要求：JDK 21（enforcer 锚）/ Maven 3.9+ / Node ^22.22.1 或 ≥24.11.0、pnpm ≥10.28.0（packageManager 钉 pnpm@12.29.0，engines 按 web/package.json）；compose 端口 13306/16379 与 CI service 容器同构（application-local.yaml 零改动跨环境同源） -->
 
 **本地环境（后端依赖）**：`docker compose up -d`（MySQL 8.4→127.0.0.1:13306 / Redis 7.4→16379；`docker compose ps` 双 healthy 后可用）；环境变量复制 `.env.example` 为 `.env`（MYSQL_ROOT_PASSWORD，默认 nutrition_dev）
