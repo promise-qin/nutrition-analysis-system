@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-28 003 T009 归档与治理联动（003 全收口）
+- **归档**：git mv specs/003-frontend-base → docs/archive/specs/（000/001/002 同款第四件），003 implement 9/9 全收口；核记 15 份（PR-130 至 PR-152）随目录归档
+- **编号改写（用户拍板）**：004=生产化清理 spec（芋道残留彻底清除——演示数据/演示功能/demo 代码/死重文档/生产配置基线登记/首页净化，插队先行），营养口径底座顺延 005（[fact:data-source] 闸门触发表述同步：specs/README 状态行/CODEBUDDY 头部）
+- **联动**：specs/README（003 归档态+004/005 预告行）+根 README（archive 行）+CODEBUDDY（last_reviewed+003 实录路径改指 archive）+render_facts 再生成+doc_consistency 0 warning
+
 ### Changed — 2026-12-28 003 T007 批2 品牌清理（外链菜单 SQL+租户名+A 类模板，用户两拍板）
 - **DB 侧**（宪法 DB 闸门全链：预览确认→备份表×3→事务→post-check）：外链菜单 DELETE 3 行（194 作者动态/347 Boot 文档/348 Cloud 文档——T003 后幸存全部 http 外链，role_menu 关联 1 行同清）；租户名"芋道源码"→"山东国康"（DESCRIBE 实锚：本快照无 system_title 等品牌字段族，name 为唯一）；SQL 留档 `web/sql/brand-cleanup.sql`；全库外链归零
 - **模板侧**：A1/A2 index.html meta+lang zh-CN（curl 直读断言）；A5 萌新必读三条 iocoder ElLink 删除；A6 user-info 文档外链入口删除（含 openWindow 孤儿导入）；A7 901 弹窗剥离 iocoder 教程链接+导流文案；A8 ©2026；DocAlert 本地 .env false（37 页组件行保留——env 开关隐藏，vendored 最小 diff）。A3 favicon 跳过（logo 非治理债务，等正式 logo 一轮换齐）
