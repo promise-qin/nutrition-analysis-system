@@ -36,3 +36,13 @@ ADR 002 决策 2（React+antd 6+ProComponents）运行 21 天后，用户于 202
 ## 与 ADR 002 的关系
 
 本 ADR 为 ADR 002 决策 2 的**翻案**：触发器=用户新约束（零自研）非原决策证据失效；ADR 002 后果⑥存档的"Vue3+Element Plus 方案证据链"本次直接取用；其余决策（后端/数据库/契约/部署/工程结构/同步引擎）不受影响。
+
+## 增补一：候选集完备性补记（2026-12-28）
+
+**触发**：用户质询"当初为什么没有给 vue-next-admin 方案"（对照系统 demo.feice.cc=vue-next-admin+Admin.NET）。档案核实：vue-next-admin 及全部"纯 UI 模板"类别（pure-admin/fantastic-admin/soybean 等）在选线档案中**零出现**——不是"被评估后出局"，而是**从未进入候选集生成视野**。还原过程盲区：候选集生成逻辑为后端配套导向（初始诉求锚"芋道前端开箱能力"，三线①②③全部为血缘候选：芋道官方 EP 版/芋道官方 vben 版/React 延续线 antd-pro），"纯 UI 模板 vs 后端配套前端"这一候选类别区分从未被显式命名与盘点。
+
+**事后对照四约束的结论（决策维持）**：vue-next-admin+Admin.NET 属 C#/.NET 生态整框架组合（Furion/SqlSugar 后端+官方推荐前端），与本项目 Java+芋道（后端已 vendored 收口：21 Maven 模块/59 表/契约管线）无血缘交集，无切换意义；纯 UI 模板对芋道后端零配套——登录流 CommonResult 解包/tenant-id 头注入/动态菜单/权限码/约 150+ 系统管理页全须自写，与"基础设施零自研"约束直接冲突；且 vue-next-admin 本体停更约 3 年（2.2k stars，Stale，README 仍推荐 cnpm/taobao registry 时代工具链）——过不了"成熟规范实现"闸门。
+
+**教训（入档防重犯）**：选线类决策的候选集生成应先做**候选类别全景盘点**（至少区分：后端配套前端/纯 UI 模板/自研三条类别），对不评估的类别写明排除理由——"维度筛选事实上排除"不等于"显式评估"，前者留下档案口子（本增补即补此洞）。
+
+**合规注记（本增补调研顺带核实）**：MIT 义务仅要求保留 LICENSE 文件及版权行（web/LICENSE ©Archer、server/LICENSE ©ruoyi-vue-pro 现状已满足），UI 层品牌清理（pending-rules #44）全部合法；web/README.md 与 package.json 上游身份字段拍板原样保留（vendored diff 对照成本考量）。
