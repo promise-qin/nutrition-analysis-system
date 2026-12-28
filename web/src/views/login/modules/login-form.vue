@@ -334,18 +334,6 @@ onMounted(() => {
           </div>
         </ElFormItem>
       </ElCol>
-      <ElDivider content-position="center">萌新必读</ElDivider>
-      <ElCol :span="24" class="px-10px">
-        <ElFormItem>
-          <div class="w-full flex justify-between">
-            <ElLink href="https://doc.iocoder.cn/" target="_blank">📚开发指南</ElLink>
-            <ElLink href="https://doc.iocoder.cn/video/" target="_blank">🔥视频教程</ElLink>
-            <ElLink href="https://www.iocoder.cn/Interview/good-collection/" target="_blank">
-              ⚡面试手册
-            </ElLink>
-          </div>
-        </ElFormItem>
-      </ElCol>
     </ElRow>
   </ElForm>
 </template>
