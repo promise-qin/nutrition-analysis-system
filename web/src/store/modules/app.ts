@@ -458,14 +458,15 @@ export const useAppStore = defineStore('app', {
       }
       this.setPrimaryLight()
       const headerColor = isCustom('header') ? this.theme.topHeaderBgColor : undefined
+      const headerYield = darkYields('header', headerColor)
       const menuYield = darkYields('menu', this.theme.leftMenuBgColor)
       let menuTheme: Recordable | undefined
       if (isHeaderNavLayout(this.layout)) {
-        menuTheme = headerColor ? getMenuThemeByColor(headerColor) : undefined
+        // 顶部导航布局菜单跟随头部色；暗色下浅色 header 让位时派生菜单同样让位（避免子菜单弹层 hover 冻结浅色）
+        menuTheme = headerColor && !headerYield ? getMenuThemeByColor(headerColor) : undefined
       } else {
         menuTheme = isCustom('menu') && !menuYield ? this.theme : undefined
       }
-      const headerYield = darkYields('header', headerColor)
       for (const key in this.theme) {
         const part = getThemePart(key)
         const prop = `--${camelToKebabCase(key)}`
@@ -479,8 +480,9 @@ export const useAppStore = defineStore('app', {
           removeCssVar(prop)
         }
       }
-      // 已自定义头部色时暗色工具栏保持原 --el-bg-color 底色；默认主题跟随头部色（var.css）
-      if (isCustom('header')) {
+      // 已自定义头部色时暗色工具栏保持原 --el-bg-color 底色；默认主题跟随头部色（var.css）。
+      // 暗色让位时该守卫同步让位（整 header part 按"未自定义"渲染，避免工具栏与让位后的 header 拼色不一致）
+      if (isCustom('header') && !headerYield) {
         setCssVar('--top-tool-dark-bg-color', 'var(--el-bg-color)')
       } else {
         removeCssVar('--top-tool-dark-bg-color')
