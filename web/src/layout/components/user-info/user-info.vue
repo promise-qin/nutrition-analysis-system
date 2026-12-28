@@ -5,7 +5,6 @@ import avatarImg from '@/assets/common/avatar.gif'
 import { useDesign } from '@/hooks/web/useDesign'
 import { useUserStore } from '@/store/modules/user'
 import { useLockStore } from '@/store/modules/lock'
-import { openWindow } from '@/utils/window'
 
 import LockDialog from './components/lock-dialog.vue'
 import LockPage from './components/lock-page.vue'
@@ -53,11 +52,6 @@ async function loginOut() {
 async function toProfile() {
   push('/user/profile')
 }
-
-/** 打开项目文档 */
-function toDocument() {
-  openWindow('https://doc.iocoder.cn/')
-}
 </script>
 
 <template>
@@ -74,10 +68,6 @@ function toDocument() {
         <ElDropdownItem @click="toProfile">
           <Icon icon="ep:tools" />
           <div>{{ t('common.profile') }}</div>
-        </ElDropdownItem>
-        <ElDropdownItem @click="toDocument">
-          <Icon icon="ep:menu" />
-          <div>{{ t('common.document') }}</div>
         </ElDropdownItem>
         <ElDropdownItem divided @click="lockScreen">
           <Icon icon="ep:lock" />
