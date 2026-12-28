@@ -2,7 +2,7 @@
 
 <!-- last_reviewed: 2026-12-28（T007 实施档） -->
 
-**Status**: Approved（2026-12-25 用户评审门确认——独立证伪复审 P1×2/P2×4/P3×5 全修复后，用户完整审视拍板）；implement 进行中（T001-T007 完成，7/9——T003/T004/T005/T006 于 2026-12-26/2026-12-28、T007 于 2026-12-28（两批 PR 拆分+品牌清理并入），T003/T004/T005/T006/T007 用户明示豁免"每任务新会话"纪律）
+**Status**: Approved（2026-12-25 用户评审门确认——独立证伪复审 P1×2/P2×4/P3×5 全修复后，用户完整审视拍板）；implement 进行中（T001-T008 完成，8/9——T003/T004/T005/T006 于 2026-12-26/2026-12-28、T007 于 2026-12-28（两批 PR 拆分+品牌清理并入）、T008 于 2026-12-28（暗色 bug 修复 PR #151 前置先行+终验收敛），T003-T008 用户明示豁免"每任务新会话"纪律；仅剩 T009 归档）
 **Input**: specs/003-frontend-base/spec.md（Approved 2026-12-25，11 FR/5 SC）+ plan.md（评审门经 PR #131 关闭，A-F 16 方案点）+ ADR 004。
 
 > 任务→用户故事映射：T001→故事1/FR-001/002/007/010 ｜ T002+T003→故事2/FR-003/004 ｜ 故事3（FR-005/006）基座原生继承——验收断言落 T008 终验走查 ｜ T004+T005+T006→故事4/5/FR-008/009（T006→故事5）｜ T007→故事4/FR-008 治理联动 ｜ T008+T009→收敛与归档（T008 含故事3 断言+FR-011 a11y 走查）。
@@ -176,13 +176,21 @@
 
 ### Final Phase 收敛与归档
 
-- [ ] T008 终验收敛检查 → verify: 收敛表 11 行零"待验"+ `node checks/run_all.js` exit 0 + SC-001~005 全量终验实录          <!-- blocked by: T001-T007 全部 -->
+- [x] T008 终验收敛检查 → verify: 收敛表 11 行零"待验"+ `node checks/run_all.js` exit 0 + SC-001~005 全量终验实录          <!-- blocked by: T001-T007 全部；暗色 bug 修复（PR #151）先行合并后执行——用户拍板"修完再 T008" -->
+
+  **verify 实录（2026-12-28，implement——用户三拍板：走查通道 agent-browser 优先+降级/备份表终验绿后 DROP/本会话连续执行）**：
+  - **前置：暗色导航栏 bug 修复先行（PR #151，用户翻案"登记不改"方案 A 拍板修复）**——`app.ts` 两处接线（`setCssVarTheme` 暗色守卫 `darkYields`+`setIsDark` 补重渲染）；红绿实录+独立证伪复审（P2×2 当 PR 闭环：顶导布局派生菜单让位+工具栏守卫同步）+核记 PR-151.md 全流程档。走查通道降级第 3 形态：playwright-core 全局 npm+系统 Chrome 库级脚本（agent-browser daemon **第 5 次同型挂起**+Chromium 网络探测被沙箱拦用户拒）——T003/T005 走查通道纪律的库级等价物，登录链/色板 aria-label（color-radio-picker.vue:53 原生 button）/tags-view `v-tags-view__link` 均可机器断言。
+  - **SC-001 三绿回归**：typecheck 19s ✓ / lint 三件套 ✓ / build 26s ✓（PR #151 验证链内复跑）。**SC-002**：`find src -type f | wc -l` = **522**（T002 实测 560，后续 tongji 移除+孤儿资产清理+PR #151 零增删文件——演变如实入表；锚 ≤1,200 达标）。**SC-003**：走查全程 console"未找到视图组件"=**0**（唯一 console error 为无关 403 资源加载）。**SC-004**：run_all exit 0（四引擎绿，PR #151 复跑）+ CI 五 job pass（PR #151 远程实录：前端管线 54s/后端构建 1m24s/工作流自审/治理/秘密扫描）。**SC-005/FR-005 keep-alive**：用户管理搜索框（placeholder 实锚"请输入用户名称"）填标记 `T008_KEEPALIVE_MARKER` → 切首页标签（`v-tags-view__link`）→ 切回 → **标记保留**（PoC 断言回归 ✓）。
+  - **走查终验 15 项全 PASS**（temp/t008_walkthrough.mjs，收尾随 temp 删）：FR-001 登录回归（山东国康+admin/admin123 → /index+动态菜单 57 项渲染）/ FR-006 四能力（主色 #1677ff→#5b5bd6 即时生效+还原/暗色 html.dark+**修复回归：干净态导航栏 `rgb(17,24,39)`=#111827**/水印节点 `Symbol(watermark-dom)` 即时生效——interface-display.vue:222 文本输入框触发非开关/布局切换操作完成）/ 暗色刷新持久化 / FR-011 键盘 Tab 可达菜单项（25 步内命中）/ skywalking iframe src=`http://skywalking.shop.iocoder.cn/`（**路由实锚 `/infra/monitors/skywalking` 三层**——直访二层路径 404 属菜单挂载结构而非缺陷；第三方站点内容可达性记录性走查）。
+  - **静态终验**：FR-003 词界 grep 仅 `src/api/types/` 生成目录白名单命中 ✓ / FR-007 `git ls-files 'web/.env*'` 恰 5 文件+敏感字段全占位符 ✓ / FR-009 nutrition/ 骨架（README+五子目录）✓ / FR-010 UPSTREAM.md 溯源字段 ✓。
+  - **DB 备份表处置（宪法 DB 闸门：SELECT 计数呈用户确认→DROP→归零复核）**：五表（menu_bak_t003 3,507/role_menu_bak_t003 6,519/menu_bak_t007 3/role_menu_bak_t007 1/tenant_bak_t007 1）DROP 完成，`information_schema` 残留=0。双保险核对：web/sql/menu-cleanup.sql+brand-cleanup.sql 可重放、000 T4 原始导入 SQL 在库。
+  - **T007 批2 复审移交顺带项闭环**：skywalking iframe 走查如上（第三方站点，src 指向 iocoder 演示服务——品牌残留保留清单口径不变）；暗黑导航栏干净态断言 **PASS**（`#111827`——PR #151 修复后回归，UPSTREAM.md 已知行为条目已改写"已修复"口径）；T005 偏差②（抽屉内暗色切换 UI 交互）随 FR-006 暗色断言全量回归闭环。
 
   内容（sdd-workflow §4 收敛检查）：
   1. SC 终验：SC-001 三绿（T001 已验，回归断言）/SC-002 文件计数（T002 实测入表）/SC-003 console 零报错（T003 已验，回归）/SC-004 run_all+CI 四绿/SC-005 keep-alive 表单保活（agent-browser：用户页搜索框填标记→切首页标签→切回→内容保留——PoC 断言回归）
   2. FR 收敛表 11 行（FR-005 keep-alive/FR-006 设置面板四能力即时生效+刷新持久化/FR-011 键盘 Tab 菜单导航——故事 3 口径走查断言）
   3. 遗漏/偏差/用户豁免项如实登记（大声失败原则，002 T010 同款）
-  4. T007 批2 复审移交顺带项：skywalking 页 iframe（src 指向 skywalking.shop.iocoder.cn 第三方站点——"非品牌字面量"归因保留，页面内容第三方可控）走查顺带看一眼；暗黑导航栏干净态断言（UPSTREAM.md 已知行为条目）
+  4. T007 批2 复审移交的顺带项：skywalking 页 iframe（src 指向 skywalking.shop.iocoder.cn 第三方站点——"非品牌字面量"归因保留，页面内容第三方可控）走查顺带看一眼；暗黑导航栏干净态断言（UPSTREAM.md 已知行为条目）
 
 - [ ] T009 归档与治理联动 → verify: `node checks/run_all.js` exit 0（C4b last_reviewed 档/C5 事实镜像绿）+ `ls docs/archive/specs/003-frontend-base/` 存在          <!-- blocked by: T008 -->
 
@@ -194,21 +202,29 @@
   5. memory/decisions.md 归档一行+pending-rules 里程碑条目收口（004 specify 启动为下一步）
   6. HANDOFF.md 新段（session-close skill 配合——implement 相位多会话交接档案）
 
-## 收敛检查（implement 末尾必做——T008 承载）
+## 收敛检查（implement 末尾必做——T008 承载，2026-12-28 终验收敛）
 
 | FR | 状态 | 说明 |
 |---|---|---|
-| FR-001 基座就位 | 待验 | T001：dev 起服+admin 登录跳工作台 |
-| FR-002 pnpm 统一 | 待验 | T001：三绿唯一验收口径 |
-| FR-003 模块裁剪 | 待验 | T002：17 模块零残留+ts:check/build 双绿（计数勘误见 T002 内容 5） |
-| FR-004 菜单一致性 | 已验（T003，2026-12-26） | console"未找到视图组件"实测 676→0（基线勘误：194 不可验）；菜单树干净渲染，系统管理 12 子菜单全绿；口径详见 T003 verify 实录 |
-| FR-005 keep-alive | 待验 | T008：表单保活断言（PoC 回归） |
-| FR-006 设置面板 | 待验 | T008：四能力即时生效+刷新持久化 |
-| FR-007 env 安全 | 待验 | T001：git ls-files env 集合恰为 5 个预期文件+6 项敏感字段全占位符 |
-| FR-008 治理接续 | 已验（T004+T007，2026-12-28） | T004 色值执法双轨+T007 治理联动收口：run_all 四引擎绿+ADR 004 后果⑤清单逐项勾（核对结果见 T007 verify 实录——大半已由漂移治理轮顺带完成，剩余项批1/批2 承载）；CI 四绿由 frontend job 承载 |
-| FR-009 落位预留 | 待验 | T006：nutrition/ 骨架+README |
-| FR-010 溯源登记 | 待验 | T001：web/UPSTREAM.md |
-| FR-011 a11y 继承 | 待验 | T008：键盘 Tab 走查（登记性验收） |
+| FR-001 基座就位 | 已验（T008，2026-12-28） | 登录回归：山东国康+admin/admin123 → /index+动态菜单 57 项渲染（T001 首验+T008 回归） |
+| FR-002 pnpm 统一 | 已验（T008，2026-12-28） | install/dev/build 三绿回归（PR #151 验证链+T008 复跑；T001 首验口径不变） |
+| FR-003 模块裁剪 | 已验（T008，2026-12-28） | 词界 grep 仅 api/types/ 生成目录白名单命中；ts:check/build 双绿（T002 首验+T008 回归） |
+| FR-004 菜单一致性 | 已验（T003，2026-12-26） | console"未找到视图组件"实测 676→0（基线勘误：194 不可验）；菜单树干净渲染，系统管理 12 子菜单全绿；口径详见 T003 verify 实录；T008 回归=0 维持 |
+| FR-005 keep-alive | 已验（T008，2026-12-28） | 表单保活断言 PASS：标记填入→切首页→切回→保留（PoC 断言回归） |
+| FR-006 设置面板 | 已验（T008，2026-12-28） | 四能力走查：主色/暗色/水印/布局即时生效+暗色刷新持久化全 PASS（T005 偏差②抽屉暗色交互闭环；含暗色 bug 修复回归——PR #151） |
+| FR-007 env 安全 | 已验（T008，2026-12-28） | env 集合恰 5 文件+敏感字段全占位符（T001 首验+T008 回归 grep） |
+| FR-008 治理接续 | 已验（T004+T007，2026-12-28） | T004 色值执法双轨+T007 治理联动收口：run_all 四引擎绿+ADR 004 后果⑤清单逐项勾；CI 五 job pass（PR #151 远程实录） |
+| FR-009 落位预留 | 已验（T008，2026-12-28） | nutrition/ 骨架（README+五子目录 .gitkeep）实测（T006 首验+T008 回归） |
+| FR-010 溯源登记 | 已验（T008，2026-12-28） | UPSTREAM.md 溯源字段（上游仓/commit bb3c258/引入日期）核对+本地化改动链全登记（含 T-fix PR #151） |
+| FR-011 a11y 继承 | 已验（T008，2026-12-28） | 键盘 Tab 25 步内可达菜单项（EP Menu 原生语义，登记性验收） |
 
-- 遗漏/偏差清单：implement 相位 T008 填写
-- 用户豁免项（如有）：implement 相位 T008 填写
+- **遗漏/偏差清单（T008 汇总登记，大声失败原则）**：
+  1. SC-002 文件计数 560→**522**（T008 复测）——演变=tongji 插件移除（PR #144）+孤儿资产 2.3MB 清理（PR #146）+PR #151 零增删；锚 ≤1,200 持续达标，非回归
+  2. 暗色 bug 修复（PR #151）**超出 003 tasks 原范围**——用户实测翻案"登记不改"拍板引入；属 T005/UPSTREAM 已知行为条目的闭环修复，收敛口径=FR-006 验证含修复后回归（十断言）
+  3. 走查通道全程降级为 playwright-core+系统 Chrome 库级脚本（agent-browser 第 5 次挂起+沙箱拦截）——断言能力等价（登录/色板/标签/键盘/CSS 变量全机器化），但与 tasks.md:10 原纪律"agent-browser 优先"字面不符，如实登记
+  4. T001-T007 各实录偏差 8 项（lockfile 重建/pnpm 12 approve-builds/起服路径/CI typecheck 断链/external 路径表述/闭包口径 25 根/SQL 41 行差/双轨改道/A7 超口径/菜单 5→2 项）——均已在各任务实录详档，无新增未登记项
+- **用户豁免项**：
+  1. "每任务新会话"纪律豁免（T003-T008 全程，用户逐次明示）——本会话连续执行 T008 含前置 bug 修复
+  2. skywalking iframe 指向第三方站点（skywalking.shop.iocoder.cn）——品牌残留保留清单口径维持（PR #150 拍板），页面内容第三方可控如实登记
+  3. console 唯一残余 error=403 资源加载（非"未找到视图组件"，与菜单无关）——不影响 SC-003
+  4. DB 五张备份表 DROP——用户 AskUserQuestion 确认（宪法 DB 闸门过闸）
