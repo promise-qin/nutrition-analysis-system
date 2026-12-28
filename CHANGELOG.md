@@ -15,7 +15,7 @@
 - 澄清登记："首页"非 DB 菜单行——前端静态路由（dashboard.ts），T003 走查表述的实态澄清；菜单接口 5→2 项=本批删 3 行外链，非回归
 
 ### Changed — 2026-12-28 003 T007 治理联动·批1 文档收口（frontend-web.md 重写+换轨总条目+UPSTREAM 两段登记）
-- **前端基座换轨综述（ADR 004）**：前端由 React 18+antd 6（自建 5,555 行）换轨为 yudao-ui-admin-vue3 vendored 基座（Vue 3+Element Plus，基础设施零自研——用户约束）；T001 vendor 三绿（pnpm 12 统一，lockfile 供应链重建）/T002 17 模块裁剪（3,806→560 文件）/T003 菜单 SQL 清理（3,312 行）/T004 色值执法双轨化/T005 主色 #1677FF——任务实录见 specs/003-frontend-base/tasks.md
+- **前端基座换轨综述（ADR 004）**：前端由 React 18+antd 6（自建 5,555 行）换轨为 yudao-ui-admin-vue3 vendored 基座（Vue 3+Element Plus，基础设施零自研——用户约束）；T001 vendor 三绿（pnpm 12 统一，lockfile 供应链重建）/T002 17 模块裁剪（3,806→560 文件）/T003 菜单 SQL 清理（3,312 行）/T004 色值执法双轨化/T005 主色 #1677FF——任务实录见 docs/archive/specs/003-frontend-base/tasks.md（已归档）
 - **`.codebuddy/rules/frontend-web.md` 全文重写**（内容 4）：React/antd/tsc/5173 口径→Vue3/EP/vue-tsc/VITE_PORT=80 基座实态；§3 契约纪律沿用；新增 §6 高频机制三条（菜单驱动路由/色值执法双轨/vendored 边界）；头部 React 时代警示行随重写完成删除
 - **`web/UPSTREAM.md` 两段登记**：暗黑模式导航栏已知行为（`setIsDark` 只重算主色族，自定义色冻结浅色内联——拍板记录不改 vendored 代码，T008 断言承载）+ vendored 品牌残留有意保留清单（注记锚：README/package.json 上游身份字段/api-types 生成目录/F 类注释级溯源，逐项保留原因——人工核对锚点，待办 #48/#24 销项载体）
 - 原定义 7 项内容经逐项核对，大半已由 12-26 漂移治理轮与 T002/T005 顺带完成（ADR 002 翻案注/constitution Tech Stack/CODEBUDDY §2§3/decisions.md/DESIGN.md 核对项）；tasks.md 状态 7/9
