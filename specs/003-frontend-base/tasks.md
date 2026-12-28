@@ -1,8 +1,8 @@
 # Tasks: 003-frontend-base（前端基座）
 
-<!-- last_reviewed: 2026-12-26（T005 实施档） -->
+<!-- last_reviewed: 2026-12-28（T006 实施档） -->
 
-**Status**: Approved（2026-12-25 用户评审门确认——独立证伪复审 P1×2/P2×4/P3×5 全修复后，用户完整审视拍板）；implement 进行中（T001-T005 完成 2026-12-26，5/9——T003/T004/T005 用户明示豁免"每任务新会话"纪律于同会话实施）
+**Status**: Approved（2026-12-25 用户评审门确认——独立证伪复审 P1×2/P2×4/P3×5 全修复后，用户完整审视拍板）；implement 进行中（T001-T006 完成，6/9——T003/T004/T005 于 2026-12-26、T006 于 2026-12-28，T003/T004/T005/T006 用户明示豁免"每任务新会话"纪律）
 **Input**: specs/003-frontend-base/spec.md（Approved 2026-12-25，11 FR/5 SC）+ plan.md（评审门经 PR #131 关闭，A-F 16 方案点）+ ADR 004。
 
 > 任务→用户故事映射：T001→故事1/FR-001/002/007/010 ｜ T002+T003→故事2/FR-003/004 ｜ 故事3（FR-005/006）基座原生继承——验收断言落 T008 终验走查 ｜ T004+T005+T006→故事4/5/FR-008/009（T006→故事5）｜ T007→故事4/FR-008 治理联动 ｜ T008+T009→收敛与归档（T008 含故事3 断言+FR-011 a11y 走查）。
@@ -125,7 +125,11 @@
   3. token 平移落点：按 002 惯例新建 token 定义文件（如 `web/src/styles/tokens.ts` 或并入基座 `src/styles/var.css`——落位时按基座样式体系定，T004 白名单回填终路径）
   4. 002 归档移交项衔接：FR-005 Switch 文字通道+FR-019 四态差距为 004+ 新页面约束起点（非本任务范围，DECISIONS 留档）
 
-- [ ] T006 nutrition/ 落位预留 → verify: `ls web/src/views/nutrition/`（README.md+五子目录存在）+ README 内容走读（含 004+ 各功能落位规则与菜单驱动动态路由机制说明）          <!-- blocked by: T002 -->
+- [x] T006 nutrition/ 落位预留 → verify: `ls web/src/views/nutrition/`（README.md+五子目录存在）+ README 内容走读（含 004+ 各功能落位规则与菜单驱动动态路由机制说明）          <!-- blocked by: T002 -->
+
+  **verify 实录（2026-12-28，implement——用户明示"先完成 T006 然后与我讨论"，同会话执行豁免同 12-26 先例）**：
+  - 目录实态：`ls web/src/views/nutrition/` = README.md + profile/tags/measurement/survey/food-composition 五子目录（各含 .gitkeep）。
+  - README 走读：004+ 落位规则（五子目录×PRD FR 锚映射表）+ 菜单驱动机制说明（system_menu SQL 脚本化插行+generateRoutes 动态注册，import.meta.glob component 路径逐字一致——T003 8 行错位先例注记）+ 红线注记（营养字段建模挂 [fact:data-source] 归 004，本目录现阶段零业务代码）。子目录建议方案与 plan 方案 13 一致。
 
   内容（plan 方案 13-14）：
   1. `web/src/views/nutrition/README.md`：004+ 各功能落位规则（profile/tags/measurement/survey/food-composition 五子目录建议）+ 菜单驱动机制说明（后端 system_menu 插数据+permissionStore.generateRoutes 动态注册——004+ 新页面=menu 表插行+views/nutrition/ 落文件）
