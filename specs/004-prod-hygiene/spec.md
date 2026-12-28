@@ -28,7 +28,7 @@ As a 开发者，I want 删除 demo01/02/03 演示功能（前端页面+后端�
 
 **Why this priority**：demo 功能是"代码生成示例"非业务功能（用户可见且易混淆）；死重是仓库体积与认知负担。与故事 1 同级——同为"彻底清理"的用户核心诉求。
 
-**Independent Test**：`mvn compile` 绿+前端三绿+登录走查 console 零"未找到视图组件"+品牌词 grep 断言（死重文件归零）。
+**Independent Test**：`mvn compile` 绿+前端三绿+登录走查 console 零"未找到视图组件"；占位组件 name 与菜单 component_name 一致（keep-alive include 匹配依赖，社区实证坑），后续真页面替换占位页时路由 name 保持稳定（缓存/权限/导航代码依赖）+品牌词 grep 断言（死重文件归零）。
 
 **Acceptance Scenarios**:
 1. **Given** demo 功能删除后的系统，**When** admin 登录查看菜单，**Then** 无"开发示例"目录（demo01/02 菜单及其按钮权限消失，role_menu 悬空引用已清）
@@ -77,11 +77,11 @@ As a 系统使用者，I want 清理后的侧栏导航出现"营养业务"模块
 
 **Why this priority**：清理只做减法——清完后侧栏仅剩"系统管理/基础设施"两组合芋道工具，产品无脸面；导航骨架是加法侧的最小产品形态，让 004 交付"清理后的系统有我们的骨架"，与数据清理同级（用户讨论中追加的核心诉求）。**模块清单拍板（2026-12-28）**：按 PRD 能力域 1-6 全量建位八模块；目录粒度现在定，模块内部页面结构与模块间数据流留各业务 spec specify 相位（用户两拍板）。
 
-**Independent Test**：admin 登录后侧栏出现"营养业务"分组与八模块菜单；逐模块点击进入占位页（统一空态模板，无 console 报错）；菜单数据走 system_menu SQL 脚本化插行（T006 README 落位规则；nutrition/ 子目录同步扩位）。
+**Independent Test**：admin 登录后侧栏出现"营养业务"分组与八模块菜单；逐模块点击进入占位页（统一空态模板，无 console 报错）；登录后直跳任一营养模块路由（404 时序防回归）；菜单数据走 system_menu SQL 脚本化插行+role_menu 授权行（T006 README 落位规则；nutrition/ 子目录同步扩位）。
 
 **Acceptance Scenarios**:
-1. **Given** 导航骨架建立后，**When** admin 登录查看侧栏，**Then** 出现"营养业务"目录分组，含档案管理/标签管理/基础测量/膳食调查/营养分析/配餐管理/报告中心/成分库八项菜单（与 `web/src/views/nutrition/` 子目录一一对应——PRD 能力域 1 档案[含标签/测量]/2 膳食调查/3 营养分析/4 配餐/5 报告/6 成分库 全量对齐）
-2. **Given** 导航骨架建立后，**When** 依次点击五个模块菜单，**Then** 每个进入统一占位页（模块名+规划中空态卡），console 零"未找到视图组件"
+1. **Given** 导航骨架建立后，**When** admin 登录查看侧栏，**Then** 出现"营养业务"目录分组，含档案管理/标签管理/基础测量/膳食调查/营养分析/配餐管理/报告中心/成分库八项菜单（role_menu 授权已随 SQL 插入——非 super_admin 角色亦可见性待授权核对）（与 `web/src/views/nutrition/` 子目录一一对应——PRD 能力域 1 档案[含标签/测量]/2 膳食调查/3 营养分析/4 配餐/5 报告/6 成分库 全量对齐）
+2. **Given** 导航骨架建立后，**When** 依次点击五个模块菜单，**Then** 每个进入统一占位页（模块名+规划中空态卡），console 零"未找到视图组件"；占位组件 name 与菜单 component_name 一致（keep-alive include 匹配依赖，社区实证坑），后续真页面替换占位页时路由 name 保持稳定（缓存/权限/导航代码依赖）
 3. **Given** 成分库/营养分析/配餐管理/报告中心的占位页，**When** 查看页面内容，**Then** 占位页含红线提示（成分库=[fact:data-source] 数据源决策完成前不建模；营养分析/配餐/报告=依赖 005 口径底座的数据模型与计算口径——nutrition README 口径一致）
 
 ### Edge Cases
@@ -92,6 +92,8 @@ As a 系统使用者，I want 清理后的侧栏导航出现"营养业务"模块
 - `infra_demo01_contact`/`infra_demo02_category` 表在本地 DB 存在数据时：DROP 前备份（宪法 DB 闸门）
 - 契约重生成时 openapi.json 中 demo 段删除导致键序变化：黄金文件整体重写（T6 键序规范化管线保证确定性）
 - 首页净化后 keep-alive 表单保活断言（002 PoC 断言链）回归：净化页不含表单，断言对象改为路由跳转后返回首页组件仍挂载
+- component 路径大小写：菜单 component 值与 views 实际路径逐字一致（Windows 本地不区分大小写会绿、Linux CI 构建会红——社区实证坑，走查+CI 双断言）
+- 登录后直跳营养模块路由用例：动态路由注册完成前的 404 通配兜底时序（基座既有处理，断言防回归）
 - `system_notify_template` 的 test/register 模板被上游代码引用（注册流程默认发欢迎通知）：删模板前核实注册流程关闭态下的引用安全
 - SMS 渠道 1 号行删除 vs 禁用：按已有验签待办口径处置（渠道行存在是验签待办的前提语境）——倾向保留行+禁用，plan 相位定
 
@@ -100,15 +102,15 @@ As a 系统使用者，I want 清理后的侧栏导航出现"营养业务"模块
 - **FR-001**（演示数据-用户）：**当** 演示数据清理完成后，**系统应** 使 `system_users` 仅含 admin 与必要系统账号（演示账号 admin107-109/阿呆/admin1/a00001/测试员等物理删除，种子 SQL 同步）
 - **FR-002**（演示数据-角色部门租户）：**当** 演示数据清理完成后，**系统应** 使角色仅含系统角色（super_admin/common/tenant_admin）、部门树仅含根部门（本机构结构占位）、租户仅含 1 号"山东国康"，关联表（role_menu/user_role）悬空引用同步清零
 - **FR-003**（演示数据-内容）：**当** 演示数据清理完成后，**系统应** 使站内信（notify_message ~90 条+test 模板）、`infra_config` 垃圾行（test2/eam 编号规则 ~20 条）清零，SMS 演示渠道行按验签待办口径处置（保留+禁用）
-- **FR-004**（demo 功能删除）：**当** demo01/02/03 功能删除后，**系统应** 使前端 demo 视图、后端 demo 三套代码（controller/service/dal）、DB 演示表、菜单 537-548 及 role_menu 关联全部消失，登录走查 console 零"未找到视图组件"
+- **FR-004**（demo 功能删除）：**当** demo01/02/03 功能删除后，**系统应** 使前端 demo 视图、后端 demo 三套代码（controller/service/dal）、DB 演示表、菜单 537-548 及 role_menu 关联全部消失，登录走查 console 零"未找到视图组件"；占位组件 name 与菜单 component_name 一致（keep-alive include 匹配依赖，社区实证坑），后续真页面替换占位页时路由 name 保持稳定（缓存/权限/导航代码依赖）
 - **FR-005**（死重清理）：**当** 死重清理完成后，**系统应** 使 21 个《芋道入门》教程 md、10 个非 MySQL 方言 SQL 目录、banner.txt 营销内容从仓库消失，`server/README.md` 重写为本项目工程说明
 - **FR-006**（首页净化）：**当系统处于** 登录完成后的首屏状态期间，**系统应** 显示营养系统名+欢迎语+空态（零芋道项目卡/营销通知/假图表/github 外链）
 - **FR-007**（契约同步）：**当** 后端 demo Controller 删除后，**系统应** 使 openapi.json 黄金文件与前端生成类型同步收敛（demo 接口零出现，CI check:api 断言绿）
 - **FR-008**（生产基线登记）：**当** 本 spec 实施时，**系统应** 在 pending-rules 登记生产配置基线六项（mock-enable/验证码 9999/init-password/register-enabled/admin 轮转/Swagger-Druid-Actuator）挂"上线部署前"触发位，本地 local 配置零改动
 - **FR-009**（种子同步）：**当** 任一演示数据清理动作作用于本地 DB 时，**系统应** 同步改写 `server/sql/mysql/ruoyi-vue-pro.sql` 对应行（防重建复活）
 - **FR-010**（备份纪律，可并行）：**若** 涉及 DB 破坏性操作（DROP/DELETE），**系统应** 先备份受影响表至 temp/ 并经用户逐项确认（宪法 DB 闸门）
-- **FR-011**（营养导航骨架）：**当** 清理完成后，**系统应** 在侧栏建立"营养业务"菜单分组（system_menu SQL 脚本化插行——component 路径与 `web/src/views/nutrition/` 五子目录视图路径逐字一致，generateRoutes 动态注册），含档案管理/标签管理/基础测量/膳食调查/营养分析/配餐管理/报告中心/成分库八模块（PRD 能力域 1-6 对齐；nutrition/ 子目录同步扩位）
-- **FR-012**（占位页）：**当** 用户点击任一营养模块菜单时，**系统应** 显示统一占位页模板（模块名+能力域说明+规划中空态卡；占位页含红线提示（成分库=data-source；分析/配餐/报告=依赖 005 口径底座）），console 零"未找到视图组件"
+- **FR-011**（营养导航骨架）：**当** 清理完成后，**系统应** 在侧栏建立"营养业务"菜单分组（system_menu SQL 脚本化插行——component 路径与 `web/src/views/nutrition/` 五子目录视图路径逐字一致，generateRoutes 动态注册），含档案管理/标签管理/基础测量/膳食调查/营养分析/配餐管理/报告中心/成分库八模块（PRD 能力域 1-6 对齐；nutrition/ 子目录同步扩位）；role_menu 授权行同步插入（新菜单不授权=角色不可见——社区实证头号坑，super_admin 超集角色除外）、租户套餐 menu_ids 同步核对（1 号租户默认套餐口径）
+- **FR-012**（占位页）：**当** 用户点击任一营养模块菜单时，**系统应** 显示统一占位页模板（模块名+能力域说明+规划中空态卡；占位页含红线提示（成分库=data-source；分析/配餐/报告=依赖 005 口径底座）），console 零"未找到视图组件"；占位组件 name 与菜单 component_name 一致（keep-alive include 匹配依赖，社区实证坑），后续真页面替换占位页时路由 name 保持稳定（缓存/权限/导航代码依赖）
 
 ## 非目标
 
