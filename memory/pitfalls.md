@@ -11,6 +11,12 @@
 - 规避法：
 -->
 
+## 2026-12-29 删除源文件后 target 陈旧字节码致测试启动红（增量编译不清理孤儿 .class）
+
+- 现象：004 T3 git rm demo 后端 53 文件后 `mvn compile` 绿，但 OpenApiSpecTest 上下文加载红：`NoClassDefFoundError: Demo03StudentErpPageReqVO`——MyBatis ClassPathMapperScanner 扫描 Mapper 注册表时踩到已删类的陈旧 .class。
+- 根因：Maven 增量编译只按源文件增删 .class，**不清理"源已删而 target 里还有"的孤儿字节码**；`yudao-module-infra/target/classes` 残留 6 个 demo 类文件，运行期类路径扫描（MyBatis mapper 扫描/组件扫描）将其加载即炸。
+- 规避法：①批量删除 Java 类的批次，契约/上下文测试前先清孤儿字节码：`find <module>/target/classes -path "*<deleted-pkg>*" -delete` 或干脆 `mvn clean`（代价 1 分钟，稳妥）；②此坑与 12-29"删 yaml 键运行红"同族——**编译绿≠测试绿≠运行绿**，防线都是 OpenApiSpecTest 的完整上下文启动（本例再次实证其价值：首跑红即拦截，未流入后续环节）。
+
 ## 2026-12-29 区段式脚本删除吞掉种子文件收尾语句（SQL 结构完整性）
 
 - 现象：004 T2 种子 SQL 改写用"遇 `-- Table structure for` 边界收集区段"的脚本删除五张 yudao_demo 表区段——demo 表区段恰在文件末尾，循环无后续边界行触发，区段后的收尾 `SET FOREIGN_KEY_CHECKS = 1;` 被一并吞掉，且残留孤儿分隔注释行；行数统计与 id 计数全对，掩盖了结构破坏。
