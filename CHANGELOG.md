@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-29 004 T6 演示数据清理脚本+种子同步（PR agent/004-t6-prod-data-cleanup）
+
+- **脚本落位 web/sql/prod-data-cleanup.sql（四件套先例同款）**：Header（Redis 权限缓存提醒[SQL 直删绕过 @CacheEvict——执行后重启后端或清 permission_menu_id_list 前缀键]/环境断言[live 执行前 SELECT DATABASE() 确认目标库]/重灌说明/否决方案留档[官方"优先停用"否决理由——演示账号属 OWASP A07:2025 默认凭据风险])+Backup 16 表注释段+Delete 八步事务段（oauth2 令牌断登录态→关联表→用户→role_menu→角色→部门叶到根→租户侧→通知/配置/字典/伴生残留）+Post-check 13 组断言；**网络调研吸收四实践**（SELECT 预检三查[sqlshed+php.cn 双源]/Redis 缓存提醒/环境断言/种子结构断言——六路搜索：芋道官方+社区二开+OWASP+SQL 工程化+破坏性脚本安全+GitHub 形态）
+- **范围扩展（用户五拍板，非静默扩项——偏差清单登记）**：①云密钥排查（实锚 12 行 file_config 全为"（示例）"行无真实凭证，同批删除；master 行删除后无默认存储——文件上传报错属预期，登记 pending-rules）②伴生残留（demoJob 33+oauth2 40-42+sms template 五行 test/demo）③**pay demo 整树 38 行二次拍板**（T2 复审清单"4 行"实锚出入——demo 段 12+pay 正规段 26 已向用户摊开两案区别与影响后拍板 B 方案与 live 对齐；role_menu 97 行+套餐 111 数组清理）④死重 job 39 行（被裁模块 handler 已删、停用态——成熟规范三源一致"删 handler 同批清数据行"；保留 25/26/27 handler 实存已核实）⑤bpm 短信模板 4 行（同死重逻辑）；**64 条悬空 role_menu T2 移交落地**（脚本兜底语句 t006_verify 演练实证 879→815）
+- **种子 SQL 同步改写（净删 4,383 行，10,168→5,785——初审 4,356+复审第五批 27）**：用户 27+角色 19+部门 16+租户 4+套餐 3+role_menu 1,462+user_role 27+user_post 11+站内信 95+config 53+dict_type 454+dict_data 2,084+job 40+oauth2 3+sms 模板 9+sms 渠道 3+file_config 12+notice 3+mail_account 4+mail_template 3+social_client 8+post 4+pay 树 menu 39 行（39 唯一 id=闭包 39——复审 P2 勘正）；**实锚勘误**：预登"字典 406/85%"实锚 454 dict_type+2,084 dict_data（保留 23+104 system_/infra_ 白名单）；演示用户实锚 45 个非白名单（种子 28+运行态 17）
+- **验证（t006_verify 独立库全链演练）**：导入改写后种子→**SC-003 前置实证 12 项全零**（导入即零演示——重灌不复活语义成立）→脚本幂等执行→post-check 全白名单值（users 1/roles 2/depts 1/tenants 1/packages 0/notify 0/config 6/dict 23+104/jobs 3/oauth2 1/sms 7/file_cfg 0/role_menu 815[user_role 2+user_post 2]）→DROP 临时库；live 库零影响核验（46 用户/95 消息/176 菜单原貌）；种子结构断言 BEGIN/COMMIT 43:43+FK 收尾在位+白名单保留 grep 核验
+- **实施插曲（pitfalls 候选）**：首轮改写脚本 role 判断误用 id 比对 code 白名单致 super_admin/common 误删——temp/ 备份恢复+修正重跑（备份+全量断言防线生效）；menu 删 39 行=39 唯一 id（复审 P2 勘正：原"含重复 INSERT"失实——pay 树闭包实测 39 id=根+38 后代，demo 12+正规 27（含根））
+- **移交（pending-rules 登记）**：①种子 menu 3,444 vs live 176 整体漂移（003 遗留 24 模块 3,271 行——独立小任务全量同步）②file_config 全删后无 master 存储预期态（T7 执行+T11 走查排除路径）；T7 演示数据 live 库执行待做（破坏性逐项用户确认——宪法闸门）
+
 ### Changed — 2026-12-29 004 T3+T4+T5 demo 删除代码面+契约同步（连做，PR agent/004-t3-t5-demo-code）
 
 - **T3 后端（53 files +2/−3174）**：git rm demo01/02/03 三套 47 文件（复审 P2 勘正：原"48"失实）+websocket demo 三文件（DemoWebSocketMessageListener/DemoSend/DemoReceive——全仓唯一监听器实现，删除后框架集合注入空 List，Spring 空集语义已证伪安全）+SseDemoSendReqVO；SseController 手术裁剪（拆壳保芯：删 send-demo 演示端点/DEMO_MESSAGE_TYPE/孤儿 import，保留 get-config 通道端点——push-form.vue 消费，"删页保通道"拍板）；ErrorCodeConstants 删 11 个 demo 常量（**范围补入：官方五步法第三步明文项，tasks 起草遗漏——计划审视轮发现，偏差登记**）；verify：mvn compile+spotless/checkstyle+grep 零命中（断言扩展 DEMO01_/02_/03_ 前缀）
