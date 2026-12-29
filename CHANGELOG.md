@@ -4,10 +4,11 @@
 
 ### Changed — 2026-12-29 004 T1 死重清理（implement 开工，PR #164）
 
-- **删除（−82,467 行）**：21 个《芋道入门》教程 md+9 方言 SQL 目录+`sql/tools/`（用户拍板同批整删——功能耦合即死重，Google Sensenmann/腾讯治理实践/GitLab/Meta SCARF 四家证据同向）+banner 包（BannerApplicationRunner 启动广告+banner.txt+imports 注册行——运行态芋道痕迹清零）+`application.yaml` admin-ui 死值行及其 swagger 占位符引用行
+- **删除（squash 71 files +100/−82,468）**：21 个《芋道入门》教程 md+9 方言 SQL 目录+`sql/tools/`（用户拍板同批整删——功能耦合即死重，Google Sensenmann/腾讯治理实践/GitLab/Meta SCARF 四家证据同向）+banner 包（BannerApplicationRunner 启动广告+banner.txt+imports 注册行——运行态芋道痕迹清零）+`application.yaml` admin-ui 死值行及其 swagger 占位符引用行
 - **重写/登记**：`server/README.md` 488 行营销内容→本仓工程说明；UPSTREAM.md 六行 vendored 登记+保留项更新；spec FR-005 漂移修正（10→9）；tasks T1 勾选+三项扩展拍板注记（非静默扩项）
 - **连锁修复**：`WebProperties.adminUi` 字段默认初始化器（删 yaml 键后 @NotNull 校验红——OpenApiSpecTest 上下文启动实锚：编译绿≠运行绿）；openapi.json 黄金文件重生成（info.contact.url 键消失）；`github_api_push.js` quotepath 修复（中文路径 diff-tree 八进制转义致 trees API 422——本 PR 实证触发，pitfalls 已录）
-- **验证**：mvn compile 绿+OpenApiSpecTest 3/3+lint 0 violations+run_all exit 0+远程 CI 五 job 全 pass（含前端 gen:api 契约链——黄金文件同步正确性远程复核）；简化复审核记 PR-164.md 落档
+- **验证**：mvn compile 绿+OpenApiSpecTest 3/3+lint 0 violations+run_all exit 0+远程 CI 五 job 全 pass（含前端 gen:api 契约链——黄金文件同步正确性远程复核）
+- **复审勘误（合并后补做）**：合并时误按"轻量 PR"走简化复审——PR 实含代码/契约/工具改动应走全流程；合并后已补做独立证伪复审（核记 PR-164.md 后半节）：技术内容逐条属实，P1×1（PR 元数据登记失实——commit 计数/统计口径错标）+P2×2（C4b 归因失准/sql.vm:68 悬空遗漏）+P3×3（README starter 计数 15 实为 14 等）全部勘正闭环；复审级别误判定性为过程教训（豁免判定以合并时 PR 实际内容为准）
 
 ### Changed — 2026-12-28 003 T009 归档与治理联动（003 全收口）
 - **归档**：git mv specs/003-frontend-base → docs/archive/specs/（000/001/002 同款第四件），003 implement 9/9 全收口；核记 15 份（PR-130 至 PR-152）随目录归档
