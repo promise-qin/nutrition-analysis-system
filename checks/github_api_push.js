@@ -37,9 +37,11 @@ const PROTECTED = 'main';
 
 // ---------- 工具 ----------
 // git：默认 trim（便于 rev-parse 等取值）；cat-file 用 raw——commit 对象的 message 以 \n 结尾，
-// trim 会吃掉尾换行导致 API 重建的 commit 与本地字节不一致（2026-12-07 E2E 实测）
+// trim 会吃掉尾换行导致 API 重建的 commit 与本地字节不一致（2026-12-07 E2E 实测）。
+// maxBuffer 512MB：默认 1MB 曾在 004 T6（种子 SQL 大 diff ~4.3MB）触发 ENOBUFS——
+// cat-file/diff 类全量内容输出的上限（2026-12-29 修复，pitfalls 登记）
 const git = (args, raw = false) => {
-  const out = execFileSync('git', args, { cwd: PROJECT_DIR, encoding: 'utf8' });
+  const out = execFileSync('git', args, { cwd: PROJECT_DIR, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
   return raw ? out : out.trim();
 };
 const fail = (msg) => { process.stderr.write(`[api_push] ${msg}\n`); process.exit(1); };
