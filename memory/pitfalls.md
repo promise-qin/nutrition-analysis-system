@@ -11,6 +11,18 @@
 - 规避法：
 -->
 
+## 2026-12-29 API push 中文路径 quotepath 转义致 trees API 422
+
+- 现象：004 T1 删除 21 个中文名《芋道入门》md 后 `github_api_push.js` 连续 422 GitRPC::BadObjectState（tree 构建失败）；git push 同窗口网络不可用，两通道全断。
+- 根因：`git diff-tree` 默认 `core.quotepath` 对非 ASCII 路径输出引号+八进制转义（`"server/...\343\200\212..."`），带引号的转义 path 送 GitHub trees API 无法与远程树匹配。历史 push 零踩雷是因命名规范"路径一律 ASCII"从未被打破——本批上游 vendored 教程 md 恰是中文名。
+- 规避法：脚本内 `git diff-tree` 已修为 `-c core.quotepath=false`（commit 412e048）；通用教训：**删除/操作 vendored 上游的中文路径文件时，任何"解析 git 输出再送 API"的脚本都要显式关 quotepath**；本地 tree 的 SHA 校验链（fail-closed）保证了这类失配只报错不写坏远程。
+
+## 2026-12-29 删 yaml 配置键触发 @Validated 嵌套字段校验红（编译绿≠运行绿）
+
+- 现象：004 T1 删除 `application.yaml` 的 `yudao.web.admin-ui.url` 键（Java grep 零消费者），`mvn compile` 绿但 OpenApiSpecTest 上下文加载红：`WebProperties` 绑定校验失败 "Admin UI 不能为空"。
+- 根因：①"零消费者"判定只 grep 了 Java 代码，漏了 yaml 内部 `${yudao.web.admin-ui.url}` 占位符引用（springdoc.swagger.url）——引用面是两层；②`@ConfigurationProperties @Validated` 嵌套字段 `adminUi` 有 `@NotNull`，无字段初始化器且 yaml 无键→绑定后 null→校验红。
+- 规避法：①删配置键前 grep 范围必须含**同文件占位符**（`${key}` 形态）与其它 profile yaml；②`@Validated` properties 类的嵌套字段删除键时，检查字段是否有初始化器——上游模式是字段默认 `new Xxx()`（同文件 appApi/adminApi 先例），照抄即最小修复；③此案例即 OpenApiSpecTest 存在价值的实证：上下文启动断言抓编译期不可见的问题（本次会话计划风险节预判的"imports 残留盲区"验证机制顺带覆盖了此类）。
+
 ## 2026-12-23 antd Header line-height 继承致顶栏品牌名溢出
 - 现象：顶栏品牌名双行文本垂直溢出 56px 头高（行盒 top=-28 实测）；用户肉眼发现，走查九组断言全过未抓到（内容断言 textContent 在场≠排版对）。
 - 根因：antd `Layout.Header` 样式 `lineHeight: unit(headerHeight)`（56px）——为"单行标题直接撑满居中"的历史设计；CSS line-height 按计算值被子元素继承，未显式设行高的自绘文本 div 行盒恒 56px：单行侥幸居中（假安全），双行 112px 即溢出。同类结构在登录页卡片流内不炸——继承环境差异是隐蔽源。
