@@ -51,6 +51,8 @@
 | 2026-12-29 | `yudao-framework/yudao-spring-boot-starter-web/src/main/java/cn/iocoder/yudao/framework/web/config/WebProperties.java` | 修改 | 004 T1 连锁修复：`adminUi` 字段加默认初始化器 `= new Ui()`（与同文件 `appApi`/`adminApi` 字段同款上游模式）——yaml 删除 `yudao.web.admin-ui.url` 后嵌套绑定无键，`@NotNull` 校验红（OpenApiSpecTest 上下文启动实锚发现：编译绿≠运行绿）；最小 diff 不动校验注解 |
 | 2026-12-29 | `README.md` | 重写 | 004 T1：上游 488 行营销 README 重写为本仓工程说明（模块结构/构建命令/契约管线，溯源指本文件）。原"保留 README 防冲突"的权衡由 004 plan 方案 A 拍板取代——subtree pull 冲突面可控（git rm 坚持，SO 48288670 口径） |
 
+| 2026-12-29 | `sql/mysql/ruoyi-vue-pro.sql` | 修改 | 004 T2：demo 段双轨删除（种子侧）——删 system_menu 24 行（83 死链目录/536-555 demo01-03 全三形态/565 WebSocket/25447-25448 SSE）+ system_role_menu 45 行（menu_id 引用）+ 五张 `yudao_demo*` 表 DDL+数据区段 + 套餐 111 menu_ids 数组移除 22 个 demo id（257→235 元素）；**净删 222 行（git +1/−223，非空 212——复审 P1 勘正口径）**；结构平衡断言 BEGIN/COMMIT 43:43+独立验证库全量导入七项断言（含收尾 `SET FOREIGN_KEY_CHECKS=1` 编辑缺陷自纠补回）。上游预存 64 条悬空 role_menu（1679-1858/12570 段）+pay demo 菜单树（114/349/583/584+role_menu 6 行+套餐 4 id——003 T003 前序本地已删而种子未删的不一致）非本次引入未动——T6/T7 裁量 |
+
 保留项说明：`pom.xml`/`lombok.config`/`.gitignore`（构建功能件）、`sql/mysql/`
 （T4 官方初始化脚本依赖，唯一保留方言——方言目录与 sql/tools 已删，见上表 2026-12-29 行）、
 `LICENSE`（MIT 随附义务）、`README.md`（已重写为本仓工程说明，见上表——上游原版 README

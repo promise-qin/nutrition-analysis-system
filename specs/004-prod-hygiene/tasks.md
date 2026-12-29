@@ -14,7 +14,8 @@
 
 - [x] T1  **死重清理**（方案 A，validates FR-005）[P]：`git rm` 21 个《芋道 Spring Boot XXX 入门》教程 md（server 树内，实数=25 md−README×3−UPSTREAM——T 实施时重锚；**实测重锚=21，find 实数**）+9 个非 MySQL 方言 SQL 目录（server/sql/{db2,dm,highgo,kingbase,oceanbase,opengauss,oracle,postgresql,sqlserver}，mysql+quartz.sql 保留）+banner.txt 删除+`server/README.md` 重写为项目工程说明（模块结构/构建命令/契约管线，溯源指 server/UPSTREAM.md）→ verify: `cd server && mvn compile` 绿 + `find server -name "《芋道*.md" -not -path "*/node_modules/*" | wc -l` 得 0 + 方言目录 `ls server/sql/` 仅剩 mysql 与 tools（命令+grep）
   **实施扩展拍板（2026-12-29，T1 执行会话用户确认+外部规范调研依据）**：①`sql/tools/` 同批整删（功能与方言目录耦合：convertor.py 转换器+7 方言子目录+非 MySQL 测试库 compose——Google Sensenmann/腾讯治理实践/GitLab/Meta SCARF 四家证据同向；verify 措辞修正"仅剩 mysql 与 tools"→"仅剩 mysql"）②banner 包整体删除（BannerApplicationRunner 每次启动打印 iocoder 文档链接+20 行模块广告——含 AutoConfiguration.imports:6 注册行，编译+上下文启动双验证）③application.yaml `yudao.web.admin-ui.url` 死配置行删除（grep 实证零消费者）。三者偏差同步登记收敛表 FR-005 行（非静默扩项）
-- [ ] T2  **demo 删除①②DB 面**（方案 B1/B2，validates FR-004 前半+FR-009）[P]：种子 SQL+本地 DB 双轨删除 demo 菜单段（537-548+25447/**25448 按钮**+565+id=83 死链目录——行内容特征定位）+ role_menu 关联行 + 五张 yudao_demo 表 DROP（备份先行 temp/）+ **租户套餐 111 menu_ids 数组清 demo 段 id**（复审发现，否则删除侧悬空引用）+ 565 种子旧值随删行消解；**破坏性逐表用户确认** → verify: DELETE/DROP 后 COUNT 落盘核对（DB truth：菜单段零行+role_menu 悬空零+五表不存在+套餐 111 数组无 demo id）+ 种子 SQL 抽样 grep 断言（grep）
+- [x] T2  **demo 删除①②DB 面**（方案 B1/B2，validates FR-004 前半+FR-009）[P]：种子 SQL+本地 DB 双轨删除 demo 菜单段（537-548+25447/**25448 按钮**+565+id=83 死链目录——行内容特征定位）+ role_menu 关联行 + 五张 yudao_demo 表 DROP（备份先行 temp/）+ **租户套餐 111 menu_ids 数组清 demo 段 id**（复审发现，否则删除侧悬空引用）+ 565 种子旧值随删行消解；**破坏性逐表用户确认** → verify: DELETE/DROP 后 COUNT 落盘核对（DB truth：菜单段零行+role_menu 悬空零+五表不存在+套餐 111 数组无 demo id）+ 种子 SQL 抽样 grep 断言（grep）
+  **实施扩展拍板（2026-12-29，T2 执行会话用户确认）**：①**demo03 段 8 行菜单补入全集**（536 主子表内嵌/549-554 主子表标准+学生 CRUD 五按钮/555 主子表 ERP——spec FR-004 明文含 demo03，tasks 起草时 id 枚举遗漏，种子亲验发现；本地 DB 实存 16/24 行，536/549-554 八行本库无此导入早于上游增量，种子侧仍删防重建复活）②**role_menu 实数 253 条**（种子 45+本地运行态累积：演示角色 246-261 十六个角色×14——按 menu_id IN 全集维度删除覆盖）③种子重建独立验证库全量导入跑七项断言（**新增强验证**：SC-003 前置实证——menu/role_menu/五表/demo 残留全零+套餐 235 元素零残留；发现上游种子预存 64 条悬空 role_menu（id 1679-1858/12570 段，原文即有非本次引入——登记 T6/T7 裁量）④编辑缺陷自纠一次：demo 区段在文件末尾吞掉收尾 `SET FOREIGN_KEY_CHECKS=1`——对照原文补回+BEGIN/COMMIT 43:43 平衡断言。偏差同步登记收敛表 FR-004/FR-009 行（非静默扩项）
 - [ ] T3  **demo 删除③后端代码**（方案 B3+复审核实，validates FR-004）blocked by: T2：`git rm -r` yudao-module-infra 下 controller/admin/demo+service/demo+dal/demo 三套 + websocket demo（DemoWebSocketMessageListener/DemoSendMessage/DemoReceiveMessage）+ **SseController.java:11,81 DemoReceiveMessage 引用同批处理**（复审发现唯一编译红风险点——删 sendDemoMessage 接口或换类型）→ verify: `cd server && mvn compile` 绿 + `grep -r "Demo01Contact\|Demo02Category\|Demo03\|DemoWebSocketMessageListener\|DemoReceiveMessage\|DemoSendMessage" server/yudao-module-infra/src/ --include="*.java" -l` 零命中（命令+grep——官方"编译≠隔离消失"）
 - [ ] T4  **demo 删除④前端代码**（方案 B4，validates FR-004）blocked by: T2：`git rm -r` web/src/views/infra/demo/+web/src/api/infra/demo/+web/src/views/infra/sse/+web/src/views/infra/web-socket/+web/src/api/infra/sse/（SSE/WebSocket 演示页同批——通道保留，yudao.websocket.enable 不动）→ verify: `cd web && corepack pnpm typecheck && corepack pnpm lint && corepack pnpm build` 三绿 + `grep -r "demo01\|demo02\|demo03" web/src/ -l --exclude-dir=types` 零命中（生成类型目录归 T5 范围不在此断言）（命令+grep）
 - [ ] T5  **demo 删除⑤契约同步**（方案 B5，validates FR-007，故事 5）blocked by: T3：OpenApiSpecTest 重生成黄金文件→前端类型再生成→断言 → verify: `cd server && mvn test -Dtest=OpenApiSpecTest -Dopenapi.write=true -Dsurefire.failIfNoSpecifiedTests=false` + `cd web && corepack pnpm gen:api && corepack pnpm check:api` 全绿 + `grep -c "demo01-contact\|demo02-category\|demo03-student\|SseDemoSend" server/docs/openapi.json web/src/api/types/index.ts` 双零（命令——业界契约同步标准动作）
@@ -33,15 +34,21 @@
 | FR-001 演示数据-用户 | <!-- T7 --> | |
 | FR-002 演示数据-角色部门租户 | <!-- T7 --> | |
 | FR-003 演示数据-内容 | <!-- T7 --> | |
-| FR-004 demo 功能删除 | <!-- T2/T3/T4 --> | |
+| FR-004 demo 功能删除 | 🔄 T2 完成（2026-12-29） | DB 面收口：菜单 24 行（demo03 段 8 行补入——拍板登记）+role_menu 本地 253/种子 45+五表 DROP+套餐 111 数组 22 id 移除；**代码面（T3/T4）+契约（T5）待做**；复审 P2：pay demo 菜单树（114/349/583/584）种子残留未删——003 T003 前序引入，移交 T6/T7 裁量 |
 | FR-005 死重清理 | ✅ T1 完成（2026-12-29） | 范围扩展（用户拍板非静默）：①sql/tools 同批整删（方言配套工具，四家外部规范证据）②banner 包+imports 注册行（启动广告清零）③application.yaml admin-ui 死值行；spec FR-005 已同步修正（10→9 目录+tools 注记）；UPSTREAM.md 六行登记 |
 | FR-006 首页净化 | <!-- T9 --> | |
 | FR-007 契约同步 | <!-- T5 --> | |
 | FR-008 生产基线登记 | <!-- T8 --> | |
-| FR-009 种子同步 | <!-- T2/T6 --> | |
-| FR-010 备份纪律 | <!-- T2/T7 --> | |
+| FR-009 种子同步 | 🔄 T2 完成（2026-12-29） | demo 段种子改写：**净删 222 行（git +1/−223；非空净删 212——复审 P1 勘正：原登记 143 为五表区段非空行数误作总数）**，构成=菜单 24+role_menu 45+五表区段非空 143+套餐旧行 1（非空合计 213）+结构平衡断言（BEGIN/COMMIT 43:43）+独立验证库全量导入七项断言；**演示数据段（T6/T7）待做**；上游预存 64 条悬空 role_menu+pay demo 菜单树（复审 P2）登记 T6/T7 裁量 |
+| FR-010 备份纪律 | 🔄 T2 完成（2026-12-29） | temp/t2-backup 四件（五表全量/三系统表/253 引用行专档/种子编辑前快照）——**已按 temp 纪律收尾删除（复审 P3 勘正：过程落会话实录，非现存可恢复副本）**；DROP 前可恢复副本当时落实；T7 复用此模式 |
 | FR-011 营养导航骨架 | <!-- T10 --> | |
 | FR-012 占位页 | <!-- T10 --> | |
 
 - 遗漏/偏差清单：
+  - T2 范围修正：demo03 段 8 行菜单（536/549-555）补入——tasks 起草时 id 枚举遗漏（spec FR-004 明文含 demo03），种子亲验发现，用户拍板补入全集
+  - T2 实施偏差：role_menu 本地实数 253 条 vs 种子 45 条（运行态演示租户角色累积，构成 ×13 非原文 ×14——复审 P3 勘正）——按 menu_id 维度全覆盖删除，无遗漏
+  - T2 发现移交①：上游种子预存 64 条悬空 role_menu（menu_id 1679-1858/12570 段，被上游裁剪模块的残留授权）——非本次引入，登记 T6/T7 演示数据清理时裁量
+  - T2 发现移交②（复审 P2）：**pay demo 菜单树种子残留**——id 114"支付"目录+349"接入示例"（component=pay/demo/index）+583/584 案例+role_menu 6 行+套餐 111 数组含 4 id，本地 DB 该树已删（003 T003 前序引入的双轨不一致）；伴生残留 infra_job id=33 demoJob/oauth2 client 41-42（yudao-sso-demo）/sms template 12（demo 模板）——均移交 T6/T7 演示数据清理裁量（spec FR-004 字面范围不含 pay demo，T2 无违规）
+  - T2 工具坑：种子 demo 表区段位于文件末尾，区段式脚本删除吞掉收尾 `SET FOREIGN_KEY_CHECKS=1`——对照原文补回；BEGIN/COMMIT 平衡断言入 verify（memory/pitfalls.md 登记）
+  - T2 登记勘误（复审 P1）：种子净删行数原登记"143"失实——实数 **222 行（git +1/−223，非空 212）**；143 实为五表区段非空行数被误作总数，四处登记（PR 正文/CHANGELOG/commit message/tasks）同步勘正（commit message 不改历史，以本清单+核记承载）
 - 用户豁免项（如有）：

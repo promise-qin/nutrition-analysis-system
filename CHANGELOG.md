@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-29 004 T2 demo 删除 DB 面（双轨清理+范围勘误，本地 DB+种子 SQL）
+
+- **本地 DB（宪法 DB 闸门四组逐项确认+mysqldump 备份 temp/ 四件——已按 temp 纪律收尾删除，过程落会话实录）**：role_menu 删 253 条（种子 45+运行态演示角色 246-261 十六角色×13 累积——构成数复审 P3 勘正）→菜单删 16 行（本库实存 16/24——536/549-554 八行本库无）→套餐 111 menu_ids 数组 257→235（22 个 demo id 移除，JSON_VALID+零残留双验）→五张 yudao_demo 表逐张 DROP（DROPPED-PASS×5）；官方《迁移模块》悬空兜底 SQL 双查零行+六项 post-check 断言落盘
+- **种子 SQL 改写**：**净删 222 行（git +1/−223，非空净删 212——复审 P1 勘正：原登记"143"为五表区段非空行数误作总数）**，构成=菜单 24+role_menu 45+五表区段非空 143+套餐旧行 1；grep 三零断言（infra/demo/yudao_demo/testDemo——注：该三模式不覆盖 pay demo，见复审 P2 移交）+BEGIN/COMMIT 43:43 平衡+独立验证库 t2_seed_verify 全量导入 5 秒七项断言全过（SC-003 前置实证）后即毁
+- **范围勘误（用户拍板，P1 级发现）**：tasks.md T2 起草时 id 枚举漏 demo03 段 8 行（536 主子表内嵌/549-554 主子表标准+学生 CRUD/555 主子表 ERP）——spec FR-004 明文含 demo03，种子亲验发现后补入全集（非静默扩项，同 T1 先例）；本地 DB role_menu 实数 253 vs 种子 45 的运行态漂移一并如实登记
+- **发现移交①**：上游种子预存 64 条悬空 role_menu（menu_id 1679-1858/12570 段，被上游裁剪模块残留授权——原文即有非本次引入，对照编辑前备份解析证实）→登记 T6/T7 演示数据清理裁量
+- **发现移交②（复审 P2）**：pay demo 菜单树种子残留（id 114"支付"目录+349"接入示例" component=pay/demo/index+583/584 案例行+role_menu 6 行+套餐 111 数组含 4 id）——本地 DB 该树已删（003 T003 前序引入的双轨不一致，非本 PR 造成）；伴生残留 infra_job id=33 demoJob/oauth2 client 41-42/sms template 12——均移交 T6/T7 裁量
+- **编辑缺陷自纠（pitfalls 已录）**：区段式脚本删除吞掉文件末尾收尾 `SET FOREIGN_KEY_CHECKS=1`——对照原文补回；独立库导入验证一次抓全，形成"SQL 大文件编辑后必须结构断言"新纪律
+- **验证**：本地 DB 六项断言+种子七项断言+独立库导入零错+doc_consistency 红项清零（UPSTREAM.md T2 行+plan.md last_reviewed bump）；DB truth/grep 双 oracle 达标
+- **复审（合并前独立证伪，核记 specs/004-prod-hygiene/review-records/PR-167.md）**：有条件通过→P1×1（净删行数登记失实 143→实数 222）+P2×1（零残留宣称边界未声明——pay demo 树移交）+P3×2（×14 构成笔误/备份"现存"语气）全部勘正闭环；技术实态（双轨删除/结构平衡/验证库/DB 现态/全链检查）独立复验全部属实可复现
+
 ### Changed — 2026-12-29 004 T1 死重清理（implement 开工，PR #164）
 
 - **删除（squash 71 files +100/−82,468）**：21 个《芋道入门》教程 md+9 方言 SQL 目录+`sql/tools/`（用户拍板同批整删——功能耦合即死重，Google Sensenmann/腾讯治理实践/GitLab/Meta SCARF 四家证据同向）+banner 包（BannerApplicationRunner 启动广告+banner.txt+imports 注册行——运行态芋道痕迹清零）+`application.yaml` admin-ui 死值行及其 swagger 占位符引用行
