@@ -3,7 +3,7 @@
 > 本文件是 AI 的主事实源：每次对话自动加载。目标 ≤200 行，只放"每任务都需要"的内容。
 > 注：本文件存在时 AGENTS.md 不被读取；@导入最多 5 层。
 
-> **last_reviewed: 2026-12-28（003 归档+漂移顺带档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：003 归档联动+漂移顺带三处（003 tasks 实录路径改指 archive/CHANGELOG 同改/context-injection frontend-web 状态行改已重写）+004 spec 起草（Draft）+编号改写五处漏改修正（data-source 触发行改指 005）；上一轮同日 003 归档联动：implement 9/9 收口（T009），specs/ 只余 004 起位点；003 tasks 实录路径改指 docs/archive/specs/003-frontend-base/；下一功能=004 生产化清理 spec（芋道残留彻底清除——演示数据/死重/配置基线/首页净化），营养口径底座顺延 005。上一轮公开窗口+基座换轨双事件语义漂移清理；上一轮 000 归档联动；再上一轮 ADR 004 选线落地（[fact:data-source] 闸门改挂 005 data-model 相位前）；002-ui-design 收口归档；ADR 002 决策 2 已翻案见 docs/decisions/004-frontend-base-vue3.md）
+> **last_reviewed: 2026-12-29（004 实施状态修正档）**（活文档集统一要求，C4 守护；改内容时同步更新——本次：状态行漂移修正——004 三件套已 Approved（2026-12-28 用户评审门）且 implement 进行中（T1-T5 已完成：死重清理/demo 删除 DB+后端+前端代码面/契约同步，PR #164/#167/#168 合入；余 T6-T12），修正前误记"004 spec 起草（Draft）"；下一功能=005 营养口径底座（[fact:data-source] 闸门挂其 data-model 相位前）。上一轮 003 归档联动：implement 9/9 收口（T009），specs/ 只余 004 起位点；002-ui-design 收口归档；ADR 002 决策 2 已翻案见 docs/decisions/004-frontend-base-vue3.md）
 
 ## 1. 项目定位
 
