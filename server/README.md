@@ -13,7 +13,7 @@
 ```
 server/
 ├── yudao-dependencies/          # BOM 依赖版本管理（无 parent，版本锚定声明处）
-├── yudao-framework/             # 技术组件层（15 个 spring-boot-starter：web/security/mybatis/redis/...）
+├── yudao-framework/             # 技术组件层（14 个 spring-boot-starter：web/security/mybatis/redis/...）
 ├── yudao-module-system/         # 系统管理模块（用户/角色/部门/租户/菜单/字典等）
 ├── yudao-module-infra/          # 基础设施模块（文件/配置/代码生成/定时任务/API 日志等）
 ├── yudao-server/                # 启动聚合模块（application*.yaml、OpenApiSpecTest）
