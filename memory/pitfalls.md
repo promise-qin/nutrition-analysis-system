@@ -11,6 +11,12 @@
 - 规避法：
 -->
 
+## 2026-12-29 区段式脚本删除吞掉种子文件收尾语句（SQL 结构完整性）
+
+- 现象：004 T2 种子 SQL 改写用"遇 `-- Table structure for` 边界收集区段"的脚本删除五张 yudao_demo 表区段——demo 表区段恰在文件末尾，循环无后续边界行触发，区段后的收尾 `SET FOREIGN_KEY_CHECKS = 1;` 被一并吞掉，且残留孤儿分隔注释行；行数统计与 id 计数全对，掩盖了结构破坏。
+- 根因：按"下一张表注释"判边界的区段收集器对**文件末尾区段**无终止条件；同时验证只查了删除对象三零（grep demo 关键词），未查文件整体结构（BEGIN/COMMIT 配对、首尾语句成对）。
+- 规避法：①区段式删除脚本必须处理 EOF 终止分支（buffer 兜底 flush 时校验区段后是否有非区段内容）；②SQL 大文件编辑后验证加**结构断言**：`BEGIN;`/`COMMIT;` 计数配对、文件首 `SET FOREIGN_KEY_CHECKS = 0;` 与尾 `= 1;` 成对、末行非注释残片；③终极验证用独立库全量导入（本次 t2_seed_verify 七项断言一次抓全 demo 零残留+导入零错误，代价 5 秒，远廉价于事后追查）。
+
 ## 2026-12-29 API push 中文路径 quotepath 转义致 trees API 422
 
 - 现象：004 T1 删除 21 个中文名《芋道入门》md 后 `github_api_push.js` 连续 422 GitRPC::BadObjectState（tree 构建失败）；git push 同窗口网络不可用，两通道全断。
