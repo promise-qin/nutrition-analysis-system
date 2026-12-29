@@ -46,7 +46,7 @@
 - system_sms_channel：演示渠道行保留+禁用（验签待办语境——FR-003 口径）
 
 **删除顺序**（官方/社区成熟口径——先断令牌、先删关联表后主表，防孤儿行）：①oauth2 token（断演示账号登录态）→②user_role/user_post→③system_users→④role_menu→⑤system_role→⑥system_dept（叶子到根）→⑦tenant 侧（演示租户+关联）→⑧通知/配置/字典。每步 COUNT(*) 前后落盘核对。
-- **字典清理（本轮调研新发现漏网项）**：system_dict_type 477 行中被裁模块前缀（MES/IoT/IM/HRM/FMS/CMS/AI/BPM/CRM/ERP/EAM/OA/PMS/WMS/AJ/云盘/写作等 ~440 行）+对应 system_dict_data——官方《迁移模块》SQL 口径按前缀批量删；**保留 system_*/infra_* 前缀**（~30 行，枚举文案/操作类型/错误码展示依赖）
+- **字典清理（本轮调研新发现漏网项）**：system_dict_type 477 行中被裁模块前缀（MES/IoT/IM/HRM/FMS/CMS/AI/BPM/CRM/ERP/EAM/OA/PMS/WMS 等共 406 行/85%——grep 实数，aj 前缀 0 行不列）+对应 system_dict_data——官方《迁移模块》SQL 口径按前缀批量删；**保留 system_*/infra_* 前缀**（~30 行，枚举文案/操作类型/错误码展示依赖）
 
 **执行形态**：清理 SQL 脚本落 `web/sql/`（与 menu-cleanup/brand-cleanup 同款先例，含备份表→事务→post-check+每步 COUNT 落盘）；种子 SQL 同步删行（防重建复活——SC-003 断言）；**幂等写法**（INSERT 清单行用 NOT EXISTS/DELETE 按 id 集合——社区二开成熟范式）。
 

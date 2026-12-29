@@ -91,7 +91,7 @@ As a 系统使用者，I want 清理后的侧栏导航出现"营养业务"模块
 - 种子 SQL 改写后行号整体位移：清理脚本以"行内容特征"（演示用户名/角色名清单）定位而非行号
 - `infra_demo01_contact`/`infra_demo02_category` 表在本地 DB 存在数据时：DROP 前备份（宪法 DB 闸门）
 - 契约重生成时 openapi.json 中 demo 段删除导致键序变化：黄金文件整体重写（T6 键序规范化管线保证确定性）
-- 首页净化后 keep-alive 表单保活断言（002 PoC 断言链）回归：净化页不含表单，断言对象改为路由跳转后返回首页组件仍挂载
+- 首页净化后 keep-alive 表单保活断言（003 PoC/T008 断言链——POC_MARKER/T008_KEEPALIVE_MARKER，frontend-base-poc-report.md 产物）回归：净化页不含表单，断言对象改为路由跳转后返回首页组件仍挂载
 - component 路径大小写：菜单 component 值与 views 实际路径逐字一致（Windows 本地不区分大小写会绿、Linux CI 构建会红——社区实证坑，走查+CI 双断言）
 - 登录后直跳营养模块路由用例：动态路由注册完成前的 404 通配兜底时序（基座既有处理，断言防回归）
 - `system_notify_template` 的 test/register 模板被上游代码引用（注册流程默认发欢迎通知）：删模板前核实注册流程关闭态下的引用安全
