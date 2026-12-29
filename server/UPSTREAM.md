@@ -44,10 +44,17 @@
 | 2026-12-14 | `yudao-module-infra/.../file/core/utils/FilePathUtils.java` | 修改 | T17：isPathValid 追加 ISO 控制字符拒绝（`Character.isISOControl`，\u0001-\u001F+\u007F-\u009F）——对应上游 issue #1350（FTP CRLF 命令注入）修复建议①，上游截至 v2026.11 未修；vendored 补丁，上游后续发版 advisory watch 对照点 |
 | 2026-12-22 | `yudao-module-system/.../dept/DeptDO.java` | 修改 | 部门负责人清空修复（拍板 B，plans/20261222-dept-leader-clear.md）：`leaderUserId` 加 `@TableField(updateStrategy = FieldStrategy.ALWAYS)`——updateById 默认 NOT_NULL 过滤 null 致用户清空负责人静默不生效（001 复审 P2-1）。对应上游已知搁置 issue（Gitee I5TDYL 2022「null 的更新很麻烦」/ GitHub #990 2025-10「先暂时忽略，用途不大」）；模式同上游自身 DictDataDO.cssClass 字段级 ALWAYS 先例；红绿两态 DeptLeaderClearTest 实录；上游后续发版 advisory watch 对照点 |
 | 2026-12-22 | `pom.xml`、`yudao-server/src/test/` | 修改/新增 | DeptLeaderClearTest 入 Spotless/Checkstyle includes 白名单（T10 lint 白名单后续扩容，复审 P2-1）+ 新增测试文件本身（自建产物非上游内容，登记以对称记录 vendored 树内新增路径） |
+| 2026-12-29 | `yudao-framework/**/《芋道 Spring Boot XXX 入门》.md`（21 个） | 删除 | 004 T1 死重清理：上游教程文档，零代码引用（grep 实证；spec FR-005 对象）。参考 Sensenmann/GitLab 等成熟规范按功能单元整批删除 |
+| 2026-12-29 | `sql/{db2,dm,highgo,kingbase,oceanbase,opengauss,oracle,postgresql,sqlserver}` + `sql/tools/` | 删除 | 004 T1：本仓仅 MySQL（compose/CI/种子初始化单一方言），9 个方言 SQL 目录及其配套工具同批删除（tools/ 含 convertor.py 转换器+7 方言子目录+非 MySQL 测试库 compose，功能与方言目录耦合，方言既删即死重——用户拍板+外部规范支持）。保留 `sql/mysql/`。已知悬空：`SqlDialectUtils.java` javadoc 提及 convertor.py 属上游注释（F 类溯源信息，不动） |
+| 2026-12-29 | `yudao-framework/yudao-spring-boot-starter-web/` banner 包（config/core/package-info）+ `resources/banner.txt` + `AutoConfiguration.imports` 第 6 行 | 删除 | 004 T1：启动横幅与启动广告（BannerApplicationRunner 每次启动打印 iocoder 文档链接+20 行模块广告）删除；Spring Boot 无 banner.txt 时静默回退内置默认（官方行为，零风险）。imports 注册行同批删除，编译+OpenApiSpecTest 上下文启动双验证 |
+| 2026-12-29 | `yudao-server/src/main/resources/application.yaml` | 修改 | 004 T1：删除 `yudao.web.admin-ui.url` 死配置行（dashboard.yudao.iocoder.cn——Java 侧 `WebProperties.Ui` 零消费者）+ 其唯一占位符引用行 `springdoc.swagger.url`（swagger UI 展示字段，可选——删除后 Springdoc 无该字段即省略，启动占位符解析风险同批消解）；契约连锁：`docs/openapi.json` info.contact.url 键同步消失（黄金文件重生成，OpenApiSpecTest 断言绿） |
+| 2026-12-29 | `yudao-framework/yudao-spring-boot-starter-web/src/main/java/cn/iocoder/yudao/framework/web/config/WebProperties.java` | 修改 | 004 T1 连锁修复：`adminUi` 字段加默认初始化器 `= new Ui()`（与同文件 `appApi`/`adminApi` 字段同款上游模式）——yaml 删除 `yudao.web.admin-ui.url` 后嵌套绑定无键，`@NotNull` 校验红（OpenApiSpecTest 上下文启动实锚发现：编译绿≠运行绿）；最小 diff 不动校验注解 |
+| 2026-12-29 | `README.md` | 重写 | 004 T1：上游 488 行营销 README 重写为本仓工程说明（模块结构/构建命令/契约管线，溯源指本文件）。原"保留 README 防冲突"的权衡由 004 plan 方案 A 拍板取代——subtree pull 冲突面可控（git rm 坚持，SO 48288670 口径） |
 
-保留项说明：`pom.xml`/`lombok.config`/`.gitignore`（构建功能件）、`sql/`（T4 官方初始化脚本依赖）、
-`LICENSE`（MIT 随附义务）、`README.md`（上游月度发版必改文件，删除会放大 subtree pull 冲突面；
-上游 README 内容见其自身，本仓对 server/ 的说明以本文件为准）。
+保留项说明：`pom.xml`/`lombok.config`/`.gitignore`（构建功能件）、`sql/mysql/`
+（T4 官方初始化脚本依赖，唯一保留方言——方言目录与 sql/tools 已删，见上表 2026-12-29 行）、
+`LICENSE`（MIT 随附义务）、`README.md`（已重写为本仓工程说明，见上表——上游原版 README
+内容可对照引入 tag 查上游仓库）。
 
 ## 依赖清单（SBOM）
 

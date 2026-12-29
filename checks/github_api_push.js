@@ -152,7 +152,9 @@ for (const sha of ahead) {
   const msg = rawCommit.slice(rawCommit.indexOf('\n\n') + 2);
 
   // blob：本 commit 相对父 commit 的改动文件（父 = 链上前一个；首个 = sha^，其 tree 已定基点）
-  const changed = git(['diff-tree', '-r', '--no-commit-id', parentSha || `${sha}^`, sha, '--']).split('\n').filter(Boolean);
+  // core.quotepath=false：diff-tree 默认对非 ASCII 路径输出引号+八进制转义（004 T1 删除 21 个
+  // 中文名教程 md 时实证触发 trees API 422 GitRPC::BadObjectState）——送原始 UTF-8 path 才与远程树匹配
+  const changed = git(['-c', 'core.quotepath=false', 'diff-tree', '-r', '--no-commit-id', parentSha || `${sha}^`, sha, '--']).split('\n').filter(Boolean);
   const treeItems = [];
   for (const line of changed) {
     const [, oldMode, newMode, , , status] = /^:(\d{6}) (\d{6}) ([0-9a-f]+) ([0-9a-f]+) ([A-Z])\t(.*)$/.exec(line) || [];

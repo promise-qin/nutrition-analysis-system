@@ -1,6 +1,6 @@
 # Feature Specification: 004-prod-hygiene（生产化清理与营养导航骨架）
 
-<!-- last_reviewed: 2026-12-28 -->
+<!-- last_reviewed: 2026-12-29 -->
 
 **Status**: Approved（2026-12-28 用户评审门通过——五轮讨论收敛：起 spec 彻底清理/清理占 004/首页纳入/八模块全量 PRD 对齐/目录现在定内部留业务 spec+调研四坑补入后拍板）
 **Created**: 2026-12-28
@@ -103,7 +103,7 @@ As a 系统使用者，I want 清理后的侧栏导航出现"营养业务"模块
 - **FR-002**（演示数据-角色部门租户）：**当** 演示数据清理完成后，**系统应** 使角色仅含系统角色（super_admin/common/tenant_admin）、部门树仅含根部门（本机构结构占位）、租户仅含 1 号"山东国康"，关联表（role_menu/user_role）悬空引用同步清零
 - **FR-003**（演示数据-内容）：**当** 演示数据清理完成后，**系统应** 使站内信（notify_message ~90 条+test 模板）、`infra_config` 垃圾行（test2/eam 编号规则 ~20 条）清零，SMS 演示渠道行按验签待办口径处置（保留+禁用）
 - **FR-004**（demo 功能删除）：**当** demo01/02/03 功能删除后，**系统应** 使前端 demo 视图、后端 demo 三套代码（controller/service/dal）、DB 演示表、菜单 537-548 及 role_menu 关联全部消失，登录走查 console 零"未找到视图组件"；占位组件 name 与菜单 component_name 一致（keep-alive include 匹配依赖，社区实证坑），后续真页面替换占位页时路由 name 保持稳定（缓存/权限/导航代码依赖）
-- **FR-005**（死重清理）：**当** 死重清理完成后，**系统应** 使 21 个《芋道入门》教程 md、10 个非 MySQL 方言 SQL 目录、banner.txt 营销内容从仓库消失，`server/README.md` 重写为本项目工程说明
+- **FR-005**（死重清理）：**当** 死重清理完成后，**系统应** 使 21 个《芋道入门》教程 md、9 个非 MySQL 方言 SQL 目录（含配套 `sql/tools/` 转换工具，2026-12-29 实施拍板同批删除）、banner.txt 营销内容从仓库消失，`server/README.md` 重写为本项目工程说明
 - **FR-006**（首页净化）：**当系统处于** 登录完成后的首屏状态期间，**系统应** 显示营养系统名+欢迎语+空态（零芋道项目卡/营销通知/假图表/github 外链）
 - **FR-007**（契约同步）：**当** 后端 demo Controller 删除后，**系统应** 使 openapi.json 黄金文件与前端生成类型同步收敛（demo 接口零出现，CI check:api 断言绿）
 - **FR-008**（生产基线登记）：**当** 本 spec 实施时，**系统应** 在 pending-rules 登记生产配置基线六项（mock-enable/验证码 9999/init-password/register-enabled/admin 轮转/Swagger-Druid-Actuator）挂"上线部署前"触发位，本地 local 配置零改动

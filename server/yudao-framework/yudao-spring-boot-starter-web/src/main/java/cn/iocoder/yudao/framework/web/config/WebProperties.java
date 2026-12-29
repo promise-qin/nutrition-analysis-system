@@ -25,7 +25,7 @@ public class WebProperties {
 
     @NotNull(message = "Admin UI 不能为空")
     @Valid
-    private Ui adminUi;
+    private Ui adminUi = new Ui();
 
     @Data
     @AllArgsConstructor

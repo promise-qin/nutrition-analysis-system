@@ -16,7 +16,8 @@ services:
       - "127.0.0.1:13306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-    # server 参数跟随上游 server/sql/tools/docker-compose.yaml，但去掉 8.4 已移除的
+    # server 参数跟随上游 server/sql/tools/docker-compose.yaml（本地 sql/tools 已随 004 T1 裁剪，
+    # 见 server/UPSTREAM.md），但去掉 8.4 已移除的
     # --default-authentication-plugin（8.4 默认 caching_sha2_password，mysql-connector-j 8.x 支持）
     # 注意：--lower-case-table-names 须在数据卷首次初始化时生效，后改需重建卷
     command:

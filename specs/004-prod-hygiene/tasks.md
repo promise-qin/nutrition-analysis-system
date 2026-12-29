@@ -1,6 +1,6 @@
 # Tasks: 004-prod-hygiene（生产化清理与营养导航骨架）
 
-<!-- last_reviewed: 2026-12-28 -->
+<!-- last_reviewed: 2026-12-29 -->
 
 **Status**: Approved（2026-12-28 用户条件评审门——"完整检查审视后无问题通过"：主线程终审自查发现 4 处 verify/范围缺陷[T1 grep 模式与真实文件名《芋道 Spring Boot XXX 入门》不匹配/T4 误伤生成类型目录/T5 漏 SseDemoSend 契约断言/T2 漏 25448 按钮行]，修复后通过）
 **Input**: specs/004-prod-hygiene/spec.md（Approved 2026-12-28，6 故事/12 FR/11 Edge Cases/5 SC）+ plan.md（Approved 2026-12-28，A-G 七方案）+ 四路网络调研（芋道官方五步法三源交叉/Spec Kit 社区 oracle 规范/OpenAPI 契约同步业界实践/MySQL 幂等模式——结论：plan 与成熟方案一致无原则性偏差）+ Explore 实证核查 10 疑点（SseController 引用/套餐 111/基线 DB 行/003 断言链归属等）。
@@ -12,7 +12,8 @@
 
 ## 任务清单
 
-- [ ] T1  **死重清理**（方案 A，validates FR-005）[P]：`git rm` 21 个《芋道 Spring Boot XXX 入门》教程 md（server 树内，实数=25 md−README×3−UPSTREAM——T 实施时重锚）+9 个非 MySQL 方言 SQL 目录（server/sql/{db2,dm,highgo,kingbase,oceanbase,opengauss,oracle,postgresql,sqlserver}，mysql+quartz.sql 保留）+banner.txt 删除+`server/README.md` 重写为项目工程说明（模块结构/构建命令/契约管线，溯源指 server/UPSTREAM.md）→ verify: `cd server && mvn compile` 绿 + `find server -name "《芋道*.md" -not -path "*/node_modules/*" | wc -l` 得 0 + 方言目录 `ls server/sql/` 仅剩 mysql 与 tools（命令+grep）
+- [x] T1  **死重清理**（方案 A，validates FR-005）[P]：`git rm` 21 个《芋道 Spring Boot XXX 入门》教程 md（server 树内，实数=25 md−README×3−UPSTREAM——T 实施时重锚；**实测重锚=21，find 实数**）+9 个非 MySQL 方言 SQL 目录（server/sql/{db2,dm,highgo,kingbase,oceanbase,opengauss,oracle,postgresql,sqlserver}，mysql+quartz.sql 保留）+banner.txt 删除+`server/README.md` 重写为项目工程说明（模块结构/构建命令/契约管线，溯源指 server/UPSTREAM.md）→ verify: `cd server && mvn compile` 绿 + `find server -name "《芋道*.md" -not -path "*/node_modules/*" | wc -l` 得 0 + 方言目录 `ls server/sql/` 仅剩 mysql 与 tools（命令+grep）
+  **实施扩展拍板（2026-12-29，T1 执行会话用户确认+外部规范调研依据）**：①`sql/tools/` 同批整删（功能与方言目录耦合：convertor.py 转换器+7 方言子目录+非 MySQL 测试库 compose——Google Sensenmann/腾讯治理实践/GitLab/Meta SCARF 四家证据同向；verify 措辞修正"仅剩 mysql 与 tools"→"仅剩 mysql"）②banner 包整体删除（BannerApplicationRunner 每次启动打印 iocoder 文档链接+20 行模块广告——含 AutoConfiguration.imports:6 注册行，编译+上下文启动双验证）③application.yaml `yudao.web.admin-ui.url` 死配置行删除（grep 实证零消费者）。三者偏差同步登记收敛表 FR-005 行（非静默扩项）
 - [ ] T2  **demo 删除①②DB 面**（方案 B1/B2，validates FR-004 前半+FR-009）[P]：种子 SQL+本地 DB 双轨删除 demo 菜单段（537-548+25447/**25448 按钮**+565+id=83 死链目录——行内容特征定位）+ role_menu 关联行 + 五张 yudao_demo 表 DROP（备份先行 temp/）+ **租户套餐 111 menu_ids 数组清 demo 段 id**（复审发现，否则删除侧悬空引用）+ 565 种子旧值随删行消解；**破坏性逐表用户确认** → verify: DELETE/DROP 后 COUNT 落盘核对（DB truth：菜单段零行+role_menu 悬空零+五表不存在+套餐 111 数组无 demo id）+ 种子 SQL 抽样 grep 断言（grep）
 - [ ] T3  **demo 删除③后端代码**（方案 B3+复审核实，validates FR-004）blocked by: T2：`git rm -r` yudao-module-infra 下 controller/admin/demo+service/demo+dal/demo 三套 + websocket demo（DemoWebSocketMessageListener/DemoSendMessage/DemoReceiveMessage）+ **SseController.java:11,81 DemoReceiveMessage 引用同批处理**（复审发现唯一编译红风险点——删 sendDemoMessage 接口或换类型）→ verify: `cd server && mvn compile` 绿 + `grep -r "Demo01Contact\|Demo02Category\|Demo03\|DemoWebSocketMessageListener\|DemoReceiveMessage\|DemoSendMessage" server/yudao-module-infra/src/ --include="*.java" -l` 零命中（命令+grep——官方"编译≠隔离消失"）
 - [ ] T4  **demo 删除④前端代码**（方案 B4，validates FR-004）blocked by: T2：`git rm -r` web/src/views/infra/demo/+web/src/api/infra/demo/+web/src/views/infra/sse/+web/src/views/infra/web-socket/+web/src/api/infra/sse/（SSE/WebSocket 演示页同批——通道保留，yudao.websocket.enable 不动）→ verify: `cd web && corepack pnpm typecheck && corepack pnpm lint && corepack pnpm build` 三绿 + `grep -r "demo01\|demo02\|demo03" web/src/ -l --exclude-dir=types` 零命中（生成类型目录归 T5 范围不在此断言）（命令+grep）
@@ -33,7 +34,7 @@
 | FR-002 演示数据-角色部门租户 | <!-- T7 --> | |
 | FR-003 演示数据-内容 | <!-- T7 --> | |
 | FR-004 demo 功能删除 | <!-- T2/T3/T4 --> | |
-| FR-005 死重清理 | <!-- T1 --> | |
+| FR-005 死重清理 | ✅ T1 完成（2026-12-29） | 范围扩展（用户拍板非静默）：①sql/tools 同批整删（方言配套工具，四家外部规范证据）②banner 包+imports 注册行（启动广告清零）③application.yaml admin-ui 死值行；spec FR-005 已同步修正（10→9 目录+tools 注记）；UPSTREAM.md 六行登记 |
 | FR-006 首页净化 | <!-- T9 --> | |
 | FR-007 契约同步 | <!-- T5 --> | |
 | FR-008 生产基线登记 | <!-- T8 --> | |
