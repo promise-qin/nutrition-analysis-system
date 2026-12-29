@@ -152,6 +152,20 @@ DELETE FROM system_dict_data WHERE dict_type NOT LIKE 'system\_%' AND dict_type 
 DELETE FROM infra_job WHERE id NOT IN (25, 26, 27);
 DELETE FROM system_oauth2_client WHERE id IN (40, 41, 42);                  -- biubiu test + yudao-sso-demo ×2
 DELETE FROM system_sms_template WHERE id IN (2, 3, 6, 7, 12, 9, 10, 11, 17);  -- test/demo/bpm 模板（bpm 4 行为 12-29 拍板扩围：被裁模块同死重逻辑）
+-- 第五批（2026-12-29 复审后拍板：P2-3 SMS 渠道改删+P3-1 范围外演示数据表一并清）
+-- SMS 渠道：三行演示渠道（Ballcat 含阿里云 AK 形态串——上游公开演示串；调研四源一致
+--   删+种子同步：渠道页明文露 apiKey/apiSecret 面+真渠道接入时新建不破坏链路——
+--   P2-3 复审发现任务原文"保留禁用"与 FR-003 演示数据清零目标矛盾，拍板删除）
+DELETE FROM system_sms_channel;
+-- 演示内容表：公告/邮件账号/邮件模板/社交客户端/岗位（SC-003 断言清单原未覆盖——
+--   复审 P3-1 发现，拍板一并清；social_client live 已 0 行仅种子侧复活源）
+DELETE FROM system_notice;
+DELETE FROM system_mail_account;
+DELETE FROM system_mail_template;
+DELETE FROM system_social_client;
+DELETE FROM system_post;
+-- user_post 保留行（admin 岗位关联）随 post 演示岗位删除同批清（悬空防线）
+DELETE FROM system_user_post;
 -- pay demo 树兜底（重灌库重跑语境：种子已改写但 menu-cleanup 未跑时兜底清除
 --   114 整树 38 id——live 库已删，本 DELETE 幂等零行无害）
 DELETE FROM system_menu WHERE id IN (114,118,119,120,121,123,124,125,126,127,128,135,122,778,779,780,781,136,137,141,142,143,147,349,583,584,388,389,585,586,587,588,589,590,591,592,593,921,922);
@@ -184,7 +198,7 @@ COMMIT;
 --    SELECT COUNT(*) FROM system_dict_type;
 --    SELECT COUNT(*) FROM system_dict_data;
 -- 8) 关联表：user_role 期望 2（admin→super_admin/common——种子含 role 1+2 两绑定）；
---    user_post 期望 2（user_id=1 两行）；role_menu 期望 815（种子 879−64 悬空——
+--    user_post 期望 0（原保留 2 行随 post 演示岗位第五批删除——悬空防线）；role_menu 期望 815（种子 879−64 悬空——
 --    T2 移交的 64 条上游悬空 role_menu 被第④步兜底清除；其中 role 1=226/role 2=589）
 --    SELECT COUNT(*) FROM system_user_role;
 --    SELECT COUNT(*) FROM system_user_post;
@@ -198,6 +212,12 @@ COMMIT;
 --    SELECT COUNT(*) FROM system_role_menu WHERE menu_id IN (114,...,922);
 -- 10) 文件配置：期望 0
 --    SELECT COUNT(*) FROM infra_file_config;
+-- 10b) 第五批演示内容表全期望 0：sms_channel/notice/mail_account/mail_template/
+--    social_client/post/user_post
+--    SELECT COUNT(*) FROM system_sms_channel; SELECT COUNT(*) FROM system_notice;
+--    SELECT COUNT(*) FROM system_mail_account; SELECT COUNT(*) FROM system_mail_template;
+--    SELECT COUNT(*) FROM system_social_client; SELECT COUNT(*) FROM system_post;
+--    SELECT COUNT(*) FROM system_user_post;
 -- 11) oauth2 令牌：期望 0
 --    SELECT COUNT(*) FROM system_oauth2_access_token;
 -- 12) 悬空 role_menu（join 断言）：期望 0
