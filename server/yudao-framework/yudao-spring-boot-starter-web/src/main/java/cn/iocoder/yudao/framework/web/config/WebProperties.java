@@ -23,10 +23,6 @@ public class WebProperties {
     @Valid
     private Api adminApi = new Api("/admin-api", "**.controller.admin.**");
 
-    @NotNull(message = "Admin UI 不能为空")
-    @Valid
-    private Ui adminUi = new Ui();
-
     @Data
     @AllArgsConstructor
     @NoArgsConstructor
@@ -51,16 +47,6 @@ public class WebProperties {
          */
         @NotEmpty(message = "Controller 所在包不能为空")
         private String controller;
-
-    }
-
-    @Data
-    public static class Ui {
-
-        /**
-         * 访问地址
-         */
-        private String url;
 
     }
 

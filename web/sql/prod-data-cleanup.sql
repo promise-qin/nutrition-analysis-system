@@ -1,5 +1,8 @@
 -- ============================================================================
 -- prod-data-cleanup.sql —— 004 T6 演示数据清理（FR-001/002/003/009 / SC-003）
+--   T7 执行期红队补丁（2026-12-30，执行内一并修正+偏差登记）：新增⑨QRTZ 幽灵
+--   调度清理/⑩审计日志清理/admin 补挂部门+昵称邮箱脱演示/租户兜底改写
+--   id!=1/套餐全清——详见下方各步注记。
 -- ============================================================================
 -- 目的：清除芋道 vendored 基座遗留的演示数据（演示账号/角色/部门/租户/
 --   站内信/示例配置/被裁模块字典/示例文件配置），本地 DB 与种子 SQL 双轨
@@ -13,8 +16,18 @@
 --     保留白名单 code：super_admin(1)/common(2)
 --   * system_dept：100 根保留（已改名"山东国康"）；101-109 演示树+
 --     110/111（租户 121/122 根）/112/113/116/117/125 全删
---   * system_tenant：1 号保留；121/122/165/166 删（含 tenant_admin 角色
---     ×18、role_menu 235 行、关联用户 6 个、套餐 113/114）
+--   * system_tenant：1 号保留；非 1 号全删（T7 红队补丁④：原锚 121/122/
+--     165/166 已漂移——live 实况 20 租户含走查残留 iso-test-a/b×14 对
+--     174-189/T10walkTenant 173/Peter 166；兜底改写 id != 1 同 dept 模式）；
+--     套餐全删（111/113/114/119——原锚漏 119 T10walkTenant 套餐）
+--   * admin 行脱演示（T7 红队补丁③）：dept_id 103（删除集内）→100 根；
+--     post_ids [1,2] 随岗位删除悬空→置空；nickname"芋道源码"→"系统管理员"；
+--     演示邮箱/手机号（13aoteman@126.com/18818260272）→置空（SC-005 用户
+--     可见面——种子侧同步）
+--   * 部门 100 根品牌残留（T7 红队补丁③b，Header 锚失实勘正）：live 库
+--     名仍为"芋道源码"（brand-cleanup 只改了租户名未改部门名——脚本
+--     Header"已改名山东国康"失实）；双侧 UPDATE 为"山东国康"+演示联系
+--     方式置空（15888888888/ry@qq.com）
 --   * system_notify_message：95 行全删（演示消息）；notify_template 0 行
 --     （本地已空，种子亦无——register 模板未在本库，白名单项如实标注）
 --   * infra_config：id 12（test2 垃圾行）+14-66（eam 52 行+ai2 1 行）删；
@@ -40,6 +53,18 @@
 --     config 为示例串非凭证；id=22 七牛为 master 行）——演示数据同批删。
 --     副作用如实登记：删除后无 master 存储配置，文件上传报错属预期
 --     （营养业务自建存储后恢复，见 specs/004 偏差清单）
+--   * QRTZ 表（T7 红队补丁①）：job_details/triggers 各 11 行中 8 个 job 的
+--     handler 类已随 T2-T4 删除（pay/trade/brokerage 系）；JobHandlerInvoker
+--     按 JOB_NAME 找 bean 失败即抛 ClassNotFound——重启后端每秒报错
+--     （payNotifyJob cron=* * * * * ?）。按 FK 顺序删：cron_triggers→
+--     triggers→job_details→fired_triggers；保留 3 个 handler 实存 job
+--     （accessLogClean/errorLogClean/jobLogClean）的 QRTZ 行（种子同口径）。
+--     qrtz_locks 2 行为 Quartz 集群锁骨架（STATE_ACCESS/TRIGGER_ACCESS），
+--     调度器启动自动重建，保留不动。
+--   * 审计日志（T7 红队补丁②）：login_log 220/operate_log 45/
+--     api_error_log 7 行均为走查期演示活动痕迹（username 冗余字段指向
+--     将删用户）——FR-003 演示数据清零字面遗漏面，live 侧全清（种子 0 行
+--     已证，无需种子动作）。job_log/sms_log/mail_log 已 0 行。
 --
 -- 保留白名单（登录链路+系统骨架——plan 方案 C）：
 --   admin 用户 / super_admin+common 角色 / 部门 100 根 / 1 号租户（山东国康）
@@ -50,18 +75,24 @@
 --   * live 执行前环境断言：SELECT DATABASE() 确认目标库为 ruoyi-vue-pro
 --     （防跑错库事故——调研吸收实践）
 --   * 删除前逐表 SELECT 预检（同 WHERE 三查：数量+主键+抽样——安全
---     DELETE 第一铁律；本文件 Post-check 段兼作预检查询）
+--     DELETE 第一铁律；本文件 Post-check 段兼作预检查询；**预检数字按
+--     执行当日实况核对，不照抄 Header 锚——2026-12-30 漂移实证**）
 --   * 破坏性操作逐表用户确认（宪法 Must Never #2——T7 执行会话语境）
 --   * SQL 直删绕过 @CacheEvict：执行后须重启后端（或清 Redis 权限缓存
---     permission_menu_id_list 等前缀键）再走查（menu-cleanup 先例口径）
+--     permission_menu_id_list 等前缀键）再走查（menu-cleanup 先例口径）；
+--     本地开发库 Redis 直走 FLUSHDB（数据全为会话/缓存——T7 拍板）
+--   * 执行时后端须停机（48080 无监听窗口执行——避免删除期间并发写入
+--     与 Quartz 调度干扰）
 --
 -- 幂等性：DELETE 按 id 集合/内容特征集合，重跑同 WHERE 零副作用；
 --   悬空 role_menu 兜底语句 join 过滤，无 menu 悬空时零行。
 --
--- 删除顺序（八步——先断令牌、先删关联表后删主表，防孤儿行）：
+-- 删除顺序（十步——先断令牌、先删关联表后删主表，防孤儿行；每步前
+--   SAVEPOINT t7_step<N> 支持单步回退——T7 拍板增强，MySQL 误删手册进阶姿势）：
 --   ①oauth2 token 断登录态 → ②user_role/user_post → ③system_users
---   → ④role_menu → ⑤system_role → ⑥system_dept 叶到根
---   → ⑦tenant 侧（角色/套餐/租户） → ⑧通知/配置/字典/伴生残留
+--   → ④role_menu → ⑤system_role → ⑥system_dept 叶到根+admin 补挂
+--   → ⑦tenant 侧（租户/套餐兜底改写） → ⑧通知/配置/字典/伴生残留
+--   → ⑨QRTZ 幽灵调度（FK 顺序） → ⑩审计日志（运行态痕迹）
 --
 -- 重灌说明（menu-cleanup 先例）：本项目无自动重灌（无 spring.sql.init，
 --   Quartz initialize-schema=NEVER）。需要完整重灌时：重放
@@ -81,6 +112,7 @@
 
 -- ----------------------------------------------------------------------------
 -- Backup（执行删除前先跑；表名带 t006 后缀，保留至 T11 终验后处置）
+--   T7 补丁扩展：+QRTZ 四表+审计日志四表（红队盲区对象一并可回滚）
 -- ----------------------------------------------------------------------------
 -- CREATE TABLE system_users_bak_t006 AS SELECT * FROM system_users;
 -- CREATE TABLE system_role_bak_t006 AS SELECT * FROM system_role;
@@ -98,46 +130,79 @@
 -- CREATE TABLE system_user_role_bak_t006 AS SELECT * FROM system_user_role;
 -- CREATE TABLE system_user_post_bak_t006 AS SELECT * FROM system_user_post;
 -- CREATE TABLE system_role_menu_bak_t006 AS SELECT * FROM system_role_menu;
+-- CREATE TABLE QRTZ_CRON_TRIGGERS_bak_t006 AS SELECT * FROM QRTZ_CRON_TRIGGERS;
+-- CREATE TABLE QRTZ_TRIGGERS_bak_t006 AS SELECT * FROM QRTZ_TRIGGERS;
+-- CREATE TABLE QRTZ_JOB_DETAILS_bak_t006 AS SELECT * FROM QRTZ_JOB_DETAILS;
+-- CREATE TABLE QRTZ_FIRED_TRIGGERS_bak_t006 AS SELECT * FROM QRTZ_FIRED_TRIGGERS;
+-- CREATE TABLE system_login_log_bak_t006 AS SELECT * FROM system_login_log;
+-- CREATE TABLE system_operate_log_bak_t006 AS SELECT * FROM system_operate_log;
+-- CREATE TABLE infra_api_access_log_bak_t006 AS SELECT * FROM infra_api_access_log;
+-- CREATE TABLE infra_api_error_log_bak_t006 AS SELECT * FROM infra_api_error_log;
+-- CREATE TABLE system_users_bak_t006_admin AS SELECT * FROM system_users WHERE id = 1;
+--   （admin 行专项快照——补丁③ UPDATE 前后对照用）
 
 -- ----------------------------------------------------------------------------
--- Delete（八步顺序；每步为独立小节，事务整体包裹）
+-- Delete（十步顺序；每步为独立小节，事务整体包裹；每步前 SAVEPOINT）
 -- ----------------------------------------------------------------------------
+
+-- 环境断言（执行会话首查；非绿即停）
+-- SELECT DATABASE();  -- 必须为 ruoyi-vue-pro
+
 START TRANSACTION;
 
 -- ① oauth2 令牌：断演示账号登录态（本地 193 行全为演示会话；admin 的
 --   令牌一并失效——重新登录即可，属清理预期）
+SAVEPOINT t7_step1;
 DELETE FROM system_oauth2_access_token;
 DELETE FROM system_oauth2_refresh_token;
 
 -- ② 关联表：user_role（49 行中 47 演示关联）+ user_post（11 行中 10 演示
 --   关联；user_id=1 的 2 行保留——admin 岗位关联）
+SAVEPOINT t7_step2;
 DELETE FROM system_user_role WHERE user_id != 1;
 DELETE FROM system_user_post WHERE user_id != 1;
 
 -- ③ 用户主表：45 个演示账号（种子 28+运行态 17；白名单=admin）
+SAVEPOINT t7_step3;
 DELETE FROM system_users WHERE username != 'admin';
 
 -- ④ 角色菜单关联：演示角色全清（35 非白名单角色）+ 兜底清悬空
 --    （本地实测 0 悬空——T2+menu-cleanup 已清；保留兜底防种子侧漏网）
+SAVEPOINT t7_step4;
 DELETE FROM system_role_menu WHERE role_id NOT IN (SELECT id FROM (SELECT id FROM system_role WHERE code IN ('super_admin', 'common')) AS t);
 DELETE FROM system_role_menu WHERE menu_id NOT IN (SELECT id FROM (SELECT id FROM system_menu) AS m);
 
 -- ⑤ 角色主表：35 个演示角色（白名单 code=super_admin/common）
+SAVEPOINT t7_step5;
 DELETE FROM system_role WHERE code NOT IN ('super_admin', 'common');
 
 -- ⑥ 部门：演示树全删（100 根白名单保留——已改名"山东国康"）
 --    叶到根顺序删除（101-109 树+110/111 租户根+112/113/116/117/125 散根）
+SAVEPOINT t7_step6;
 DELETE FROM system_dept WHERE id IN (101,102,103,104,105,106,107,108,109,110,111,112,113,116,117,125);
 -- 运行态兜底：任何非 100 根的残留部门（含后续走查新增）一并清除
 DELETE FROM system_dept WHERE id != 100;
+-- T7 补丁③ admin 行修正：补挂 100 根（dept_id=103 在删除集内——悬空修复）+
+--   post_ids 置空（岗位将全删，[1,2] 悬空）+昵称"芋道源码"→"系统管理员"+
+--   演示邮箱/手机置空（SC-005 用户可见面；种子侧同步）
+UPDATE system_users SET dept_id = 100, post_ids = NULL, nickname = '系统管理员',
+  email = NULL, mobile = NULL WHERE username = 'admin' AND id = 1;
+-- T7 补丁③b 部门 100 根改名（live 侧——brand-cleanup 遗漏面勘正）：
+--   "芋道源码"→"山东国康"+演示联系方式置空（Header 失实勘正，种子同步）
+UPDATE system_dept SET name = '山东国康', phone = NULL, email = NULL
+  WHERE id = 100 AND name = '芋道源码';
 
--- ⑦ 租户侧：演示租户 121/122/165/166 + 关联角色（tenant_admin×18 已在
---    ⑤按 code 清）+ 套餐 113（brand-cleanup 悬空残留）/114（Peter 验收包）
---    /111（演示租户套餐——其 menu_ids 含 pay demo 4 id）
-DELETE FROM system_tenant WHERE id IN (121, 122, 165, 166);
-DELETE FROM system_tenant_package WHERE id IN (111, 113, 114);
+-- ⑦ 租户侧（T7 补丁④兜底改写）：非 1 号租户全删（原锚 121/122/165/166 已
+--    漂移——2026-12-30 live 实况 20 租户：走查残留 iso-test-a/b×14 对
+--    174-189+T10walkTenant 173+Peter 166；id != 1 兜底同⑥ dept 模式）；
+--    套餐全删（111/113/114/119——原锚漏 119 T10walkTenant 套餐）；
+--    租户侧角色已在⑤按 code 清（tenant_admin 非白名单）
+SAVEPOINT t7_step7;
+DELETE FROM system_tenant WHERE id != 1;
+DELETE FROM system_tenant_package;
 
 -- ⑧ 通知/配置/字典/伴生残留
+SAVEPOINT t7_step8;
 -- 站内信：95 行演示消息全清（无白名单行——通知发送对象均为演示账号）
 DELETE FROM system_notify_message;
 -- infra_config：test2 垃圾行（12）+ eam 编号规则 52 行（14-66 中 eam 段）+
@@ -173,6 +238,39 @@ DELETE FROM system_role_menu WHERE menu_id IN (114,118,119,120,121,123,124,125,1
 -- 文件配置：12 行"（示例）"行全删（实锚无真实密钥；id=22 master 删除后
 --   无默认存储——文件上传报错属预期，登记 specs/004 偏差清单）
 DELETE FROM infra_file_config;
+
+-- ⑨ QRTZ 幽灵调度（T7 红队补丁①）：handler 已删的 8 job（pay/trade/
+--    brokerage 系）按 JOB_NAME 定向清；保留 handler 实存 3 job 的 QRTZ 行
+--    （accessLog/errorLog/jobLogClean——与 infra_job 保留 25/26/27 同口径）。
+--    FK 依赖顺序：先删 cron_triggers（子）→ triggers（父）→ job_details；
+--    fired_triggers/scheduler_state/locks 无本批数据（fired=0 已证）。
+--    种子 quartz.sql 同步削除（4 INSERT 行→3 job 口径）。
+SAVEPOINT t7_step9;
+DELETE FROM QRTZ_CRON_TRIGGERS
+  WHERE TRIGGER_NAME IN ('payNotifyJob','payOrderSyncJob','payOrderExpireJob',
+    'payRefundSyncJob','tradeOrderAutoCancelJob','tradeOrderAutoReceiveJob',
+    'tradeOrderAutoCommentJob','brokerageRecordUnfreezeJob');
+DELETE FROM QRTZ_TRIGGERS
+  WHERE TRIGGER_NAME IN ('payNotifyJob','payOrderSyncJob','payOrderExpireJob',
+    'payRefundSyncJob','tradeOrderAutoCancelJob','tradeOrderAutoReceiveJob',
+    'tradeOrderAutoCommentJob','brokerageRecordUnfreezeJob');
+DELETE FROM QRTZ_JOB_DETAILS
+  WHERE JOB_NAME IN ('payNotifyJob','payOrderSyncJob','payOrderExpireJob',
+    'payRefundSyncJob','tradeOrderAutoCancelJob','tradeOrderAutoReceiveJob',
+    'tradeOrderAutoCommentJob','brokerageRecordUnfreezeJob');
+DELETE FROM QRTZ_FIRED_TRIGGERS
+  WHERE JOB_NAME IN ('payNotifyJob','payOrderSyncJob','payOrderExpireJob',
+    'payRefundSyncJob','tradeOrderAutoCancelJob','tradeOrderAutoReceiveJob',
+    'tradeOrderAutoCommentJob','brokerageRecordUnfreezeJob');
+
+-- ⑩ 审计日志（T7 红队补丁②）：走查期演示活动痕迹——username 冗余字段
+--    指向将删用户（登录日志页显示已删用户名）；种子侧 0 行（已证），
+--    运行态全清。infra_api_access_log 当前 0 行，语句保留作幂等兜底。
+SAVEPOINT t7_step10;
+DELETE FROM system_login_log;
+DELETE FROM system_operate_log;
+DELETE FROM infra_api_access_log;
+DELETE FROM infra_api_error_log;
 
 COMMIT;
 
@@ -225,3 +323,26 @@ COMMIT;
 --      LEFT JOIN system_menu m ON rm.menu_id = m.id WHERE m.id IS NULL;
 -- 13) SC-003 复核（种子重建语境）：重灌 ruoyi-vue-pro.sql 后跑本脚本，
 --    上述 1-12 全过即"种子重建不复活"实证
+-- 14) QRTZ（T7 补丁①）：job_details/triggers/cron_triggers 各期望 3
+--    （accessLog/errorLog/jobLogClean——handler 实存同 infra_job 白名单）；
+--    fired_triggers 期望 0
+--    SELECT COUNT(*) FROM QRTZ_JOB_DETAILS;
+--    SELECT COUNT(*) FROM QRTZ_TRIGGERS;
+--    SELECT COUNT(*) FROM QRTZ_CRON_TRIGGERS;
+--    SELECT COUNT(*) FROM QRTZ_FIRED_TRIGGERS;
+-- 15) 审计日志（T7 补丁②）：四表全期望 0
+--    SELECT COUNT(*) FROM system_login_log; SELECT COUNT(*) FROM system_operate_log;
+--    SELECT COUNT(*) FROM infra_api_access_log; SELECT COUNT(*) FROM infra_api_error_log;
+-- 16) admin 行修正核（T7 补丁③）：dept_id=100/post_ids NULL/nickname='系统管理员'
+--    /email NULL/mobile NULL
+--    SELECT id, username, dept_id, post_ids, nickname, email, mobile
+--      FROM system_users WHERE id = 1;
+-- 16b) 部门 100 核（T7 补丁③b）：name='山东国康'/phone NULL/email NULL
+--    SELECT id, name, phone, email FROM system_dept WHERE id = 100;
+-- 17) Redis 键（T7 补丁⑤，执行后另走 redis-cli）：期望 0
+--    KEYS *（FLUSHDB 后空库）
+-- 18) QRTZ 悬空 join 断言（同 12 模式）：期望 0
+--    SELECT COUNT(*) FROM QRTZ_TRIGGERS t
+--      LEFT JOIN QRTZ_JOB_DETAILS j ON t.JOB_NAME = j.JOB_NAME
+--      WHERE j.JOB_NAME IS NULL;
+
