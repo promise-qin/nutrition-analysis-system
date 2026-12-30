@@ -474,6 +474,42 @@ export default {
       diffPwd: '两次输入密码不一致'
     }
   },
+  nutrition: {
+    moduleBuilding: '模块建设中',
+    backHome: '返回首页',
+    profile: {
+      title: '档案管理',
+      desc: '客户/患者档案的建立与管理：基本信息、全景视图、完整度指标'
+    },
+    tags: {
+      title: '标签管理',
+      desc: '自定义标签（体质/病种/过敏原/目标类型等）的维护与跨客户横向检索'
+    },
+    measurement: {
+      title: '基础测量',
+      desc: '人体测量数据录入（身高/体重/BMI/腰围等）与历史趋势'
+    },
+    survey: {
+      title: '膳食调查',
+      desc: '膳食调查与记录：24h 回顾法、称重法等多方法数据采集'
+    },
+    analysis: {
+      title: '营养分析',
+      desc: '营养分析与评估——依赖营养口径底座，待后续版本提供'
+    },
+    mealPlan: {
+      title: '配餐管理',
+      desc: '膳食计划与配餐——依赖营养口径底座，待后续版本提供'
+    },
+    report: {
+      title: '报告中心',
+      desc: '评估报告生成与随访管理——依赖营养口径底座，待后续版本提供'
+    },
+    foodComposition: {
+      title: '成分库',
+      desc: '食物成分数据库（版本化管理）——数据源决策待定，暂缓建设'
+    }
+  },
   cropper: {
     selectImage: '选择图片',
     uploadSuccess: '上传成功',

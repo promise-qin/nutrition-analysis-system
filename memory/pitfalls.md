@@ -11,6 +11,12 @@
 - 规避法：
 -->
 
+## 2026-12-30 SQL 文件经 docker 管道执行中文双重编码（Git Bash→docker exec -i 通道）
+
+- 现象：`web/sql/nutrition-menu.sql`（UTF-8，含中文菜单名）经 `docker exec -i <mysql> mysql < file` 执行后，`system_menu.name` 存成乱码（浏览器/JSON 中显示 `è¥å...»...` 形态）；HEX 实证 `C3A8 C290 C2A5…`——UTF-8 字节又被 utf8 编码了一次（双重编码）。同库同表既有中文（系统管理/基础设施）正常——差异在插入通道（历史行经官方客户端导入）。
+- 根因：Git Bash 管道 `docker exec -i` 不带 TTY 时 mysql 客户端连接字符集默认非 utf8mb4（latin1）——SQL 文件里的 UTF-8 字节被服务端按"客户端发来 latin1"再转 utf8mb4 存储一次，编码翻倍；SELECT 时按原路径返回，肉眼看不出错，但 JSON API 输出/前端对比字面量时全乱。
+- 规避法：①**中文 SQL 一律显式 `--default-character-set=utf8mb4`**（本次修复即用该通道 `UPDATE` 重写九行）；②插入含中文的行后**必须 HEX 抽查复核**（`SELECT id, HEX(name)`——ASCII 表名正常应无 C3/C2 前缀对）；③走查脚本对含中文断言失败且 console 零错时，优先怀疑存储编码而非页面渲染（本次 API JSON 落盘+node 解析三步定位）。
+
 ## 2026-12-29 删除源文件后 target 陈旧字节码致测试启动红（增量编译不清理孤儿 .class）
 
 - 现象：004 T3 git rm demo 后端 53 文件后 `mvn compile` 绿，但 OpenApiSpecTest 上下文加载红：`NoClassDefFoundError: Demo03StudentErpPageReqVO`——MyBatis ClassPathMapperScanner 扫描 Mapper 注册表时踩到已删类的陈旧 .class。
