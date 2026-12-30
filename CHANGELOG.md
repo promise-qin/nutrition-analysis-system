@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed — 2026-12-30 004 T8 生产基线登记+注册开关关闭（PR agent/004-t8-prod-baseline）
+
+- **四源网络调研（会话内，先于实施）**：①芋道官方《生产环境安全》全文（v2026.11 新增，cloud.iocoder.cn/deployment-security——v2026.11 发布说明实证）②NIST SP 800-63B（初始口令：CSP 随机生成≥6 位可纯数字/用户自选≥8 位；常见口令封禁清单 MS-6）③Actuator 六步收口清单（include 仅 health/show-details=never/独立 management 端口绑 127.0.0.1——多源一致）④GitHub 成熟 PRODUCTION_READINESS.md 先例（触发条件+完成标准+验证命令三元组——与 pending-rules 条目格式同构，结构验证）。**关键发现**：官方发布说明两项 spec 六项未覆盖明文项——短信验证码 begin/end-code 默认 9999 需覆盖（本地实锚 application.yaml:414-415 全环境生效）；mockSecret 硬编码 "test"（SecurityProperties.java:40，yaml 未覆盖——官方口径"更换 secret 不能替代关闭"）
+- **范围扩展（用户三批拍板，非静默扩项）**：六项→九项——⑦yudao.demo 键（T2/T7 移交归位）⑧短信 9999 覆盖 ⑨网络边界（官方文档 §5/§6 引用：Nginx 404 拦截+业务端口不对公网+Docker 绑 127.0.0.1）；②验证码项完成标准深化为基座链路口径（后端 enable+前端 `VITE_APP_CAPTCHA_ENABLE` 成对——`Verify` 滑块组件已接线 login-form.vue:7,31；ADR 004 后原待办 #20 ~200 行手写前提失效）；spec.md FR-008/故事 4/验收场景同步六项→九项（同 T1 扩展同步 FR-005 先例）
+- **register-enabled 双侧关闭（用户拍板"现在关掉自注册"，生产基线④项提前落地）**：live 库 UPDATE infra_config id=13 'true'→'false'（幂等改值非删行，SELECT 前后落盘 true/false；AdminUserServiceImpl:136 消费直读 DB 无缓存改行即生效——ConfigServiceImpl.getConfigByKey 实锚）；种子 ruoyi-vue-pro.sql:210 同步（SC-003 防重建复活语义）；前端注册按钮（login-form.vue:314）不读开关收后端拒绝提示属基座既有行为不动（最少代码）；行内 name 字段上游复制粘贴瑕疵只提不改（手术式修改）
+- **待办 #20 语境重置销项**（pending-rules 2026-12-16 登录验证码前端接入——同 tags-view #42/jsx-a11y #50 先例）：基座自带 `@/components/captcha` Verify 组件已接线，原手写+@noble/ciphers 选型前提随 ADR 004 失效；功能诉求由基线②项承载
+- **验证**：DB truth（SELECT 值 false）+种子 grep（`system.user.register-enabled` 唯一命中值 false）+`node checks/run_all.js` exit 0（C10 warn 经 server/UPSTREAM.md T8 行登记消解）；本地 yaml 零改动守住 FR-008 字面（走查链零影响）
+
 ### Changed — 2026-12-29 004 T6 演示数据清理脚本+种子同步（PR agent/004-t6-prod-data-cleanup）
 
 - **脚本落位 web/sql/prod-data-cleanup.sql（四件套先例同款）**：Header（Redis 权限缓存提醒[SQL 直删绕过 @CacheEvict——执行后重启后端或清 permission_menu_id_list 前缀键]/环境断言[live 执行前 SELECT DATABASE() 确认目标库]/重灌说明/否决方案留档[官方"优先停用"否决理由——演示账号属 OWASP A07:2025 默认凭据风险])+Backup 16 表注释段+Delete 八步事务段（oauth2 令牌断登录态→关联表→用户→role_menu→角色→部门叶到根→租户侧→通知/配置/字典/伴生残留）+Post-check 13 组断言；**网络调研吸收四实践**（SELECT 预检三查[sqlshed+php.cn 双源]/Redis 缓存提醒/环境断言/种子结构断言——六路搜索：芋道官方+社区二开+OWASP+SQL 工程化+破坏性脚本安全+GitHub 形态）

@@ -1,6 +1,6 @@
 # Feature Specification: 004-prod-hygiene（生产化清理与营养导航骨架）
 
-<!-- last_reviewed: 2026-12-29 -->
+<!-- last_reviewed: 2026-12-30 -->
 
 **Status**: Approved（2026-12-28 用户评审门通过——五轮讨论收敛：起 spec 彻底清理/清理占 004/首页纳入/八模块全量 PRD 对齐/目录现在定内部留业务 spec+调研四坑补入后拍板）
 **Created**: 2026-12-28
@@ -49,14 +49,14 @@ As a 系统使用者，I want 登录后首页显示我们的系统名与欢迎�
 
 ### 用户故事 4 - 生产配置基线登记（Priority: P2）
 
-As a 运维准备者，I want 芋道官方《生产环境安全》清单中的未登记项（mock-enable/验证码 9999/init-password/register-enabled/admin 轮转/Swagger-Druid-Actuator 关闭）全部登记为治理待办挂"上线部署前"触发位，so that 上线时有一份可执行检查清单，且开发态走查链不受影响。
+As a 运维准备者，I want 芋道官方《生产环境安全》清单中的未登记项（mock-enable/验证码成对开启/init-password/register-enabled/admin 轮转/Swagger-Druid-Actuator 关闭/yudao.demo 键/短信验证码 9999/网络边界）全部登记为治理待办挂"上线部署前"触发位，so that 上线时有一份可执行检查清单，且开发态走查链不受影响。
 
 **Why this priority**：这些项只在上线时才触发风险（本地开发态开着是合理的）；登记的价值=防上线遗忘，属"立即低成本、长期高价值"项。
 
-**Independent Test**：pending-rules 存在生产基线条目（含六项+触发条件"上线部署前"）；本地 `application-local.yaml` 零改动（走查链依赖）。
+**Independent Test**：pending-rules 存在生产基线条目（含九项+触发条件"上线部署前"）；本地 `application-local.yaml` 零改动（走查链依赖）。
 
 **Acceptance Scenarios**:
-1. **Given** 登记完成，**When** 查看 memory/pending-rules.md，**Then** 存在生产配置基线条目覆盖 mock-enable=false/验证码范围化/init-password 强密码/register-enabled 处置/admin 密码轮转/Swagger-Druid-Actuator 关闭六项
+1. **Given** 登记完成，**When** 查看 memory/pending-rules.md，**Then** 存在生产配置基线条目覆盖九项：mock-enable=false/验证码成对开启（后端 enable+前端 VITE_APP_CAPTCHA_ENABLE，基座 Verify 滑块链路）/init-password 强密码/register-enabled 处置（本地+种子已关闭，生产保持 false）/admin 密码轮转/管理端面关闭（Swagger-Druid-Actuator）/yudao.demo 键确认 false/短信验证码 begin-code/end-code 覆盖默认 9999/网络边界（Nginx 404 拦截+端口收口，部署时执行官方文档 §5/§6）
 2. **Given** 登记完成，**When** 本地跑起服链（compose+spring-boot:run local），**Then** 一切如常（local 配置零改动）
 
 ### 用户故事 5 - 契约与类型同步（Priority: P1）
@@ -106,7 +106,7 @@ As a 系统使用者，I want 清理后的侧栏导航出现"营养业务"模块
 - **FR-005**（死重清理）：**当** 死重清理完成后，**系统应** 使 21 个《芋道入门》教程 md、9 个非 MySQL 方言 SQL 目录（含配套 `sql/tools/` 转换工具，2026-12-29 实施拍板同批删除）、banner.txt 营销内容从仓库消失，`server/README.md` 重写为本项目工程说明
 - **FR-006**（首页净化）：**当系统处于** 登录完成后的首屏状态期间，**系统应** 显示营养系统名+欢迎语+空态（零芋道项目卡/营销通知/假图表/github 外链）
 - **FR-007**（契约同步）：**当** 后端 demo Controller 删除后，**系统应** 使 openapi.json 黄金文件与前端生成类型同步收敛（demo 接口零出现，CI check:api 断言绿）
-- **FR-008**（生产基线登记）：**当** 本 spec 实施时，**系统应** 在 pending-rules 登记生产配置基线六项（mock-enable/验证码 9999/init-password/register-enabled/admin 轮转/Swagger-Druid-Actuator）挂"上线部署前"触发位，本地 local 配置零改动
+- **FR-008**（生产基线登记）：**当** 本 spec 实施时，**系统应** 在 pending-rules 登记生产配置基线九项（mock-enable/验证码成对开启/init-password 强密码/register-enabled/admin 轮转/管理端面关闭[Swagger-Druid-Actuator]/yudao.demo 键/短信验证码 9999 覆盖/网络边界）挂"上线部署前"触发位，本地 local 配置零改动
 - **FR-009**（种子同步）：**当** 任一演示数据清理动作作用于本地 DB 时，**系统应** 同步改写 `server/sql/mysql/ruoyi-vue-pro.sql` 对应行（防重建复活）
 - **FR-010**（备份纪律，可并行）：**若** 涉及 DB 破坏性操作（DROP/DELETE），**系统应** 先备份受影响表至 temp/ 并经用户逐项确认（宪法 DB 闸门）
 - **FR-011**（营养导航骨架）：**当** 清理完成后，**系统应** 在侧栏建立"营养业务"菜单分组（system_menu SQL 脚本化插行——component 路径与 `web/src/views/nutrition/` 五子目录视图路径逐字一致，generateRoutes 动态注册），含档案管理/标签管理/基础测量/膳食调查/营养分析/配餐管理/报告中心/成分库八模块（PRD 能力域 1-6 对齐；nutrition/ 子目录同步扩位）；role_menu 授权行同步插入（新菜单不授权=角色不可见——社区实证头号坑，super_admin 超集角色除外）、租户套餐 menu_ids 同步核对（1 号租户默认套餐口径）
