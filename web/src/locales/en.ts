@@ -481,6 +481,42 @@ export default {
       diffPwd: 'The Passwords Entered Twice No Match'
     }
   },
+  nutrition: {
+    moduleBuilding: 'Module under construction',
+    backHome: 'Back to Home',
+    profile: {
+      title: 'Client Records',
+      desc: 'Client/patient record management: profiles, panoramic view, completeness indicators'
+    },
+    tags: {
+      title: 'Tag Management',
+      desc: 'Custom tags (body constitution / conditions / allergens / goal types) and cross-client filtering'
+    },
+    measurement: {
+      title: 'Body Measurement',
+      desc: 'Anthropometric data entry (height / weight / BMI / waist) with historical trends'
+    },
+    survey: {
+      title: 'Dietary Survey',
+      desc: 'Dietary survey and records: 24h recall, weighed records and other methods'
+    },
+    analysis: {
+      title: 'Nutrition Analysis',
+      desc: 'Nutrition analysis and assessment — pending the nutrition data foundation in a later release'
+    },
+    mealPlan: {
+      title: 'Meal Planning',
+      desc: 'Meal plans and diet prescription — pending the nutrition data foundation in a later release'
+    },
+    report: {
+      title: 'Report Center',
+      desc: 'Assessment reports and follow-up management — pending the nutrition data foundation in a later release'
+    },
+    foodComposition: {
+      title: 'Food Composition',
+      desc: 'Food composition database (versioned) — data source decision pending, deferred'
+    }
+  },
   cropper: {
     selectImage: 'Select Image',
     uploadSuccess: 'Uploaded success!',
